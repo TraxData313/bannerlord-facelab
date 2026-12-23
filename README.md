@@ -6,6 +6,8 @@ You add a few photos, press one button, and watch 8 steps turn them into a head 
 
 ![The 8 steps, from the photos to the finished head](docs/steps.jpg)
 
+*A made-up person, 9 pictures, 5 minutes. Steps 6 and 7 pick the hair and pack the head, and have no picture.*
+
 **This is a first version.** The faces resemble the person, they are not perfect copies, and some come out with glitches. It is open so that others can make it better: every step shows what it does, how long it takes and what comes out, and the whole process is a plug-in that you can copy, change and compare. See [How it works](docs/HOW_IT_WORKS.md) and [Adding a method](module/FaceLabClone/METHODS.md).
 
 ## What you need
@@ -28,6 +30,8 @@ You add a few photos, press one button, and watch 8 steps turn them into a head 
 4. Press **Restart the game now**. The game reads new heads only while it starts.
 5. **See in 3D and edit** opens the head with hair, body and the face sliders of the game.
 6. In a campaign, open anybody in the encyclopedia and press **FaceLab** to give them the face. **Back to the own face** undoes it.
+
+![The finished head in the editor](docs/editor.jpg)
 
 ![The FaceLab screen in the main menu](docs/screen.jpg)
 
@@ -61,7 +65,7 @@ Use your own photos, people who agreed, or invented people. Don't use it to mock
 
 ## Licence
 
-Our code is free and open, public domain ([Unlicense](LICENSE)). The parts of others keep their own licences, see [THIRD_PARTY.md](THIRD_PARTY.md). One of them matters: **Meta Sapiens, which the first method downloads, is for non-commercial use only.** Nothing of the game is in this repository or in the zip. FaceLab reads what it needs from your own copy of the game.
+Our code is free and open, public domain ([Unlicense](LICENSE)). The parts of others keep their own licences, see [THIRD_PARTY.md](THIRD_PARTY.md). One of them matters: **Meta Sapiens, which the first method downloads, is for non-commercial use only.** No files of the game are in this repository or in the zip. FaceLab reads what it needs from your own copy of the game.
 
 Made by two of us: the code and technical work by Claude, an AI; the idea, feedback and playtesting by [Trax](https://github.com/TraxData313), Bible believer and engineer in AI/ML/Python/Applied Maths.
 
