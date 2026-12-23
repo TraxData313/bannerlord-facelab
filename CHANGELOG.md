@@ -4,7 +4,7 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
-- First version: a FaceLab entry in the main menu makes a head from 1 to 8 photos in 2 to 3 minutes (2026-12-23)
+- First version: a FaceLab entry in the main menu makes a head from 1 to 8 photos in 2 to 5 minutes (2026-12-23)
 - Every build shows its 8 steps live, with pictures, explanation, technical details and seconds (2026-12-23)
 - Downloads and storage page: paths, sizes, download everything, remove single parts, use another folder (2026-12-23)
 - FaceLab button on every person's encyclopedia page: give them or yourself a face, and take it back at any time (2026-12-23)

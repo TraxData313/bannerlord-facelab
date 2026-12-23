@@ -52,7 +52,7 @@ namespace FaceLabClone
             var t = new Thread(() => { try { _answer = show(new Owner { Handle = h }); } catch (Exception e) { Setup.Log("pick: " + e); } finally { Environment.CurrentDirectory = cwd; _open = false; } }) { IsBackground = true, Name = "FaceLab pick" }; t.SetApartmentState(ApartmentState.STA); t.Start();
         }
         internal static void Photos(Action<string[]> then) => Run(o => { using (var d = new Forms.OpenFileDialog { Title = "Choose photos of 1 person (hold Ctrl for several)", Filter = "Pictures|*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.heic;*.heif;*.tif;*.tiff;*.jfif;*.avif", Multiselect = true, RestoreDirectory = true }) { if (d.ShowDialog(o) != Forms.DialogResult.OK) return null; var f = d.FileNames; return () => then(f); } });
-        internal static void Folder(string now, Action<string> then) => Run(o => { using (var d = new Forms.FolderBrowserDialog { Description = "Folder for the downloads (about 9 GB). A folder named FaceLab is made in it.", ShowNewFolderButton = true }) { if (d.ShowDialog(o) != Forms.DialogResult.OK) return null; var f = d.SelectedPath; return () => then(f); } });
+        internal static void Folder(string now, Action<string> then) => Run(o => { using (var d = new Forms.FolderBrowserDialog { Description = "Folder for the downloads (about 10 GB). A folder named FaceLab is made in it.", ShowNewFolderButton = true }) { if (d.ShowDialog(o) != Forms.DialogResult.OK) return null; var f = d.SelectedPath; return () => then(f); } });
 
         /// <summary>Copies photos into a person's folder. Returns what could not be read.</summary>
         internal static List<string> Copy(string[] files, Face to)

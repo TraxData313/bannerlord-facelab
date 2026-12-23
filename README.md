@@ -12,7 +12,7 @@ You add a few photos, press one button, and watch 8 steps turn them into a head 
 
 - Bannerlord 1.5.7 on Windows. Other versions are not tested.
 - An NVIDIA graphics card for building faces, with about 6 GB of its memory free. Tested on 1 card with 16 GB. Finished faces need no special card.
-- About 9 GB of disk space, for the programs and networks that FaceLab downloads.
+- About 10 GB of disk space, for the programs and networks that FaceLab downloads.
 
 ## Install
 
@@ -23,7 +23,7 @@ You add a few photos, press one button, and watch 8 steps turn them into a head 
 ## Make a face
 
 1. Press **New face**, give it a name and add 4 to 6 photos of 1 person, from different angles, with the hair out of the face.
-2. Press **Build the face**. It takes about 2 to 3 minutes. Under **Outputs** every step appears as soon as it is done.
+2. Press **Build the face**. It takes 2 to 5 minutes, more photos take longer. Under **Outputs** every step appears as soon as it is done.
 3. Not happy? Try other photos and build again. Every try is kept as its own version.
 4. Press **Restart the game now**. The game reads new heads only while it starts.
 5. **See in 3D and edit** opens the head with hair, body and the face sliders of the game.
