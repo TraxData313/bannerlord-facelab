@@ -47,6 +47,9 @@ namespace FaceLabClone
         internal static void Show(string id) { if (id == null) return; _want = id; _session = true; if (Game.Current == null) MBGameManager.StartNewGame(new CustomGameManager()); }
 
 
+        /// <summary>Back to the FaceLab screen, on a page of it: 0 faces, 1 downloads.</summary>
+        internal static void Leave(string tab) { if (!Open) return; HomeScreen.OpenTab = tab; _want = null; ScreenManager.PopScreen(); }
+
         internal static void Tick()
         {
             if (Game.Current == null || !_session) return;
@@ -77,7 +80,7 @@ namespace FaceLabClone
     public class PickerVM : ViewModel
     {
         private string _saved = ""; private bool _open; private List<string> _photos = new List<string>(); private int _photo;
-        internal PickerVM() { Path = "Faces folder: " + Models.Folder; Fill(); }
+        internal PickerVM() { long n = 0; try { n = Paths.Size(Paths.Networks); } catch (Exception) { } Path = "Your faces: " + Models.Folder + "\nNeural networks: " + Paths.Networks + (n > 0 ? "  (" + Paths.Mb(n) + ")" : "  (not downloaded)"); Fill(); }
         private Model Now => Models.Find(FaceScreen.Shown);
         private void Fill()
         {
@@ -94,6 +97,8 @@ namespace FaceLabClone
         [DataSourceProperty] public string DeleteText => "Delete";
         [DataSourceProperty] public string ResetText => "Back to the generated face";
         [DataSourceProperty] public string Saved { get => _saved; set { if (value != _saved) { _saved = value; OnPropertyChangedWithValue(value, "Saved"); } } }
+        [DataSourceProperty] public string PhotosButton => "Add photos"; [DataSourceProperty] public string StoreButton => "Downloads";
+        public void ExecuteGoPhotos() => FaceScreen.Leave("0"); public void ExecuteGoStore() => FaceScreen.Leave("1");
         [DataSourceProperty] public string Note => "Changes you don't save are lost when you pick another model or leave.";
         [DataSourceProperty] public string Photo => _photos.Count == 0 ? "" : _photos[_photo];
         [DataSourceProperty] public string PhotoText => _photos.Count == 0 ? "" : $"Photo {_photo + 1} of {_photos.Count}";

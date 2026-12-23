@@ -51,6 +51,8 @@ namespace FaceLabClone
                 case "ask": if (a[1] == "delete") FaceScreen.Picker.ExecuteDelete(); else FaceScreen.Picker.ExecuteRename(); _need = 1; return;
                 case "closeask": TaleWorlds.Library.InformationManager.HideInquiry(); return;
                 case "open": FaceScreen.Picker.ExecuteToggle(); return;
+                case "gostore": FaceScreen.Picker.ExecuteGoStore(); _need = 3; return;
+                case "gophotos": FaceScreen.Picker.ExecuteGoPhotos(); _need = 3; return;
                 case "photo": FaceScreen.Picker.ExecuteNext(); Log("photo " + FaceScreen.Picker.PhotoText + " " + System.IO.Path.GetFileName(FaceScreen.Picker.Photo)); return;
                 case "sex": Log("switch offered: " + vm.CanChangeGender); vm.SelectedGender = vm.SelectedGender == 0 ? 1 : 0; _need = 4; return;
                 case "back": FaceScreen.Picker.ExecuteBackToOriginal(); _need = 4; return;

@@ -3,7 +3,7 @@
     <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
       <Children>
         <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="1100" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="40" MarginTop="22" Text="@Path" Brush="Popup.Button.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" />
-        <ListPanel DoNotAcceptEvents="true" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="400" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="40" MarginTop="80" StackLayout.LayoutMethod="VerticalTopToBottom">
+        <ListPanel DoNotAcceptEvents="true" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="400" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="40" MarginTop="96" StackLayout.LayoutMethod="VerticalTopToBottom">
           <Children>
             <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginBottom="12" Text="@Title" Brush="Popup.Button.Text" Brush.FontSize="28" />
             <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="46" MarginTop="0" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteToggle" UpdateChildrenStates="true" >
@@ -93,6 +93,20 @@
               </Children>
             </ListPanel>
             <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="18" Text="@Note" Brush="Popup.Button.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" />
+            <ListPanel DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="HorizontalLeftToRight">
+              <Children>
+            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" SuggestedWidth="196" HeightSizePolicy="Fixed" SuggestedHeight="46" MarginTop="14" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteGoPhotos" UpdateChildrenStates="true" >
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@PhotosButton" Brush="Popup.Button.Text" Brush.FontSize="20" />
+              </Children>
+            </ButtonWidget>
+            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" SuggestedWidth="196" HeightSizePolicy="Fixed" SuggestedHeight="46" MarginTop="14" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteGoStore" UpdateChildrenStates="true" MarginLeft="8">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@StoreButton" Brush="Popup.Button.Text" Brush.FontSize="20" />
+              </Children>
+            </ButtonWidget>
+              </Children>
+            </ListPanel>
           </Children>
         </ListPanel>
       </Children>

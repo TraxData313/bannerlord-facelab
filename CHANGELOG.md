@@ -10,3 +10,4 @@ What the player notices, newest on top.
 - FaceLab button on every person's encyclopedia page: give them or yourself a face, and take it back at any time (2026-12-23)
 - Methods can be swapped, and you can add your own (2026-12-23)
 - The download shows its speed and the time left (2026-12-23)
+- The slider screen shows where your faces and the neural networks are, and has buttons to the photos and the downloads (2026-12-23)
