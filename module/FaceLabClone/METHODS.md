@@ -17,6 +17,7 @@ Every build keeps its method, notes, seconds and step pictures, so models made w
 | key | meaning |
 |---|---|
 | `name`, `version`, `author`, `description` | shown to the player |
+| `short` | optional: 1 sentence beside the method picker, for example what is different from the other methods |
 | `photos`, `makes`, `time` | short texts for the player |
 | `needs` | ids of downloads from `generator\components.json` that must be there |
 | `downloads` | more files your method needs: a list of `{"id", "title", "what", "licence", "path", "size", "sha256", "url"}`. `path` must start with `networks/`, `url` with `https://`. They appear on the Downloads page |

@@ -60,11 +60,13 @@ namespace FaceLabClone
     {
         public string Id, Folder; public JObject Info; public bool Mine; public string Text(string k) => (string)Info[k] ?? ""; public string Name => Text("name") == "" ? Id : Text("name");
         public List<string> Needs => (Info["needs"] as JArray)?.Select(x => (string)x).ToList() ?? new List<string>();
+        private static int Number(string folder) => int.TryParse(System.Text.RegularExpressions.Regex.Match(folder, @"\d+$").Value, out var n) ? n : 0;
+        /// <summary>The app's own methods, the newest first because the first one is preselected, then the player's.</summary>
         public static List<Method> All()
         {
             var r = new List<Method>();
             foreach (var (d, mine) in new[] { (Path.Combine(Paths.Module, "methods"), false), (Paths.MyMethods, true) })
-                if (Directory.Exists(d)) foreach (var m in Directory.GetDirectories(d).OrderBy(x => x, StringComparer.OrdinalIgnoreCase)) try { if (File.Exists(Path.Combine(m, "build.py"))) r.Add(new Method { Id = Path.GetFileName(m), Folder = m, Mine = mine, Info = JObject.Parse(File.ReadAllText(Path.Combine(m, "method.json"))) }); } catch (Exception) { }
+                if (Directory.Exists(d)) foreach (var m in Directory.GetDirectories(d).OrderBy(x => mine ? 0 : -Number(x)).ThenBy(x => x, StringComparer.OrdinalIgnoreCase)) try { if (File.Exists(Path.Combine(m, "build.py"))) r.Add(new Method { Id = Path.GetFileName(m), Folder = m, Mine = mine, Info = JObject.Parse(File.ReadAllText(Path.Combine(m, "method.json"))) }); } catch (Exception) { }
             return r;
         }
     }
