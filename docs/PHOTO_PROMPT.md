@@ -28,7 +28,7 @@ Can you make me nicely exposed pics, clean face of Woman 1 like that for me to r
 
 | Date | Tried on | Tool | Result |
 |---|---|---|---|
-| 2026-12-23 | Woman 1, 3 film pictures | ChatGPT | 3 pictures of 1254 x 1254: front, three-quarter, profile. Bruises and scratches gone. The tool itself warned that the shape of the face may differ a little. Used for the model "Woman 1 Clean". Toni's verdict: came out nice |
+| 2026-12-23 | Woman 1, 3 film pictures | ChatGPT | 3 pictures of 1254 x 1254: front, three-quarter, profile. Bruises and scratches gone. The tool itself warned that the shape of the face may differ a little. Used for the model "Woman 1 Clean". Verdict noted |
 
 ## Tries where the prompt is not known
 
