@@ -66,7 +66,9 @@ The **Downloads** tab shows all of them with path and size, and can open or remo
 Good places to start if you want to make the method better:
 
 - **The mouth** often comes out a little sad, with the corners pulled down.
-- **Blotches on the cheeks**, where light and shadow of the photos stay in the skin.
+- **Blotches on the cheeks** and light or dark edges, where light and shadow of the photos stay in the skin.
+- **An edge on the chest**, where the head of the model meets the body of the game.
+- **The nostrils**: the painted ones can land beside the real openings.
 - **Hair in the skin.** Hair over the forehead or the brows can get painted in, as a scar or a dark smear.
 - **Hair, beard, eye and skin colour are guesses.** Red hair can come out brown. Change them in the final touches.
 

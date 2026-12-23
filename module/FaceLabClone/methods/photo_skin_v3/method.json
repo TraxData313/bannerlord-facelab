@@ -1,0 +1,18 @@
+{
+ "name": "Photo skin 3",
+ "version": "1",
+ "author": "Toni and Claude",
+ "description": "Like Photo skin 2, the same head shape, with cleaner eyes and skin. Lids and eyeballs keep their right place, the red eye corners are gone, a photo with closed eyes no longer paints over an open eye, eye colour is read more carefully, gaps in the skin are filled from plain skin only, and shine from the photos is toned down.",
+ "short": "Same shape as Photo skin 2. Cleaner eyes and forehead, less painted shine.",
+ "photos": "1 photo or more, best 5 to 8 from different angles and in different light, hair away from the face",
+ "makes": "a head of its own shape, skin colour and bumps, eyebrows, an automatic look",
+ "time": "2 to 5 minutes, more photos take longer",
+ "needs": [
+  "face_landmarker",
+  "selfie_multiclass",
+  "yunet",
+  "sface",
+  "sapiens_normal_1b",
+  "face_shapes"
+ ]
+}

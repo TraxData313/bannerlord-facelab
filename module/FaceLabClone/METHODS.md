@@ -1,11 +1,11 @@
 # Adding a method
 
-A method turns photos of 1 person into 1 head for the game. "Photo skin 1" is the first, "Photo skin 2" the newest. If you know a better way for any step, copy it, change that step, and compare.
+A method turns photos of 1 person into 1 head for the game. "Photo skin 1" is the first, "Photo skin 3" the newest. If you know a better way for any step, copy it, change that step, and compare.
 
 ## Start
 
 1. Open `Documents\Mount and Blade II Bannerlord\FaceLab\methods` (button "Open my methods").
-2. Copy the folder `Modules\FaceLabClone\methods\photo_skin_v2` into it and give the copy a new name.
+2. Copy the folder `Modules\FaceLabClone\methods\photo_skin_v3` into it and give the copy a new name.
 3. Change `"name"` in its `method.json`. Open the Faces page again: your method is in the list, with "(yours)" behind it.
 
 Every build keeps its method, notes, seconds and step pictures, so models made with different methods can be compared side by side.
@@ -57,7 +57,7 @@ And what you call, so that people can watch:
 | `monsters.xml` | the `<Monster>` entries of that race |
 | `version.json` | `age`, `weight`, `build`, `voice`, `key` (the 128 digits of the game's face code) and `photos` |
 
-The easiest way is to keep steps 7 and 8 of "Photo skin 2" and hand them your own head shape (5 parts of the game's head mesh, same vertex order) and your own skin picture.
+The easiest way is to keep steps 7 and 8 of "Photo skin 3" and hand them your own head shape (5 parts of the game's head mesh, same vertex order) and your own skin picture.
 
 ## Helpers in `generator\lib`
 
@@ -78,6 +78,6 @@ set FACELAB_STATUS=C:\temp\status.json
 ## Rules
 
 - Never ship meshes or textures of the game, or finished heads, which contain them. Read them from the player's own game, as `common.native` does.
-- Say the licence of every network you use. "Photo skin 1" and "Photo skin 2" use Meta Sapiens, which is for non-commercial use only.
+- Say the licence of every network you use. "Photo skin 1", "2" and "3" use Meta Sapiens, which is for non-commercial use only.
 - Photos and faces stay on the player's computer. A method must not send them anywhere.
 - A method is a program with full access to the computer. Only use methods from people you trust.
