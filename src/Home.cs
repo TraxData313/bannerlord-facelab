@@ -127,12 +127,19 @@ namespace FaceLabClone
             try
             {
                 if (ShowLive) { _stages = Builder.Status["stages"] as JArray ?? new JArray(); root = (string)Builder.Status["folder"]; }
-                else if (Head != null) { var f = Path.Combine(Head.Folder, "stages.json"); root = Head.Folder; if (File.Exists(f)) _stages = JArray.Parse(File.ReadAllText(f)); }
+                else if (Head != null) { var f = Path.Combine(Head.Folder, "stages.json"); root = Head.Folder; if (File.Exists(f)) _stages = JArray.Parse(File.ReadAllText(f)); _stages.Add(InGame(root)); }
                 for (var i = 0; i < _stages.Count; i++) foreach (var p in _stages[i]["pictures"] as JArray ?? new JArray()) { var f = Path.GetFullPath(Path.Combine(root, (string)p["file"])); if (Paths.Inside(f, root)) _shots.Add(new Shot { File = f, Caption = (string)p["caption"], Stage = i }); }
             }
             catch (Exception) { }
-            if (_follow && ShowLive) _shot = _shots.Count - 1; else if (was != _shots.Count && !ShowLive) _shot = Math.Max(0, _shots.FindIndex(x => x.Stage == _stages.Count - 1)); else _shot = old; _shot = Math.Max(0, Math.Min(_shot, _shots.Count - 1)); FillStages();
+            if (_follow && ShowLive) _shot = _shots.Count - 1; else if (was != _shots.Count && !ShowLive) _shot = LastWithPicture; else _shot = old; _shot = Math.Max(0, Math.Min(_shot, _shots.Count - 1)); FillStages();
         }
+        // the last step is not made by the method: it comes from the final touches
+        private static JObject InGame(string folder)
+        {
+            var p = new JArray(); for (var i = 0; i < Snap.Files.Length; i++) if (File.Exists(Path.Combine(folder, Snap.Files[i]))) p.Add(new JObject { ["file"] = Snap.Files[i], ["caption"] = i == 0 ? "In the game, from the front" : "In the game, turned halfway" });
+            return new JObject { ["title"] = "In the game", ["small"] = p.Count > 0 ? "" : "not yet", ["what"] = p.Count > 0 ? "The character as you last saved it in the final touches, with hair, body and the light of the game. Each Save makes new pictures." : "Open the final touches and press Save. FaceLab then takes a picture of the character in the game, with hair and body, and shows it here.", ["tech"] = "A screenshot of the game's own face screen, always from the same place and with the same size of the head.", ["pictures"] = p };
+        }
+        private int LastWithPicture => Math.Max(0, _shots.Count == 0 ? 0 : _shots.FindIndex(x => x.Stage == _shots[_shots.Count - 1].Stage));
         private int StageNow => _shots.Count == 0 ? _stages.Count - 1 : _shots[_shot].Stage;
         private int _stageOnly = -1; private int StageShown => _stageOnly >= 0 && _stageOnly < _stages.Count ? _stageOnly : StageNow;
         private void FillStages()
@@ -140,7 +147,7 @@ namespace FaceLabClone
             while (Stages.Count > _stages.Count) Stages.RemoveAt(Stages.Count - 1);
             for (var i = 0; i < _stages.Count; i++)
             {
-                var s = _stages[i]; var t = $"{i + 1}  {s["title"]}"; var u = s["seconds"]?.Type == JTokenType.Float || s["seconds"]?.Type == JTokenType.Integer ? Sec((double)s["seconds"]) : LiveHere && Builder.Running ? "now" : "stopped"; var n = i;
+                var s = _stages[i]; var t = $"{i + 1}  {s["title"]}"; var u = s["small"] != null ? (string)s["small"] : s["seconds"]?.Type == JTokenType.Float || s["seconds"]?.Type == JTokenType.Integer ? Sec((double)s["seconds"]) : LiveHere && Builder.Running ? "now" : "stopped"; var n = i;
                 if (i < Stages.Count) { Stages[i].Text = t; Stages[i].Small = u; Stages[i].IsOn = i == StageShown; Stages[i].Accent = Tint.Accent(_female); } else Stages.Add(new RowVM(t, u, i == StageShown, () => ToStage(n), _female));
             }
         }
@@ -149,7 +156,7 @@ namespace FaceLabClone
         private void Outputs(bool on) { _guide = false; _outputs = on; _stageOnly = -1; if (on) LoadShots(); Refresh(); }
         private void BuildEnded()
         {
-            var ok = (string)Builder.Status["state"] == "done"; _live = !ok; _follow = true; if (ok) { Load(); _shot = Math.Max(0, _shots.FindIndex(x => x.Stage == _stages.Count - 1)); FillStages(); _said = Installer.Problem ?? $"{Builder.For.Name} is finished."; }
+            var ok = (string)Builder.Status["state"] == "done"; _live = !ok; _follow = true; if (ok) { Load(); _shot = LastWithPicture; FillStages(); _said = Installer.Problem ?? $"{Builder.For.Name} is finished."; }
             else { LoadShots(); _said = (string)Builder.Status["error"]; } _outputs = true; FillFaces();
         }
 
@@ -199,7 +206,7 @@ namespace FaceLabClone
         [DataSourceProperty] public string InputsText => $"Inputs ({_photos.Count})"; [DataSourceProperty] public string OutputsText => _shots.Count > 0 && _outputs ? $"Outputs ({_shots.Count})" : "Outputs";
         private string Raw => _outputs ? (_shots.Count == 0 || _stageOnly >= 0 ? "" : _shots[_shot].File) : _photos.Count == 0 ? "" : Thumbs.Of(_photos[_photo]);
         [DataSourceProperty] public string Picture => Raw == "?" ? "" : Raw; [DataSourceProperty] public bool HasPicture => Picture != "";
-        [DataSourceProperty] public string Empty => HasPicture || _face == null ? "" : _outputs ? _stageOnly >= 0 ? "This step has no picture." : Building && LiveHere ? "The first picture comes in a few seconds." : _head == null ? "Nothing is built yet." : "This model has no step pictures." : _photos.Count == 0 ? "Add photos of " + _face.Name + ".\n\n" + Tips : Raw == "?" ? "This picture can't be shown." : "Loading the picture...";
+        [DataSourceProperty] public string Empty => HasPicture || _face == null ? "" : _outputs ? _stageOnly >= 0 ? (string)St?["small"] == "not yet" ? "The picture comes when you press Save in the final touches." : "This step has no picture." : Building && LiveHere ? "The first picture comes in a few seconds." : _head == null ? "Nothing is built yet." : "This model has no step pictures." : _photos.Count == 0 ? "Add photos of " + _face.Name + ".\n\n" + Tips : Raw == "?" ? "This picture can't be shown." : "Loading the picture...";
         [DataSourceProperty] public string Caption => _outputs ? (_shots.Count == 0 || _stageOnly >= 0 ? "" : $"{_shot + 1} of {_shots.Count}:  {_shots[_shot].Caption}") : _photos.Count == 0 ? "" : $"{_photo + 1} of {_photos.Count}:  {Path.GetFileName(_photos[_photo])}";
         [DataSourceProperty] public bool CanTurn => (_outputs ? _shots.Count : _photos.Count) > 1;
         private void Turn(int d) { if (_outputs) { if (_shots.Count == 0) return; _stageOnly = -1; _shot = (_shot + d + _shots.Count) % _shots.Count; _follow = ShowLive && _shot == _shots.Count - 1; FillStages(); } else if (_photos.Count > 0) _photo = (_photo + d + _photos.Count) % _photos.Count; Refresh(); }

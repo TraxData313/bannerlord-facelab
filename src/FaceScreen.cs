@@ -34,10 +34,12 @@ namespace FaceLabClone
         /// <summary>Opens a model for somebody in a campaign, over the map. give: what else happens with a saved look; after: when the screen is closed.</summary>
         internal static void ShowFor(string whom, BasicCharacterObject c, Model m, BodyProperties p, Action<BodyProperties> give, Action after)
         {
-            if (Open) return; Shown = m; Whom = whom; _give = give; _after = after; _map = true; _changed = false; ScreenManager.PushScreen(ViewCreator.CreateMBFaceGeneratorScreen(Models.Character(m, c, Models.Grown(p), Write)));
+            if (Open) return; Shown = m; Whom = whom; _give = give; _after = after; _map = true; _changed = false; ScreenManager.PushScreen(ViewCreator.CreateMBFaceGeneratorScreen(Models.Character(m, c, Models.Grown(p), Pressed)));
         }
 
-        // the game calls this when Save (its Done button) is pressed
+        // the game calls this when Save (its Done button) is pressed. Right after it, it throws the character away and closes the screen. The character is kept for the pictures, and the screen closes after them
+        private static void Pressed(BodyProperties p) { if (!Snap.Running) Write(p); Hide(); }
+        private static void Saved() { if (!Snap.Running) Snap.Start(View, Shown.Folder, Close); }
         private static void Write(BodyProperties p)
         {
             if (!Changed) { HomeScreen.Say = "Nothing was changed."; if (_map) _give?.Invoke(p); return; }
@@ -49,17 +51,20 @@ namespace FaceLabClone
         /// <summary>Asks first when there are touches that are not saved.</summary>
         internal static void Ask(Action go)
         {
-            if (!Changed) { go(); return; }
-            InformationManager.ShowInquiry(new InquiryData("Save the final touches?", $"You changed {Shown.Label}. Without saving, the changes are lost.", true, true, "Save", "Don't save", () => { SaveNow(); go(); }, go));
+            if (Snap.Running) return; if (!Changed) { go(); return; }
+            InformationManager.ShowInquiry(new InquiryData("Save the final touches?", $"You changed {Shown.Label}. Without saving, the changes are lost.", true, true, "Save", "Don't save", () => { SaveNow(); Snap.Start(View, Shown.Folder, go); }, go));
         }
         // The arrow and the Escape key. The game throws the character away right after this, also the one it is just redrawing after a slider was moved, and crashes if the screen then stays open.
         // So while the question is open, all of that is hidden from it for this 1 moment and put back in the next frame
         private static readonly string[] Parts = { "_visualToShow", "_nextVisualToShow", "_visualsBeingPrepared", "_refreshCharacterEntityNextFrame" }; private static object[] _kept; private static object _keptOf;
         private static void Cancelled()
         {
-            if (!Changed) { Close(); return; }
-            var v = View; if (_kept == null) { _kept = Parts.Select(x => v.GetType().GetField(x, F).GetValue(v)).ToArray(); _keptOf = v; foreach (var x in Parts) { var f = v.GetType().GetField(x, F); f.SetValue(v, f.FieldType == typeof(bool) ? false : x == "_visualsBeingPrepared" ? Activator.CreateInstance(f.FieldType) : null); } }
-            if (!InformationManager.IsAnyInquiryActive()) Ask(Close);
+            if (Snap.Running) { Hide(); return; } if (!Changed) { Close(); return; }
+            Hide(); if (!InformationManager.IsAnyInquiryActive()) Ask(Close);
+        }
+        private static void Hide()
+        {
+            var v = View; if (v != null && _kept == null) { _kept = Parts.Select(x => v.GetType().GetField(x, F).GetValue(v)).ToArray(); _keptOf = v; foreach (var x in Parts) { var f = v.GetType().GetField(x, F); f.SetValue(v, f.FieldType == typeof(bool) ? false : x == "_visualsBeingPrepared" ? Activator.CreateInstance(f.FieldType) : null); } }
         }
         private static void PutBack() { if (_kept == null) return; var v = View; if (v != null && v == _keptOf) for (var i = 0; i < Parts.Length; i++) { var f = v.GetType().GetField(Parts[i], F); f.SetValue(v, _kept[i] is bool b ? b || (bool)f.GetValue(v) : _kept[i]); } _kept = null; _keptOf = null; }
         private static void Close() { if (Open) ScreenManager.PopScreen(); }
@@ -69,13 +74,13 @@ namespace FaceLabClone
 
         internal static void Tick()
         {
-            if (Game.Current == null) return; PutBack();
+            if (Game.Current == null) return; PutBack(); Snap.Tick();
             if (_map) { if (Open) Prepare(); else { _map = false; _ready = null; var a = _after; _after = null; a?.Invoke(); } return; }
             if (!_session) return;
             if (Open) { if (_want != null) { ScreenManager.PopScreen(); return; } Prepare(); return; }
             if (!(ScreenManager.TopScreen is CustomBattleScreen)) return;
             var m = _want; _want = null; BasicCharacterObject c = null;
-            if (m != null && Models.Values(m, out var p, _fresh)) { c = Models.Character(m, Game.Current.ObjectManager.GetObject<BasicCharacterObject>("model_" + m.Race), Models.Grown(p), Write); if (c == null) HomeScreen.Say = m.Label + " can't be shown. Restart the game and try again."; }
+            if (m != null && Models.Values(m, out var p, _fresh)) { c = Models.Character(m, Game.Current.ObjectManager.GetObject<BasicCharacterObject>("model_" + m.Race), Models.Grown(p), Pressed); if (c == null) HomeScreen.Say = m.Label + " can't be shown. Restart the game and try again."; }
             if (c != null) { Shown = m; Whom = null; _changed = _fresh && m.Look != null; HomeScreen.Person = m.Id; ScreenManager.PushScreen(ViewCreator.CreateMBFaceGeneratorScreen(c)); }
             else { _session = false; HomeScreen.OpenTab = "1"; SubModule.Back = true; Game.Current.GameStateManager.PopState(); }
         }
@@ -96,6 +101,7 @@ namespace FaceLabClone
             if (!first) return;
             _ready = v; vm.ClothHint = new TaleWorlds.Core.ViewModelCollection.Information.HintViewModel(new TaleWorlds.Localization.TextObject("{=!}Outfit or simple clothes, to see the neck and the shape of the body")); vm.CanChangeRace = false; vm.CanChangeGender = false; vm.Tab = 1; vm.DoneBtnLbl = "Save";
             var no = v.GetType().GetField("_negativeAction", F); no?.SetValue(v, Delegate.CreateDelegate(no.FieldType, typeof(FaceScreen).GetMethod(nameof(Cancelled), BindingFlags.Static | BindingFlags.NonPublic)));
+            var yes = v.GetType().GetField("_affirmativeAction", F); yes?.SetValue(v, Delegate.CreateDelegate(yes.FieldType, typeof(FaceScreen).GetMethod(nameof(Saved), BindingFlags.Static | BindingFlags.NonPublic)));
             // the game has an age slider but only builds it in its debug mode: switch that on for this one rebuild of the sliders
             var dbg = typeof(FaceGenVM).GetField("_showDebugValues", F); if (dbg != null) { dbg.SetValue(vm, true); try { vm.Refresh(true); } finally { dbg.SetValue(vm, false); } foreach (var p in vm.BodyProperties) if (p.KeyNo == -11) p.Min = MinAge; }
             if (vm.EyebrowTypes != null) vm.EyebrowTypes.Max = 0;      // the photo skin already has the person's own eyebrows: the game's strips would sit on top as a 2nd pair
