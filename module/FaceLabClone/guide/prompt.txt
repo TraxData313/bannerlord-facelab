@@ -1,6 +1,6 @@
 I'm turning the person in these photos into a 3D character for a game. A program will measure the shape of the face from your pictures and paint their skin straight onto the 3D head. So any shadow, shine or strand of hair on the face would end up painted on the character, and if the pictures don't show exactly the same face, the head comes out wrong.
 
-Please make 3 separate square pictures of this same person: straight from the front, turned halfway, and a full side profile.
+Please make 3 separate square pictures of this same person: straight from the front, turned halfway to the left, and a full side profile facing right. I need to see both sides of the face, with exactly the same light and skin tone in all three.
 
 It matters most that it's really them: the same face shape, eyes, nose, lips, brows, age and skin tone, without beautifying. Keep natural skin texture, freckles and moles, each on its correct side. Leave out temporary things like bruises, scratches, scars, dirt and heavy make-up. Hair tied back so the forehead and ears are visible, calm face, mouth closed, eyes open, soft even light, plain grey background.
 

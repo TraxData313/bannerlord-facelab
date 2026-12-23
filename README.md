@@ -34,7 +34,7 @@ The line at the bottom always says what comes next.
 
 ### Which photos work best
 
-- 3 to 6 photos: 1 straight from the front, 1 turned halfway and 1 from the side. The normal way there is to let ChatGPT or another AI picture tool make 3 clean pictures from your photos: **Photo guide** in FaceLab shows how, with a prompt to copy ([its versions](docs/PHOTO_PROMPT.md)). The photos leave your computer then. Photos that are already clean can go straight in. The examples and prompts of the guide are files: `module/FaceLabClone/guide/guide.json`.
+- 3 to 6 photos: 1 straight from the front, 1 turned halfway to 1 side and 1 from the other side. The normal way there is to let ChatGPT or another AI picture tool make 3 clean pictures from your photos: **Photo guide** in FaceLab shows how, with a prompt to copy ([its versions](docs/PHOTO_PROMPT.md)). The photos leave your computer then. Photos that are already clean can go straight in. The examples and prompts of the guide are files: `module/FaceLabClone/guide/guide.json`.
 - Soft, even light. Hard shadows and shine get painted into the skin.
 - Hair off the forehead and the brows. That matters most.
 - A calm face, mouth closed, eyes open. Sharp, but not a close selfie.

@@ -4,6 +4,24 @@ The first step before FaceLab, unless the photos are clean already: an AI pictur
 
 Newest version first. A change to the prompt gets a new version here, and every try gets a line in its table.
 
+## Version 2, 2026-12-23: 1 picture turned each way
+
+Why: when both turned pictures face the same way, the other cheek is filled with a mirrored copy in different light, and an edge shows on the face.
+
+```text
+I'm turning the person in these photos into a 3D character for a game. A program will measure the shape of the face from your pictures and paint their skin straight onto the 3D head. So any shadow, shine or strand of hair on the face would end up painted on the character, and if the pictures don't show exactly the same face, the head comes out wrong.
+
+Please make 3 separate square pictures of this same person: straight from the front, turned halfway to the left, and a full side profile facing right. I need to see both sides of the face, with exactly the same light and skin tone in all three.
+
+It matters most that it's really them: the same face shape, eyes, nose, lips, brows, age and skin tone, without beautifying. Keep natural skin texture, freckles and moles, each on its correct side. Leave out temporary things like bruises, scratches, scars, dirt and heavy make-up. Hair tied back so the forehead and ears are visible, calm face, mouth closed, eyes open, soft even light, plain grey background.
+
+If the photos don't show something clearly, make your best guess and tell me what you guessed.
+```
+
+| Date | Tried on | Tool | Result |
+|---|---|---|---|
+| | nobody yet | | |
+
 ## Version 1, 2026-12-23: general, explains what the pictures are for
 
 ```text
