@@ -2,113 +2,125 @@
   <Window>
     <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
       <Children>
-        <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="1100" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="40" MarginTop="22" Text="@Path" Brush="Popup.Button.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" />
-        <ListPanel DoNotAcceptEvents="true" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="400" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="40" MarginTop="96" StackLayout.LayoutMethod="VerticalTopToBottom">
+        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="84" DoNotAcceptEvents="true" VerticalAlignment="Top" MarginRight="700" IsVisible="@HasTabs">
           <Children>
-            <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginBottom="12" Text="@Title" Brush="Popup.Button.Text" Brush.FontSize="28" />
-            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="46" MarginTop="0" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteToggle" UpdateChildrenStates="true" >
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#0D0A08FF" DoNotAcceptEvents="true"/>
+            <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" StackLayout.LayoutMethod="HorizontalLeftToRight">
               <Children>
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@Current" Brush="Popup.Button.Text" Brush.FontSize="20" />
-              </Children>
-            </ButtonWidget>
-            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MaxHeight="330" MarginTop="6" IsVisible="@IsOpen">
-              <Children>
-                <ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MaxHeight="330" MarginRight="14" AutoHideScrollBars="true" ClipRect="Clip" InnerPanel="Clip\Inner" VerticalScrollbar="..\Bar">
+                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="189" Text="FaceLab" Brush="FaceLab.Title" Brush.FontSize="39" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="40"/>
+                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="198" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Tab" Command.Click="ExecuteStore" UpdateChildrenStates="true" IsSelected="@No" VerticalAlignment="Center" MarginRight="8">
                   <Children>
-                    <Widget Id="Clip" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MaxHeight="330" ClipContents="true">
-                      <Children>
-            <ListPanel Id="Inner" DataSource="{Items}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
-              <ItemTemplate>
-                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="44" MarginBottom="5" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecutePick" IsEnabled="@CanPick" UpdateChildrenStates="true">
-                  <Children>
-                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@Text" Brush="Popup.Button.Text" Brush.FontSize="20" />
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="1  Downloads" Brush="FaceLab.ButtonText" Brush.FontSize="21" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
                   </Children>
                 </ButtonWidget>
-              </ItemTemplate>
-            </ListPanel>
-                      </Children>
-                    </Widget>
-                  </Children>
-                </ScrollablePanel>
-                <ScrollbarWidget Id="Bar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" AlignmentAxis="Vertical" Handle="Handle" MaxValue="100" MinValue="0">
+                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="216" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Tab" Command.Click="ExecutePhotos" UpdateChildrenStates="true" IsSelected="@No" VerticalAlignment="Center" MarginRight="8">
                   <Children>
-                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#5a4033FF" AlphaFactor="0.2" />
-                    <ImageWidget Id="Handle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedHeight="10" SuggestedWidth="8" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="2  Photos to 3D" Brush="FaceLab.ButtonText" Brush.FontSize="21" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
                   </Children>
-                </ScrollbarWidget>
-              </Children>
-            </Widget>
-            <ListPanel DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="HorizontalLeftToRight">
-              <Children>
-            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" SuggestedWidth="196" HeightSizePolicy="Fixed" SuggestedHeight="46" MarginTop="14" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteSave" UpdateChildrenStates="true" >
-              <Children>
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@SaveText" Brush="Popup.Button.Text" Brush.FontSize="20" />
-              </Children>
-            </ButtonWidget>
-            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" SuggestedWidth="196" HeightSizePolicy="Fixed" SuggestedHeight="46" MarginTop="14" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteSaveNew" UpdateChildrenStates="true" MarginLeft="8">
-              <Children>
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@SaveNewText" Brush="Popup.Button.Text" Brush.FontSize="20" />
-              </Children>
-            </ButtonWidget>
-              </Children>
-            </ListPanel>
-            <ListPanel DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="HorizontalLeftToRight">
-              <Children>
-            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" SuggestedWidth="196" HeightSizePolicy="Fixed" SuggestedHeight="46" MarginTop="8" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteRename" UpdateChildrenStates="true" >
-              <Children>
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@RenameText" Brush="Popup.Button.Text" Brush.FontSize="20" />
-              </Children>
-            </ButtonWidget>
-            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" SuggestedWidth="196" HeightSizePolicy="Fixed" SuggestedHeight="46" MarginTop="8" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteDelete" UpdateChildrenStates="true" MarginLeft="8">
-              <Children>
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@DeleteText" Brush="Popup.Button.Text" Brush.FontSize="20" />
-              </Children>
-            </ButtonWidget>
-              </Children>
-            </ListPanel>
-            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="46" MarginTop="8" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteBackToOriginal" UpdateChildrenStates="true" >
-              <Children>
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@ResetText" Brush="Popup.Button.Text" Brush.FontSize="20" />
-              </Children>
-            </ButtonWidget>
-            <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="12" Text="@Saved" Brush="Popup.Button.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" />
-            <ListPanel DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="16" IsVisible="@HasPhotos" StackLayout.LayoutMethod="VerticalTopToBottom">
-              <Children>
-                <FaceLabPhotoWidget DoNotAcceptEvents="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" BoxWidth="400" BoxHeight="330" SuggestedWidth="400" SuggestedHeight="330" HorizontalAlignment="Center" File="@Photo" />
-                <ListPanel DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="HorizontalLeftToRight">
-              <Children>
-            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" SuggestedWidth="70" HeightSizePolicy="Fixed" SuggestedHeight="46" MarginTop="6" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecutePrevious" UpdateChildrenStates="true" IsEnabled="@CanTurn">
-              <Children>
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="&lt;" Brush="Popup.Button.Text" Brush.FontSize="20" />
-              </Children>
-            </ButtonWidget>
-            <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="46" MarginTop="6" Text="@PhotoText" Brush="Popup.Button.Text" Brush.FontSize="20" />
-            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" SuggestedWidth="70" HeightSizePolicy="Fixed" SuggestedHeight="46" MarginTop="6" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteNext" UpdateChildrenStates="true" IsEnabled="@CanTurn">
-              <Children>
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="&gt;" Brush="Popup.Button.Text" Brush.FontSize="20" />
-              </Children>
-            </ButtonWidget>
-              </Children>
-            </ListPanel>
-              </Children>
-            </ListPanel>
-            <TextWidget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginTop="18" Text="@Note" Brush="Popup.Button.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" />
-            <ListPanel DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="HorizontalLeftToRight">
-              <Children>
-            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" SuggestedWidth="196" HeightSizePolicy="Fixed" SuggestedHeight="46" MarginTop="14" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteGoPhotos" UpdateChildrenStates="true" >
-              <Children>
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@PhotosButton" Brush="Popup.Button.Text" Brush.FontSize="20" />
-              </Children>
-            </ButtonWidget>
-            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" SuggestedWidth="196" HeightSizePolicy="Fixed" SuggestedHeight="46" MarginTop="14" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteGoStore" UpdateChildrenStates="true" MarginLeft="8">
-              <Children>
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@StoreButton" Brush="Popup.Button.Text" Brush.FontSize="20" />
-              </Children>
-            </ButtonWidget>
+                </ButtonWidget>
+                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="216" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Tab" Command.Click="ExecuteTouch" UpdateChildrenStates="true" IsSelected="@Yes" VerticalAlignment="Center" MarginRight="8">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="3  Final touches" Brush="FaceLab.ButtonText" Brush.FontSize="21" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                  </Children>
+                </ButtonWidget>
+                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="189" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Tab" Command.Click="ExecuteHelp" UpdateChildrenStates="true" IsSelected="@No" VerticalAlignment="Center" MarginRight="8">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="How it works" Brush="FaceLab.ButtonText" Brush.FontSize="21" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                  </Children>
+                </ButtonWidget>
               </Children>
             </ListPanel>
           </Children>
-        </ListPanel>
+        </Widget>
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="420" DoNotAcceptEvents="true" MarginLeft="40" MarginTop="104">
+          <Children>
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#17120EF2" DoNotAcceptEvents="true"/>
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="2" Sprite="BlankWhiteSquare_9" Color="#6B4F32FF" VerticalAlignment="Top" DoNotAcceptEvents="true"/>
+            <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" StackLayout.LayoutMethod="VerticalTopToBottom" MarginLeft="18" MarginRight="18" MarginTop="16" MarginBottom="16">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@Title" Brush="FaceLab.Title" Brush.FontSize="28" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
+                <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="48" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteToggle" UpdateChildrenStates="true" MarginTop="8">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@Current" Brush="FaceLab.ButtonText" Brush.FontSize="22" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                  </Children>
+                </ButtonWidget>
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="240" DoNotAcceptEvents="true" MarginTop="6" IsVisible="@IsOpen">
+                  <Children>
+                    <ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="14" AutoHideScrollBars="true" ClipRect="Clip6" InnerPanel="Clip6\Inner6" VerticalScrollbar="..\Bar6">
+                      <Children>
+                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" Id="Clip6" ClipContents="true">
+                          <Children>
+                            <ListPanel Id="Inner6" DataSource="{Items}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                              <ItemTemplate>
+                                <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="44" DoNotPassEventsToChildren="true" MarginBottom="4" Brush="FaceLab.Tab" Command.Click="ExecuteDo" IsSelected="@IsOn" UpdateChildrenStates="true">
+                                  <Children>
+                                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                                      <Children>
+                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@Text" Brush="FaceLab.ButtonText" Brush.FontSize="19" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="14"/>
+                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="130" Text="@Small" Brush="FaceLab.SmallText" Brush.FontSize="15" Brush.TextHorizontalAlignment="Right" DoNotAcceptEvents="true" MarginRight="12"/>
+                                      </Children>
+                                    </ListPanel>
+                                  </Children>
+                                </ButtonWidget>
+                              </ItemTemplate>
+                            </ListPanel>
+                          </Children>
+                        </Widget>
+                      </Children>
+                    </ScrollablePanel>
+                    <ScrollbarWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" Id="Bar6" HorizontalAlignment="Right" AlignmentAxis="Vertical" Handle="Handle" MaxValue="100" MinValue="0">
+                      <Children>
+                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" Sprite="BlankWhiteSquare_9" Color="#5A4033FF" HorizontalAlignment="Center" AlphaFactor="0.4"/>
+                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8" SuggestedHeight="40" Id="Handle" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#B8925AFF"/>
+                      </Children>
+                    </ScrollbarWidget>
+                  </Children>
+                </Widget>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@Hint" Brush="FaceLab.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="10"/>
+                <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@HasTabs">
+                  <Children>
+                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="44" DoNotAcceptEvents="true" StackLayout.LayoutMethod="HorizontalLeftToRight" MarginTop="10">
+                      <Children>
+                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="188" SuggestedHeight="44" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteCopy" UpdateChildrenStates="true">
+                          <Children>
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Save as a copy" Brush="FaceLab.ButtonText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                          </Children>
+                        </ButtonWidget>
+                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="188" SuggestedHeight="44" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteFresh" UpdateChildrenStates="true" MarginLeft="8">
+                          <Children>
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Remove all touches" Brush="FaceLab.ButtonText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                          </Children>
+                        </ButtonWidget>
+                      </Children>
+                    </ListPanel>
+                  </Children>
+                </ListPanel>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@Said" Brush="FaceLab.Said" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="6"/>
+                <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@HasPhotos" MarginTop="10">
+                  <Children>
+                    <FaceLabPhotoWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="384" SuggestedHeight="330" DoNotAcceptEvents="true" BoxWidth="384" BoxHeight="330" HorizontalAlignment="Center" File="@Photo"/>
+                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="44" DoNotAcceptEvents="true" StackLayout.LayoutMethod="HorizontalLeftToRight" MarginTop="6">
+                      <Children>
+                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="70" SuggestedHeight="44" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecutePrevious" UpdateChildrenStates="true" IsEnabled="@CanTurn">
+                          <Children>
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="&lt;" Brush="FaceLab.ButtonText" Brush.FontSize="22" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                          </Children>
+                        </ButtonWidget>
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@PhotoText" Brush="FaceLab.Text" Brush.FontSize="19" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="70" SuggestedHeight="44" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteNext" UpdateChildrenStates="true" IsEnabled="@CanTurn">
+                          <Children>
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="&gt;" Brush="FaceLab.ButtonText" Brush.FontSize="22" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                          </Children>
+                        </ButtonWidget>
+                      </Children>
+                    </ListPanel>
+                  </Children>
+                </ListPanel>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@PathText" Brush="FaceLab.SmallText" Brush.FontSize="15" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="12"/>
+              </Children>
+            </ListPanel>
+          </Children>
+        </Widget>
       </Children>
     </Widget>
   </Window>

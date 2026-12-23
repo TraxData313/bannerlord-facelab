@@ -8,7 +8,7 @@ A method turns photos of 1 person into 1 head for the game. "Photo skin 1" is th
 2. Copy the folder `Modules\FaceLabClone\methods\photo_skin_v1` into it and give the copy a new name.
 3. Change `"name"` in its `method.json`. Open the Faces page again: your method is in the list, with "(yours)" behind it.
 
-Every build keeps its method, notes, seconds and step pictures, so versions made with different methods can be compared side by side.
+Every build keeps its method, notes, seconds and step pictures, so models made with different methods can be compared side by side.
 
 ## The files
 

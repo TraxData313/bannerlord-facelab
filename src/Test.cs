@@ -18,7 +18,7 @@ namespace FaceLabClone
     {
         private const BindingFlags F = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private readonly string _d; private readonly Queue<string> _s; private float _t, _all; internal float _need = 6f; private int _shot; private string _key0, _tag; private int _fpsN; private float _fpsT, _fpsLog, _slow;
-        private static readonly string[] Any = { "quit", "wait", "shot", "waitfile", "closeask", "top" }; private static TaleWorlds.MountAndBlade.Mission Mission => TaleWorlds.MountAndBlade.Mission.Current;
+        private static readonly string[] Any = { "quit", "wait", "shot", "waitfile", "answer", "exit", "top", "restart" }; private static TaleWorlds.MountAndBlade.Mission Mission => TaleWorlds.MountAndBlade.Mission.Current;
         internal Test(string d, bool again) { _d = d; _shot = again ? 100 : 0; _s = new Queue<string>(File.ReadAllLines(Path.Combine(d, again ? "steps_after.txt" : "steps.txt")).Where(x => x.Trim() != "")); Log("loaded, " + _s.Count + " steps"); }
         internal void Log(string s) => File.AppendAllText(Path.Combine(_d, "studio.log"), DateTime.Now.ToString("HH:mm:ss.fff") + "  " + s + "\r\n");
         internal void Shot(string n) { Utilities.TakeScreenshotAsPng(Path.Combine(_d, $"{_shot++:000}_{n.Replace("/", "-")}.png")); }
@@ -30,7 +30,7 @@ namespace FaceLabClone
             _t += dt; _all += dt; if (_all > 1500) { Log("time limit"); _all = -1e9f; Utilities.QuitGame(); return; }
             if (_t < _need || _s.Count == 0) return;
             var a = _s.Peek().Trim().Split(' '); var v = FaceScreen.Open ? FaceScreen.View : null; var vm = FaceScreen.Sliders(v); var home = ScreenManager.TopScreen as HomeScreen;
-            var ready = Any.Contains(a[0]) || (a[0] == "menu" || a[0] == "newgame" || a[0] == "loadgame" ? GameStateManager.Current?.ActiveState is TaleWorlds.MountAndBlade.InitialState && Game.Current == null : a[0].StartsWith("h.") ? home != null : a[0] == "skipvideo" ? GameStateManager.Current?.ActiveState is TaleWorlds.MountAndBlade.VideoPlaybackState : a[0] == "created" ? GameStateManager.Current?.ActiveState is TaleWorlds.CampaignSystem.CharacterCreationContent.CharacterCreationState : a[0].StartsWith("m.") ? Mission != null && Mission.Scene != null && TaleWorlds.MountAndBlade.Agent.Main != null : a[0].StartsWith("c.") ? GameStateManager.Current?.ActiveState is TaleWorlds.CampaignSystem.GameState.MapState && Mission == null : vm != null && FaceScreen.Picker != null);
+            var ready = Any.Contains(a[0]) || (a[0] == "menu" || a[0] == "newgame" || a[0] == "loadgame" ? GameStateManager.Current?.ActiveState is TaleWorlds.MountAndBlade.InitialState && Game.Current == null : a[0].StartsWith("h.") ? home != null : a[0] == "skipvideo" ? (GameStateManager.Current?.ActiveState is TaleWorlds.MountAndBlade.VideoPlaybackState || GameStateManager.Current?.ActiveState is TaleWorlds.CampaignSystem.CharacterCreationContent.CharacterCreationState) : a[0] == "created" ? GameStateManager.Current?.ActiveState is TaleWorlds.CampaignSystem.CharacterCreationContent.CharacterCreationState : a[0].StartsWith("m.") ? Mission != null && Mission.Scene != null && TaleWorlds.MountAndBlade.Agent.Main != null : a[0].StartsWith("c.") ? GameStateManager.Current?.ActiveState is TaleWorlds.CampaignSystem.GameState.MapState && Mission == null : vm != null && FaceScreen.Picker != null);
             if (!ready) { if (_t > (a[0] == "created" || a[0] == "skipvideo" || a[0] == "c.wait" || a[0].StartsWith("m.") ? 240 : 60)) { Log("STUCK at " + _s.Peek() + " top " + ScreenManager.TopScreen?.GetType().Name + " state " + GameStateManager.Current?.ActiveState?.GetType().Name); Shot("stuck"); _s.Clear(); _s.Enqueue("wait 2"); _s.Enqueue("quit"); } return; }
             _s.Dequeue(); _t = 0; _need = .55f;
             try { if (a[0].StartsWith("h.")) Home(a, home.Vm); else if (a[0] == "newgame" || a[0] == "loadgame" || a[0] == "created" || a[0] == "skipvideo" || a[0].StartsWith("c.") || a[0].StartsWith("m.")) CampaignTest.Do(this, a); else Do(a, v, vm); } catch (Exception e) { Log("ERROR " + string.Join(" ", a) + " " + e); }
@@ -42,22 +42,19 @@ namespace FaceLabClone
             switch (a[0])
             {
                 case "menu": Log("main menu: " + string.Join(", ", Module.CurrentModule.GetInitialStateOptions().Select(x => x.Id))); Shot("menu"); if (a.Length > 1) Module.CurrentModule.ExecuteInitialStateOptionWithId("FaceLabClone"); _need = 4; return;
-                case "pick": FaceScreen.Picker.Items[int.Parse(a[1])].ExecutePick(); _need = 4; return;
-                case "save": FaceScreen.Picker.ExecuteSave(); Log("save: " + FaceScreen.Picker.Saved); return;
-                case "go": { var w = string.Join(" ", a.Skip(1)); var m = Models.All.FirstOrDefault(x => x.Built && x.Label == w); if (m == null) { Log("NO MODEL " + w); return; } FaceScreen.Show(m.Id); _need = 4; return; }
-                case "savenew": FaceScreen.Picker.ExecuteSaveNew(); Log("savenew: " + FaceScreen.Picker.Saved); return;
-                case "rename": FaceScreen.Picker.DoRename(Models.Find(FaceScreen.Shown), string.Join(" ", a.Skip(1))); Log("rename: " + FaceScreen.Picker.Saved); return;
-                case "delete": Log("delete " + FaceScreen.Shown + " looks on it " + Manage.On(Models.Find(FaceScreen.Shown)).Count); FaceScreen.Picker.DoDelete(Models.Find(FaceScreen.Shown)); Log("delete: " + FaceScreen.Picker?.Saved); _need = 4; return;
-                case "ask": if (a[1] == "delete") FaceScreen.Picker.ExecuteDelete(); else FaceScreen.Picker.ExecuteRename(); _need = 1; return;
-                case "closeask": TaleWorlds.Library.InformationManager.HideInquiry(); return;
+                case "pick": FaceScreen.Picker.Items[int.Parse(a[1])].ExecuteDo(); _need = 4; return;
+                case "go": { var w = string.Join(" ", a.Skip(1)); var m = Models.All.FirstOrDefault(x => x.Label == w); if (m == null) { Log("NO MODEL " + w); return; } FaceScreen.Picker.Go(m); _need = 4; return; }
+                case "done": vm.ExecuteDone(); Log("done: " + HomeScreen.Say); _need = 4; return;
+                case "cancel": vm.ExecuteCancel(); Log("cancel, a question is open: " + InformationManager.IsAnyInquiryActive()); _need = 2; return;
+                case "changed": Log("changed: " + FaceScreen.Changed); return;
+                case "copy": FaceScreen.Picker.Copy(string.Join(" ", a.Skip(1))); Log("copy: " + FaceScreen.Picker?.Said); _need = 4; return;
+                case "fresh": FaceScreen.Show(FaceScreen.Shown, true); _need = 4; return;
+                case "ask": typeof(PickerVM).GetMethod("Execute" + a[1]).Invoke(FaceScreen.Picker, null); _need = 1; return;
                 case "open": FaceScreen.Picker.ExecuteToggle(); return;
-                case "gostore": FaceScreen.Picker.ExecuteGoStore(); _need = 3; return;
-                case "gophotos": FaceScreen.Picker.ExecuteGoPhotos(); _need = 3; return;
+                case "tabto": typeof(PickerVM).GetMethod("Execute" + a[1]).Invoke(FaceScreen.Picker, null); _need = 3; return;
                 case "photo": FaceScreen.Picker.ExecuteNext(); Log("photo " + FaceScreen.Picker.PhotoText + " " + System.IO.Path.GetFileName(FaceScreen.Picker.Photo)); return;
-                case "sex": Log("switch offered: " + vm.CanChangeGender); vm.SelectedGender = vm.SelectedGender == 0 ? 1 : 0; _need = 4; return;
-                case "back": FaceScreen.Picker.ExecuteBackToOriginal(); _need = 4; return;
-                case "shown": _key0 = Key(v); Log("shown " + FaceScreen.Shown + " | " + string.Join(" | ", FaceScreen.Picker.Items.Select(x => x.Text)) + " | " + _key0); return;
-                case "same": Log((Key(v) == _key0 ? "SAME " : "DIFFERENT ") + FaceScreen.Shown + " " + Key(v)); return;
+                case "shown": _key0 = Key(v); Log("shown " + FaceScreen.Shown.Label + " | " + string.Join(" | ", FaceScreen.Picker.Items.Select(x => x.Text)) + " | " + _key0); return;
+                case "same": Log((Key(v) == _key0 ? "SAME " : "DIFFERENT ") + FaceScreen.Shown.Label + " " + Key(v)); return;
                 case "shot": Shot(a[1]); return;
                 case "cam": v.GetType().GetField("_cameraCurrentDistanceAdder", F).SetValue(v, float.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture)); _need = 1.5f; return;
                 case "turn": v.GetType().GetField("_characterTargetRotation", F).SetValue(v, float.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture)); _need = 2f; return;
@@ -88,6 +85,13 @@ namespace FaceLabClone
                     v.GetType().GetField("_cameraCurrentDistanceAdder", F).SetValue(v, float.Parse(a[1], ci) - b0); ((Camera)v.GetType().GetField("_camera", F).GetValue(v)).SetFovVertical(float.Parse(a[2], ci) * (float)Math.PI / 180f, Screen.AspectRatio, .02f, 200f); var av = v.GetType().GetField("_visualToShow", F).GetValue(v) as TaleWorlds.MountAndBlade.View.AgentVisuals; var eye = av.GetGlobalStableEyePoint(true); eye.z -= .035f; var pos = new Vec3(o0 + (o1 - o0).Normalized() * float.Parse(a[1], ci), ((MatrixFrame)v.GetType().GetField("_targetCameraGlobalFrame", F).GetValue(v)).origin.z); ((Camera)v.GetType().GetField("_camera", F).GetValue(v)).LookAt(pos, eye, Vec3.Up);      // aim at the face; the game keeps this direction
                     Log($"view: normal distance {b0:0.00} m, now {a[1]} m, lens {a[2]}"); _need = 2.5f; return;
                 }
+                case "answer":      // presses a button of the open question: yes or no
+                {
+                    var g = AppDomain.CurrentDomain.GetAssemblies().Select(x => x.GetType("TaleWorlds.MountAndBlade.GauntletUI.GauntletQueryManager")).First(x => x != null); var q = g.GetField("_activeDataSource", F | BindingFlags.Static); object at = null; if (!q.IsStatic) at = typeof(ScreenManager).GetField("_globalLayers", F | BindingFlags.Static) is var gl && gl?.GetValue(null) is System.Collections.IEnumerable ls ? ls.Cast<object>().FirstOrDefault(x => g.IsInstanceOfType(x)) : null;
+                    var d = q.GetValue(at); if (d == null) { Log("NO QUESTION"); return; } Log("question: " + d.GetType().GetProperty("TitleText")?.GetValue(d) + " | " + Convert.ToString(d.GetType().GetProperty("PopUpLabel")?.GetValue(d)).Replace("\n", " / ")); d.GetType().GetMethod(a[1] == "yes" ? "ExecuteAffirmativeAction" : "ExecuteNegativeAction").Invoke(d, null); _need = 2; return;
+                }
+                case "exit": Module.CurrentModule.ExecuteInitialStateOptionWithId("Exit"); Log("exit pressed"); _need = 1.5f; return;
+                case "restart": Log("restart"); _s.Clear(); Restart.Now(); return;
                 case "top": Log("top " + ScreenManager.TopScreen?.GetType().Name + " layers " + string.Join(", ", ScreenManager.TopScreen?.Layers.Select(x => x.Name) ?? new string[0])); return;
                 case "quit": Log("quit"); _s.Clear(); Utilities.QuitGame(); return;
             }
@@ -103,6 +107,9 @@ namespace FaceLabClone
                 case "h.new": h.New(string.Join(" ", a.Skip(2)), a[1] == "female"); Log("new: " + h.Said); return;
                 case "h.add": h.Added(Directory.GetFiles(rest), Face.All().First(x => x.Name == h.FaceName)); Log("add: " + h.Said); _need = 1.5f; return;
                 case "h.select": Log("select " + rest + " " + h.Select(rest)); _need = 1; return;
+                case "h.again": h.Again(Face.All().First(x => x.Name == h.FaceName), rest); Log("again: " + h.FaceName + " " + h.Said); _need = 1; return;
+                case "h.rename": h.Rename(Face.All().First(x => x.Name == h.FaceName), rest); Log("rename: " + h.FaceName + " " + h.Said); _need = 1; return;
+                case "h.delete": h.Delete(Face.All().First(x => x.Name == h.FaceName)); Log("delete: " + h.Said); _need = 1; return;
                 case "h.stage": h.Stages[int.Parse(a[1])].ExecuteDo(); _need = 1; return;
                 case "h.finish": if (h.IsBuilding || h.IsDownloading) { var q = _s.ToArray(); _s.Clear(); _s.Enqueue(string.Join(" ", a)); foreach (var x in q) _s.Enqueue(x); _need = 1; if (_n++ % 10 == 0) { Log("... " + h.NowTitle + " " + h.NowTime + " " + h.NowProgress + " " + (h.IsDownloading ? h.DownloadState : "")); if (_n % 20 == 1) Shot("working"); } } else { _n = 0; Log("finished: " + h.Said + " " + h.DownloadState); } return;
                 case "h.remove": h.Remove(h.Store.First(x => x.Title == rest)); Log("remove: " + h.DownloadState); _need = 1; return;

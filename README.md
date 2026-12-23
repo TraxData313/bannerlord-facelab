@@ -2,7 +2,7 @@
 
 Turn photos of a person into a head in Mount & Blade II: Bannerlord, without leaving the game.
 
-You add a few photos, press one button, and watch 8 steps turn them into a head with its own shape and its own skin. Then you give that face to any lord, lady or companion in your campaign, or to yourself.
+You add a few photos, press one button, and watch 8 steps turn them into a head with its own shape and its own skin. Then you give the hair and the body your final touches, and hand the whole character to any lord, lady or companion in your campaign, or to yourself.
 
 ![The 8 steps, from the photos to the finished head](docs/steps.jpg)
 
@@ -20,16 +20,27 @@ You add a few photos, press one button, and watch 8 steps turn them into a head 
 
 1. Get the zip from the Releases page and unpack it into `Mount & Blade II Bannerlord\Modules\`.
 2. Tick **FaceLab - faces from photos** in the launcher and start the game.
-3. In the main menu open **FaceLab**, then **Downloads and storage**, and press **Download everything**. This is needed once.
+3. In the main menu open **FaceLab**. The first tab, **Downloads**, has a button that gets everything. This is needed once.
 
-## Make a face
+## Make a character
 
-1. Press **New face**, give it a name and add 4 to 6 photos of 1 person, from different angles, with the hair out of the face.
-2. Press **Build the face**. It takes 2 to 5 minutes, more photos take longer. Under **Outputs** every step appears as soon as it is done.
-3. Not happy? Try other photos and build again. Every try is kept as its own version.
-4. Press **Restart the game now**. The game reads new heads only while it starts.
-5. **See in 3D and edit** opens the head with hair, body and the face sliders of the game.
-6. In a campaign, open anybody in the encyclopedia and press **FaceLab** to give them the face. **Back to the own face** undoes it.
+The tabs are in the order you need them, and the line at the bottom always says what comes next.
+
+1. **Downloads.** Press **Download everything**.
+2. **Photos to 3D.** Press **New model**, give it a name, add photos of 1 person and press **Build the model**. It takes 2 to 5 minutes, more photos take longer. Under **Outputs** every step appears as soon as it is done.
+   Not happy? **Try again as a new model** copies the photos, so you can change them and build another one beside it.
+3. **Final touches.** The game reads new models only while it starts, so press **Restart the game now** first. Then this tab opens the character screen of the game for hair, beard, body, height, age, voice and face. **Save** keeps all of it in the model.
+4. **In a campaign**, open anybody in the encyclopedia and press **FaceLab** to give them the model. The final touches open there too. **Back to the own look** undoes it.
+
+### Which photos work best
+
+- 4 to 6 photos: 1 straight from the front, and 1 turned about 40 degrees to each side.
+- Soft, even light. Hard shadows and shine get painted into the skin.
+- Hair off the forehead and the brows. That matters most.
+- A calm face, mouth closed, eyes open. Sharp, but not a close selfie.
+- No glasses, hats, hands, heavy make-up or filters, and nobody else in the picture.
+
+1 bad photo can hurt more than 1 extra photo helps. Light and hair come from our own tests, the angles are common advice for photo-to-3D tools, and the rest is not measured.
 
 ![The finished head in the editor](docs/editor.jpg)
 
@@ -39,20 +50,29 @@ You add a few photos, press one button, and watch 8 steps turn them into a head 
 
 | | |
 |---|---|
-| Your people, photos and versions | `Documents\Mount and Blade II Bannerlord\FaceLab` |
+| Your models with their photos | `Documents\Mount and Blade II Bannerlord\FaceLab` |
 | Downloads | `C:\ProgramData\Mount and Blade II Bannerlord\FaceLab`, or a folder you choose |
 | Finished heads for the game | `Modules\FaceLabClone\AssetPackages` |
 
-The **Downloads and storage** page shows all of them with path and size, and can open or remove them.
+The **Downloads** tab shows all of them with path and size, and can open or remove them.
 
-- Photos and faces stay on your computer. The mod only goes online to download its parts.
-- Your saves keep everybody's own look, together with a note of who wears which face.
+- Photos and models stay on your computer. The mod only goes online to download its parts.
+- Your saves keep everybody's own look and birthday, together with a note of who wears which model.
 
 ## Known problems
 
-- A new head needs 1 restart of the game.
-- Hair over the forehead or the brows can get painted into the skin, as a scar or a dark smear.
-- Hair, beard, eye and skin colour are guesses. Change them in the editor.
+Good places to start if you want to make the method better:
+
+- **The mouth** often comes out a little sad, with the corners pulled down.
+- **Blotches on the cheeks**, where light and shadow of the photos stay in the skin.
+- **Hair in the skin.** Hair over the forehead or the brows can get painted in, as a scar or a dark smear.
+- **Hair, beard, eye and skin colour are guesses.** Red hair can come out brown. Change them in the final touches.
+
+And in the app:
+
+- A new model needs 1 restart of the game.
+- A build stops when the game closes, and starts again from step 1.
+- A model brings its own age. In a campaign that person counts as that age while they wear it, also for things like having children or dying of old age.
 - Windows **Smart App Control** may block the downloaded Python, because it isn't signed. Not tested.
 - The eyebrow styles of the game are switched off for these heads, because they have their own brows.
 

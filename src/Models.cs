@@ -4,63 +4,66 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Xml.Linq;
+using Newtonsoft.Json.Linq;
 using TaleWorlds.Core;
 
 namespace FaceLabClone
 {
-    /// <summary>One entry the 3D editor and the campaign can show: a built head, or a look saved on one (Look is set: the slider values).</summary>
-    public class Model { public string Id, Label, Head, Name, Folder; public BodyProperties? Look; public bool Built => Id != null; public string Race => Head.Substring("model_".Length); }
+    /// <summary>A finished model the running game knows = the whole character: head and skin from the photos, and the final touches (hair, beard, body, height, age, voice, face sliders).</summary>
+    public class Model
+    {
+        public Face Face; public Head Head; public string Id => Face.Folder; public string Label => Face.Name; public string Race => Head.Race; public bool Female => Face.Female; public string Folder => Head.Folder;
+        /// <summary>The final touches, or null while there are none.</summary>
+        public BodyProperties? Look;
+    }
 
-    /// <summary>The heads the running game knows, and the looks saved on them.</summary>
+    /// <summary>The finished models the running game knows.</summary>
     public static class Models
     {
-        public static string Folder => Paths.Faces; public static List<Model> All { get; private set; } = new List<Model>();
+        public const float MinAge = 20f; private const string LookFile = "look.xml"; public static List<Model> All { get; private set; } = new List<Model>();
+        public static void Load() { All = Face.All().Select(f => new Model { Face = f, Head = f.Head() }).Where(m => m.Head != null && m.Head.InGame).ToList(); foreach (var m in All) m.Look = ReadLook(m.Folder); }
+        public static Model Find(string id) => id == null ? null : All.FirstOrDefault(x => string.Equals(x.Id, id, StringComparison.OrdinalIgnoreCase));
 
-        public static void Load()
+        private static BodyProperties? ReadLook(string folder) { try { var f = Path.Combine(folder, LookFile); if (File.Exists(f) && BodyProperties.FromString(XElement.Load(f).Element("BodyProperties").ToString(), out var p)) return Grown(p); } catch (Exception) { } return null; }
+        // below this age the game swaps in its own child heads
+        internal static BodyProperties Grown(BodyProperties p) { var y = p.DynamicProperties; return y.Age >= MinAge ? p : new BodyProperties(new DynamicBodyProperties(MinAge, y.Weight, y.Build), p.StaticProperties); }
+
+        /// <summary>Saves the final touches into the model. The look before stays beside it as look.xml.before.</summary>
+        public static void SaveLook(string folder, BodyProperties p)
         {
-            var all = new List<Model>();
-            foreach (var h in Installer.Built().Where(x => x.InGame)) { var id = "model_" + h.Race; var m = new Model { Id = id, Head = id, Name = h.Of.Name, Label = h.Of.Name + " - " + h.Name, Folder = h.Folder }; all.Add(m); all.AddRange(Looks(m)); }
-            All = all;
+            var f = Path.Combine(folder, LookFile); new XElement("Look", XElement.Parse(Grown(p).ToString())).Save(f + ".new"); if (File.Exists(f)) File.Replace(f + ".new", f, f + ".before"); else File.Move(f + ".new", f); Load();
         }
 
-        // a saved look = versions\<head's version> edit <n>\look.xml; it holds only slider values and the name of the head they belong to
-        private static IEnumerable<Model> Looks(Model head)
+        /// <summary>The whole look of a model: the saved final touches, or what the method chose.</summary>
+        public static bool Values(Model m, out BodyProperties p, bool generated = false)
         {
-            var v = Path.GetDirectoryName(head.Folder); var b = Path.GetFileName(head.Folder); if (!Directory.Exists(v)) yield break;
-            foreach (var d in Directory.GetDirectories(v).OrderBy(x => x.Length).ThenBy(x => x))
-            {
-                BodyProperties p; try { var f = Path.Combine(d, LookFile); if (!File.Exists(f)) continue; var e = XElement.Load(f); if ((string)e.Attribute("head") != b || !BodyProperties.FromString(e.Element("BodyProperties").ToString(), out p)) continue; } catch (Exception) { continue; }
-                var y = p.DynamicProperties; if (y.Age < MinAge) p = new BodyProperties(new DynamicBodyProperties(MinAge, y.Weight, y.Build), p.StaticProperties);
-                yield return new Model { Id = head.Id + "/" + Path.GetFileName(d), Head = head.Id, Name = head.Name, Label = head.Name + " - " + (Manage.GivenName(d) ?? Path.GetFileName(d)), Folder = head.Folder, Look = p };
-            }
+            p = default; if (m == null) return false; if (m.Look != null && !generated) { p = m.Look.Value; return true; }
+            try { var j = JObject.Parse(File.ReadAllText(Path.Combine(m.Folder, "version.json"))); return BodyProperties.FromString(new XElement("BodyProperties", new XAttribute("version", "4"), new XAttribute("age", (string)j["age"]), new XAttribute("weight", (string)j["weight"]), new XAttribute("build", (string)j["build"]), new XAttribute("key", (string)j["key"])).ToString(), out p); } catch (Exception) { return false; }
         }
 
-        /// <summary>Writes slider values as a new version beside the head they were made on. Never overwrites anything. Returns the new entry.</summary>
-        public static Model SaveLook(string id, BodyProperties p)
+        /// <summary>A copy of a finished model under a new name, with its own final touches. Both use the same head.</summary>
+        public static Face Copy(Model m, string name, BodyProperties p)
         {
-            var m = Find(id); var v = Path.GetDirectoryName(m.Folder); var b = Path.GetFileName(m.Folder); var n = 1; while (Directory.Exists(Path.Combine(v, $"{b} edit {n}"))) n++;
-            var d = Path.Combine(v, $"{b} edit {n}"); Directory.CreateDirectory(d);
-            new XElement("Look", new XAttribute("head", b), XElement.Parse(p.ToString())).Save(Path.Combine(d, LookFile)); Load(); return Find(m.Head + "/" + Path.GetFileName(d));
-        }
-        public const float MinAge = 20f; private const string LookFile = "look.xml";
-        public static Model Find(string id) => id == null ? null : All.FirstOrDefault(x => x.Id == id);
-
-        /// <summary>The slider values of an entry: the saved ones, or those the method chose.</summary>
-        public static bool Values(Model m, out BodyProperties p)
-        {
-            p = default; if (m == null) return false; if (m.Look != null) { p = m.Look.Value; return true; }
-            try { var j = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(m.Folder, "version.json"))); return BodyProperties.FromString(new XElement("BodyProperties", new XAttribute("version", "4"), new XAttribute("age", (string)j["age"]), new XAttribute("weight", (string)j["weight"]), new XAttribute("build", (string)j["build"]), new XAttribute("key", (string)j["key"])).ToString(), out p); } catch (Exception) { return false; }
+            var f = Face.Create(name, m.Female); var to = Path.Combine(f.Versions, Path.GetFileName(m.Folder)); foreach (var x in m.Face.Photos()) File.Copy(x, Path.Combine(f.Inputs, Path.GetFileName(x)));
+            foreach (var x in Directory.GetFiles(m.Folder, "*", SearchOption.AllDirectories)) { if (Path.GetFileName(x).StartsWith(LookFile)) continue; var t = to + x.Substring(m.Folder.Length); Directory.CreateDirectory(Path.GetDirectoryName(t)); File.Copy(x, t); }
+            SaveLook(to, p); return f;
         }
 
-        /// <summary>The character of a built model, or null. Needs a running game (the characters load with it).</summary>
-        public static BasicCharacterObject Character(string id) { var m = Find(id); var c = m == null ? null : Game.Current?.ObjectManager.GetObject<BasicCharacterObject>(m.Head); return c == null ? null : new ExactFace(c, m.Look); }
+        /// <summary>The character for the game's face screen, dressed like c. What the screen's Done button writes goes to save.</summary>
+        internal static BasicCharacterObject Character(Model m, BasicCharacterObject c, BodyProperties p, Action<BodyProperties> save) => c == null ? null : new ExactFace(c, m, p, save);
 
-        /// <summary>A character whose face is used exactly as written. The game otherwise shifts every slider a little.</summary>
+        // the game otherwise shifts every slider a little: here the look is used exactly as written
         private class ExactFace : BasicCharacterObject
         {
-            private readonly BodyProperties? _look;
-            internal ExactFace(BasicCharacterObject c, BodyProperties? look) { _look = look; FillFrom(c); StringId = c.StringId; typeof(BasicCharacterObject).GetField("_isBasicHero", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(this, true); }
-            public override BodyProperties GetBodyProperties(Equipment equipment, int seed = -1) => _look ?? GetBodyPropertiesMin();
+            private readonly BodyProperties _look; private readonly Action<BodyProperties> _save;
+            internal ExactFace(BasicCharacterObject c, Model m, BodyProperties look, Action<BodyProperties> save)
+            {
+                FillFrom(c); _look = look; _save = save; StringId = c.StringId; Race = Math.Max(0, Array.IndexOf(FaceGen.GetRaceNames(), m.Race)); IsFemale = m.Female; Age = look.Age; typeof(BasicCharacterObject).GetField("_isBasicHero", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(this, true);
+            }
+            public override BodyProperties GetBodyProperties(Equipment equipment, int seed = -1) => _look;
+            public override BodyProperties GetBodyPropertiesMin(bool returnBaseValue = false) => _look;
+            public override BodyProperties GetBodyPropertiesMax(bool returnBaseValue = false) => _look;
+            public override void UpdatePlayerCharacterBodyProperties(BodyProperties properties, int race, bool isFemale) => _save(properties);
         }
     }
 }

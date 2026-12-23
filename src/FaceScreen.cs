@@ -1,10 +1,10 @@
-using TaleWorlds.InputSystem;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using TaleWorlds.Core;
 using TaleWorlds.Engine.GauntletUI;
+using TaleWorlds.InputSystem;
 using TaleWorlds.Library;
 using TaleWorlds.MountAndBlade;
 using TaleWorlds.MountAndBlade.CustomBattle;
@@ -15,61 +15,83 @@ using TaleWorlds.ScreenSystem;
 
 namespace FaceLabClone
 {
-    /// <summary>The game's own face screen with our model list beside it. Runs on top of Custom Battle: no campaign, no save. Leaving goes back to the main menu.</summary>
+    /// <summary>Final touches: the game's own face screen with our tabs and photos around it. From the main menu it runs on top of Custom Battle (no campaign, no save) and leaves back to FaceLab. In a campaign it opens over the map.
+    /// Its Done button is called Save here and writes into the model.</summary>
     internal static class FaceScreen
     {
         private const BindingFlags F = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic; private const float MinAge = Models.MinAge;
-        private static string _want; private static bool _session; private static object _ready; private static bool _female;
-        internal static string Shown { get; private set; } internal static PickerVM Picker { get; private set; } internal static GauntletLayer Layer { get; private set; }
+        private static Model _want; private static bool _fresh, _session, _map, _changed; private static object _ready; private static string _opened; private static Action<BodyProperties> _give; private static Action _after;
+        internal static Model Shown { get; private set; } internal static PickerVM Picker { get; private set; } internal static GauntletLayer Layer { get; private set; } internal static bool InCampaign => _map; internal static string Whom { get; private set; }
         internal static bool Open => ScreenManager.TopScreen is IFaceGeneratorScreen;
         internal static object View => ScreenManager.TopScreen?.GetType().GetField("_facegenLayer", F)?.GetValue(ScreenManager.TopScreen);
         internal static FaceGenVM Sliders(object v) => v?.GetType().GetProperty("DataSource", F)?.GetValue(v) as FaceGenVM;
-
         internal static BodyProperties Current(object v) { var g = v.GetType().GetProperty("BodyGen", F).GetValue(v); return (BodyProperties)g.GetType().GetField("CurrentBodyProperties", F).GetValue(g); }
-        private static string _opened;
+        internal static bool Changed { get { var v = View; return v != null && _ready == v && (_changed || Current(v).ToString() != _opened); } }
 
-        /// <summary>Saves the sliders as a new version and marks it in the list. Returns what to tell the player.</summary>
-        internal static string Save()
+        /// <summary>Opens a model from the main menu. fresh: with the look the method made, without the final touches.</summary>
+        internal static void Show(Model m, bool fresh = false) { if (m == null) return; _want = m; _fresh = fresh; _session = true; _map = false; if (Game.Current == null) MBGameManager.StartNewGame(new CustomGameManager()); }
+
+        /// <summary>Opens a model for somebody in a campaign, over the map. give: what else happens with a saved look; after: when the screen is closed.</summary>
+        internal static void ShowFor(string whom, BasicCharacterObject c, Model m, BodyProperties p, Action<BodyProperties> give, Action after)
         {
-            var v = View; if (v == null) return ""; var now = Current(v); if (now.ToString() == _opened) return "Nothing has changed yet, so nothing was saved.";
-            try { var m = Models.SaveLook(Shown, now); if (m == null) return "The new version was written, but it could not be read back."; Shown = m.Id; _opened = now.ToString(); return "Saved as " + m.Label + "."; }
-            catch (Exception e) { return "Not saved: " + e.Message; }
+            if (Open) return; Shown = m; Whom = whom; _give = give; _after = after; _map = true; _changed = false; ScreenManager.PushScreen(ViewCreator.CreateMBFaceGeneratorScreen(Models.Character(m, c, Models.Grown(p), Write)));
         }
 
-        /// <summary>Writes the sliders over the saved look that is shown. On a generated face it makes a new version instead.</summary>
-        internal static string SaveSame()
+        // the game calls this when Save (its Done button) is pressed
+        private static void Write(BodyProperties p)
         {
-            var v = View; var m = Models.Find(Shown); if (v == null || m == null) return ""; if (m.Look == null) { var r = Save(); return r.StartsWith("Saved") ? r + " The generated face stays as it was." : r; }
-            var now = Current(v); if (now.ToString() == _opened) return "Nothing has changed yet, so nothing was saved.";
-            try { Manage.Overwrite(m, now); _opened = now.ToString(); return "Saved in " + m.Label + "."; } catch (Exception e) { return "Not saved: " + e.Message; }
+            if (!Changed) { HomeScreen.Say = "Nothing was changed."; if (_map) _give?.Invoke(p); return; }
+            try { Models.SaveLook(Shown.Folder, p); Shown = Models.Find(Shown.Id) ?? Shown; HomeScreen.Say = "Saved in " + Shown.Label + "."; _opened = p.ToString(); _changed = false; } catch (Exception e) { HomeScreen.Say = "Not saved: " + e.Message; InformationManager.DisplayMessage(new InformationMessage(HomeScreen.Say)); }
+            if (_map) _give?.Invoke(p);
         }
+        internal static void SaveNow() { var v = View; if (v != null) Write(Current(v)); }
 
-        internal static void Show(string id) { if (id == null) return; _want = id; _session = true; if (Game.Current == null) MBGameManager.StartNewGame(new CustomGameManager()); }
+        /// <summary>Asks first when there are touches that are not saved.</summary>
+        internal static void Ask(Action go)
+        {
+            if (!Changed) { go(); return; }
+            InformationManager.ShowInquiry(new InquiryData("Save the final touches?", $"You changed {Shown.Label}. Without saving, the changes are lost.", true, true, "Save", "Don't save", () => { SaveNow(); go(); }, go));
+        }
+        // The arrow and the Escape key. The game throws the character away right after this, also the one it is just redrawing after a slider was moved, and crashes if the screen then stays open.
+        // So while the question is open, all of that is hidden from it for this 1 moment and put back in the next frame
+        private static readonly string[] Parts = { "_visualToShow", "_nextVisualToShow", "_visualsBeingPrepared", "_refreshCharacterEntityNextFrame" }; private static object[] _kept; private static object _keptOf;
+        private static void Cancelled()
+        {
+            if (!Changed) { Close(); return; }
+            var v = View; if (_kept == null) { _kept = Parts.Select(x => v.GetType().GetField(x, F).GetValue(v)).ToArray(); _keptOf = v; foreach (var x in Parts) { var f = v.GetType().GetField(x, F); f.SetValue(v, f.FieldType == typeof(bool) ? false : x == "_visualsBeingPrepared" ? Activator.CreateInstance(f.FieldType) : null); } }
+            if (!InformationManager.IsAnyInquiryActive()) Ask(Close);
+        }
+        private static void PutBack() { if (_kept == null) return; var v = View; if (v != null && v == _keptOf) for (var i = 0; i < Parts.Length; i++) { var f = v.GetType().GetField(Parts[i], F); f.SetValue(v, _kept[i] is bool b ? b || (bool)f.GetValue(v) : _kept[i]); } _kept = null; _keptOf = null; }
+        private static void Close() { if (Open) ScreenManager.PopScreen(); }
 
-
-        /// <summary>Back to the FaceLab screen, on a page of it: 0 faces, 1 downloads.</summary>
-        internal static void Leave(string tab) { if (!Open) return; HomeScreen.OpenTab = tab; _want = null; ScreenManager.PopScreen(); }
+        /// <summary>Back to the FaceLab screen, on one of its tabs.</summary>
+        internal static void Leave(string tab) => Ask(() => { HomeScreen.OpenTab = tab; Close(); });
 
         internal static void Tick()
         {
-            if (Game.Current == null || !_session) return;
+            if (Game.Current == null) return; PutBack();
+            if (_map) { if (Open) Prepare(); else { _map = false; _ready = null; var a = _after; _after = null; a?.Invoke(); } return; }
+            if (!_session) return;
             if (Open) { if (_want != null) { ScreenManager.PopScreen(); return; } Prepare(); return; }
             if (!(ScreenManager.TopScreen is CustomBattleScreen)) return;
-            var c = Models.Character(_want); if (_want != null) { Shown = _want; _want = null; }
-            if (c != null) ScreenManager.PushScreen(ViewCreator.CreateMBFaceGeneratorScreen(c)); else { _session = false; SubModule.Back = true; Game.Current.GameStateManager.PopState(); }
+            var m = _want; _want = null; BasicCharacterObject c = null;
+            if (m != null && Models.Values(m, out var p, _fresh)) { c = Models.Character(m, Game.Current.ObjectManager.GetObject<BasicCharacterObject>("model_" + m.Race), Models.Grown(p), Write); if (c == null) HomeScreen.Say = m.Label + " can't be shown. Restart the game and try again."; }
+            if (c != null) { Shown = m; Whom = null; _changed = _fresh && m.Look != null; HomeScreen.Person = m.Id; ScreenManager.PushScreen(ViewCreator.CreateMBFaceGeneratorScreen(c)); }
+            else { _session = false; if (HomeScreen.OpenTab == null) HomeScreen.OpenTab = "2"; SubModule.Back = true; Game.Current.GameStateManager.PopState(); }
         }
 
-        // real people: always clothed here, never younger than MinAge (below that the game swaps in its own child heads)
+        // real people: always clothed here, without weapons and helmet (it would hide the hair), never younger than MinAge (below that the game swaps in its own child heads)
         private static void Prepare()
         {
             var v = View; var vm = Sliders(v); var dressed = v?.GetType().GetField("IsDressed", F); if (vm == null || dressed == null) { ScreenManager.PopScreen(); return; }
-            var first = _ready != v; if (!first && (vm.SelectedGender != 0) != _female) { Show(Models.All.First(x => x.Built && Manage.IsFemale(x) != _female).Id); return; }      // the game's male / female switch opens a model of that sex
-            if (first && v.GetType().GetField("_dressedEquipment", F)?.GetValue(v) is Equipment e) for (var i = 0; i < 5; i++) e[(EquipmentIndex)i] = EquipmentElement.Invalid;
+            var first = _ready != v;
+            if (first && v.GetType().GetField("_dressedEquipment", F)?.GetValue(v) is Equipment e) for (var i = 0; i < 6; i++) e[(EquipmentIndex)i] = EquipmentElement.Invalid;
             if (first || !(bool)dressed.GetValue(v)) { dressed.SetValue(v, true); (v as IFaceGeneratorHandler)?.RefreshCharacterEntity(); }
             if (vm.IsDressed) vm.IsDressed = false;      // the clothes button then always means "dress"
             foreach (var p in vm.BodyProperties) if (p.KeyNo == -11 && p.Min < MinAge) p.Min = MinAge;
             if (!first) return;
-            _ready = v; vm.CanChangeRace = false; vm.CanChangeGender = Models.All.Any(x => x.Built && Manage.IsFemale(x)) && Models.All.Any(x => x.Built && !Manage.IsFemale(x)); _female = vm.SelectedGender != 0; vm.Tab = 1;
+            _ready = v; vm.CanChangeRace = false; vm.CanChangeGender = false; vm.Tab = 1; vm.DoneBtnLbl = "Save";
+            var no = v.GetType().GetField("_negativeAction", F); no?.SetValue(v, Delegate.CreateDelegate(no.FieldType, typeof(FaceScreen).GetMethod(nameof(Cancelled), BindingFlags.Static | BindingFlags.NonPublic)));
             // the game has an age slider but only builds it in its debug mode: switch that on for this one rebuild of the sliders
             var dbg = typeof(FaceGenVM).GetField("_showDebugValues", F); if (dbg != null) { dbg.SetValue(vm, true); try { vm.Refresh(true); } finally { dbg.SetValue(vm, false); } foreach (var p in vm.BodyProperties) if (p.KeyNo == -11) p.Min = MinAge; }
             if (vm.EyebrowTypes != null) vm.EyebrowTypes.Max = 0;      // the photo skin already has the person's own eyebrows: the game's strips would sit on top as a 2nd pair
@@ -77,66 +99,35 @@ namespace FaceLabClone
         }
     }
 
+    /// <summary>The tabs above the face screen and the panel on its left.</summary>
     public class PickerVM : ViewModel
     {
-        private string _saved = ""; private bool _open; private List<string> _photos = new List<string>(); private int _photo;
-        internal PickerVM() { long n = 0; try { n = Paths.Size(Paths.Networks); } catch (Exception) { } Path = "Your faces: " + Models.Folder + "\nNeural networks: " + Paths.Networks + (n > 0 ? "  (" + Paths.Mb(n) + ")" : "  (not downloaded)"); Fill(); }
-        private Model Now => Models.Find(FaceScreen.Shown);
-        private void Fill()
-        {
-            Items.Clear(); var f = Manage.IsFemale(Now); foreach (var m in Models.All.Where(x => Manage.IsFemale(x) == f)) Items.Add(new PickerItemVM(m, m.Id != null && m.Id == FaceScreen.Shown));
-            _photos = Now == null ? new List<string>() : Manage.Photos(Now); _photo = Math.Min(_photo, Math.Max(0, _photos.Count - 1)); foreach (var n in new[] { "Current", "Photo", "PhotoText", "HasPhotos", "CanTurn" }) OnPropertyChanged(n);
-        }
-        [DataSourceProperty] public string Path { get; }
-        [DataSourceProperty] public string Title => "Faces in 3D";
-        [DataSourceProperty] public string Current => (Now?.Label ?? "Pick a model") + (IsOpen ? "  ^" : "  v");
+        private bool _open; private readonly List<string> _photos; private int _photo; private string _said = "";
+        internal PickerVM() { _photos = Now.Face.Photos(); if (!FaceScreen.InCampaign) foreach (var m in Models.All) { var x = m; Items.Add(new RowVM(m.Label, m.Female ? "woman" : "man", m.Id == Now.Id, () => Go(x))); } }
+        private static Model Now => FaceScreen.Shown;
+        [DataSourceProperty] public bool HasTabs => !FaceScreen.InCampaign; [DataSourceProperty] public bool No => false; [DataSourceProperty] public bool Yes => true;
+        [DataSourceProperty] public string Title => FaceScreen.InCampaign ? "Final touches for " + FaceScreen.Whom : "Final touches";
+        [DataSourceProperty] public string Current => Now.Label + (HasTabs ? IsOpen ? "   ^" : "   v" : "");
         [DataSourceProperty] public bool IsOpen { get => _open; set { if (value != _open) { _open = value; OnPropertyChangedWithValue(value, "IsOpen"); OnPropertyChanged("Current"); } } }
-        [DataSourceProperty] public string SaveText => "Save";
-        [DataSourceProperty] public string SaveNewText => "Save as new";
-        [DataSourceProperty] public string RenameText => "Rename";
-        [DataSourceProperty] public string DeleteText => "Delete";
-        [DataSourceProperty] public string ResetText => "Back to the generated face";
-        [DataSourceProperty] public string Saved { get => _saved; set { if (value != _saved) { _saved = value; OnPropertyChangedWithValue(value, "Saved"); } } }
-        [DataSourceProperty] public string PhotosButton => "Add photos"; [DataSourceProperty] public string StoreButton => "Downloads";
-        public void ExecuteGoPhotos() => FaceScreen.Leave("0"); public void ExecuteGoStore() => FaceScreen.Leave("1");
-        [DataSourceProperty] public string Note => "Changes you don't save are lost when you pick another model or leave.";
-        [DataSourceProperty] public string Photo => _photos.Count == 0 ? "" : _photos[_photo];
+        [DataSourceProperty] public string Hint => "Hair, beard, body, height, age, voice and face, all with the controls on the right. " + (FaceScreen.InCampaign ? $"Save keeps it in the model {Now.Label} and on {FaceScreen.Whom}." : "Save keeps everything in this model.");
+        [DataSourceProperty] public string Said { get => _said; set { if (value != _said) { _said = value; OnPropertyChangedWithValue(value, "Said"); } } }
+        [DataSourceProperty] public string Photo => _photos.Count == 0 ? "" : Thumbs.Of(_photos[_photo]) is var t && t != "?" ? t : "";
         [DataSourceProperty] public string PhotoText => _photos.Count == 0 ? "" : $"Photo {_photo + 1} of {_photos.Count}";
-        [DataSourceProperty] public bool HasPhotos => _photos.Count > 0;
-        [DataSourceProperty] public bool CanTurn => _photos.Count > 1;
-        [DataSourceProperty] public MBBindingList<PickerItemVM> Items { get; } = new MBBindingList<PickerItemVM>();
-        public void ExecuteToggle() => IsOpen = !IsOpen;
+        [DataSourceProperty] public bool HasPhotos => _photos.Count > 0; [DataSourceProperty] public bool CanTurn => _photos.Count > 1;
+        [DataSourceProperty] public string PathText => "The model is here:\n" + Now.Id;
+        [DataSourceProperty] public MBBindingList<RowVM> Items { get; } = new MBBindingList<RowVM>();
+        internal void Tick() { if (_shown != Photo) { _shown = Photo; OnPropertyChanged("Photo"); } } private string _shown;
+        public void ExecuteToggle() { if (HasTabs) IsOpen = !IsOpen; }
         private void Turn(int d) { if (_photos.Count == 0) return; _photo = (_photo + d + _photos.Count) % _photos.Count; OnPropertyChanged("Photo"); OnPropertyChanged("PhotoText"); }
-        public void ExecutePrevious() => Turn(-1);
-        public void ExecuteNext() => Turn(1);
-        public void ExecuteBackToOriginal() => FaceScreen.Show(Now?.Head);
-        public void ExecuteSave() { Saved = FaceScreen.SaveSame(); Fill(); }
-        public void ExecuteSaveNew() { Saved = FaceScreen.Save(); Fill(); }
-        public void ExecuteRename()
+        public void ExecutePrevious() => Turn(-1); public void ExecuteNext() => Turn(1);
+        internal void Go(Model m) { IsOpen = false; if (m.Id != Now.Id) FaceScreen.Ask(() => FaceScreen.Show(Models.Find(m.Id))); }
+        public void ExecuteStore() => FaceScreen.Leave("0"); public void ExecutePhotos() => FaceScreen.Leave("1"); public void ExecuteTouch() { } public void ExecuteHelp() => FaceScreen.Leave("3");
+        public void ExecuteFresh() => InformationManager.ShowInquiry(new InquiryData("Remove all final touches?", $"{Now.Label} is shown again the way it came out of the photos. It is only kept when you press Save.", true, true, "Show it", "Cancel", () => FaceScreen.Show(Now, true), null));
+        public void ExecuteCopy() => InformationManager.ShowTextInquiry(new TextInquiryData("Save as a copy", $"A new model with the same photos, the same head and what you see now. {Now.Label} stays as it was last saved.", true, true, "Save the copy", "Cancel", Copy, null, false, s => Tuple.Create(Face.NameProblem(s, Now.Female) == null, Face.NameProblem(s, Now.Female) ?? ""), "", Now.Face.NextName()));
+        internal void Copy(string s)
         {
-            var m = Now; if (m == null) return;
-            InformationManager.ShowTextInquiry(new TextInquiryData("Rename", "New name for " + m.Label + ":", true, true, "Rename", "Cancel", s => DoRename(m, s), null, false, s => Tuple.Create(Manage.NameProblem(s) == null, Manage.NameProblem(s) ?? ""), "", m.Label.StartsWith(m.Name + " - ") ? m.Label.Substring(m.Name.Length + 3) : m.Label));
+            var v = FaceScreen.View; if (v == null || Face.NameProblem(s, Now.Female) != null) return;
+            try { var f = Models.Copy(Now, s, FaceScreen.Current(v)); Models.Load(); FaceScreen.Show(Models.Find(f.Folder)); } catch (Exception e) { Said = "Not copied: " + e.Message; }
         }
-        internal void DoRename(Model m, string s) { try { Manage.Rename(m, s); Saved = "Renamed to " + Models.Find(m.Id)?.Label + "."; } catch (Exception e) { Saved = "Not renamed: " + e.Message; } Fill(); }
-        public void ExecuteDelete()
-        {
-            var m = Now; if (m == null) return; var n = Manage.On(m).Count;
-            InformationManager.ShowInquiry(new InquiryData("Delete " + m.Label + "?", "It goes to the Windows Recycle Bin, so you can still bring it back from there. The photos stay." + (n > 0 ? $"\n\nThis is a generated face: the {n} version{(n > 1 ? "s" : "")} you saved on it go{(n > 1 ? "" : "es")} with it." : ""), true, true, "Delete", "Cancel", () => DoDelete(m), null));
-        }
-        internal void DoDelete(Model m)
-        {
-            var f = Manage.IsFemale(m); if (Models.All.Count(x => x.Built && x.Id != m.Id && !Manage.On(m).Contains(x)) == 0) { Saved = "This is the last model, so it stays."; return; }
-            var bad = Manage.Recycle(m); if (bad != null) { Saved = "Not deleted: " + bad; Fill(); return; }
-            var next = Models.Find(m.Look != null ? m.Head : null) ?? Models.All.Where(x => x.Built).OrderBy(x => x.Name == m.Name ? 0 : Manage.IsFemale(x) == f ? 1 : 2).First(); FaceScreen.Show(next.Id);
-        }
-    }
-
-    public class PickerItemVM : ViewModel
-    {
-        private readonly Model _m; private readonly bool _on;
-        internal PickerItemVM(Model m, bool on) { _m = m; _on = on; }
-        [DataSourceProperty] public string Text => (_on ? "> " : "") + _m.Label + (_m.Built ? "" : " (not built yet)");
-        [DataSourceProperty] public bool CanPick => _m.Built;
-        public void ExecutePick() { if (_m.Built) FaceScreen.Show(_m.Id); }
     }
 }

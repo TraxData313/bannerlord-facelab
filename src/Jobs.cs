@@ -206,7 +206,7 @@ namespace FaceLabClone
 
         public static void Start(Face f, Method m)
         {
-            if (Running || Setup.Running) return; var key = "r" + Guid.NewGuid().ToString("N").Substring(0, 7); Tidy(); For = f; Version = f.NextVersion(); _stop = false; _work = Path.Combine(Paths.Work, key); Directory.CreateDirectory(_work); _file = Path.Combine(_work, "status.json"); Status = null; Log = Path.Combine(Paths.Logs, $"{DateTime.Now:yyyy-MM-dd_HHmmss}_{key}.log");
+            if (Running || Setup.Running) return; var key = f.Key(); Tidy(); For = f; Version = f.NextVersion(); _stop = false; _work = Path.Combine(Paths.Work, key); Directory.CreateDirectory(_work); _file = Path.Combine(_work, "status.json"); Status = null; Log = Path.Combine(Paths.Logs, $"{DateTime.Now:yyyy-MM-dd_HHmmss}_{key}.log");
             var e = Env(); e["FACELAB_WORK"] = _work; e["FACELAB_STATUS"] = _file; e["FACELAB_PREP"] = Paths.FromGame; _p = new Proc(Paths.Python, new[] { "-B", Path.Combine(Paths.Generator, "run_method.py"), m.Folder, f.Folder, Version, key }, Log, e, m.Folder); Count++;
         }
         public static void Stop() { _stop = true; _p?.Stop(); }

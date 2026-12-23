@@ -34,7 +34,7 @@ namespace FaceLabClone
             {
                 case "newgame": MBGameManager.StartNewGame(new SandBoxGameManager(() => new Campaign(CampaignGameMode.Campaign, SandBox.AdvancedStartOptions.AdvancedStartOptionsManager.CreateCampaignStartOptions().GetChangedOptions()))); t._need = 5; return;
                 case "loadgame": { if (!a[1].StartsWith(Only)) { t.Log("REFUSED " + a[1]); return; } LoadResult r = MBSaveLoad.LoadSaveGameData(a[1]); t.Log("load " + a[1] + " " + (r == null ? "null" : r.Successful.ToString())); MBGameManager.StartNewGame(new SandBoxGameManager(r)); t._need = 5; return; }
-                case "skipvideo": typeof(SandBoxGameManager).GetMethod("LaunchSandboxCharacterCreation", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(MBGameManager.Current, null); t.Log("video skipped"); t._need = 4; return;
+                case "skipvideo": if (GameStateManager.Current.ActiveState is CharacterCreationState) { t.Log("the video was already over"); return; } typeof(SandBoxGameManager).GetMethod("LaunchSandboxCharacterCreation", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(MBGameManager.Current, null); t.Log("video skipped"); t._need = 4; return;
                 case "created":      // character creation, all choices skipped
                 {
                     var s = (CharacterCreationState)GameStateManager.Current.ActiveState; var m = s.CharacterCreationManager; m.CharacterCreationContent.SetSelectedCulture(m.CharacterCreationContent.GetCultures().First(), m); typeof(CharacterCreationManager).GetField("_stageIndex", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(m, m.GetTotalStagesCount() - 1); m.NextStage(); t.Log("character created"); t._need = 6; return;
@@ -47,11 +47,12 @@ namespace FaceLabClone
                 case "c.pick": WearScreen.Vm.Pick(int.Parse(a[1])); t._need = 1; return;
                 case "c.give": { var h = Who(a[1]); WearScreen.Vm.ExecuteGive(); t.Log("give: " + WearScreen.Vm?.Said + " " + Show(h)); t._need = 4; return; }
                 case "c.back": { var h = Who(a[1]); WearScreen.Vm.ExecuteGiveBack(); t.Log("back: " + WearScreen.Vm?.Said + " " + Show(h)); t._need = 4; return; }
+                case "c.touch": WearScreen.Vm.ExecuteTouch(); t.Log("final touches"); t._need = 5; return;
                 case "c.save": if (!a[1].StartsWith(Only)) return; Campaign.Current.SaveHandler.SaveAs(a[1]); t.Log("save " + a[1]); t._need = 12; return;
                 case "c.saved": t.Log("file there: " + new FileDriver().IsSaveGameFileExists(a[1]) + " saving: " + Campaign.Current.SaveHandler.IsSaving); return;
                 case "c.party": { var p = Hero.MainHero.PartyBelongedTo; MapScreen.Instance.FastMoveCameraToMainParty(); t.Log("camera to the party of " + p?.Name); t._need = 4; return; }
                 case "c.inherit": { var h = Who(a[1]); var k = HeroCreator.CreateSpecialHero(h.CharacterObject.OriginalCharacter ?? h.CharacterObject, null, null, null, 22); t.Log("new hero from " + h.Name + ": " + Show(k)); return; }
-                case "c.givedirect": { var h = Who(a[1]); var m = Models.All.Where(x => x.Built && Manage.IsFemale(x) == h.IsFemale).ElementAt(int.Parse(a[2])); t.Log("give " + m.Label + ": " + WearBehavior.Now.Give(h, m) + " " + Show(h)); return; }
+                case "c.givedirect": { var h = Who(a[1]); var m = Models.All.Where(x => x.Female == h.IsFemale).ElementAt(int.Parse(a[2])); t.Log("give " + m.Label + ": " + WearBehavior.Now.Give(h, m) + " " + Show(h)); return; }
                 case "c.talk": { var h = Who(a[1]); TaleWorlds.CampaignSystem.Conversation.CampaignMapConversation.OpenConversation(new TaleWorlds.CampaignSystem.Conversation.ConversationCharacterData(CharacterObject.PlayerCharacter), new TaleWorlds.CampaignSystem.Conversation.ConversationCharacterData(h.CharacterObject, isCivilianEquipmentRequiredForLeader: true, noHorse: true)); t.Log("talking to " + h.Name); t._need = 5; return; }
                 case "c.endtalk": Campaign.Current.ConversationManager.EndConversation(); t._need = 3; return;
                 case "c.town": EncounterManager.StartSettlementEncounter(TaleWorlds.CampaignSystem.Party.MobileParty.MainParty, TaleWorlds.CampaignSystem.Settlements.Settlement.All.First(x => x.IsTown)); t.Log("in town"); t._need = 4; return;

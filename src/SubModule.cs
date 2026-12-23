@@ -4,6 +4,7 @@ using System.Linq;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ViewModelCollection.Encyclopedia;
 using TaleWorlds.Core;
+using TaleWorlds.Library;
 using TaleWorlds.Localization;
 using TaleWorlds.MountAndBlade;
 using TaleWorlds.ScreenSystem;
@@ -23,7 +24,19 @@ namespace FaceLabClone
             var d = Environment.GetEnvironmentVariable("FACELAB_TEST"); if (!string.IsNullOrEmpty(d) && Directory.Exists(d)) { CampaignTest.Protect(); _test = new Test(d, _auto); }
         }
 
-        protected override void OnBeforeInitialModuleScreenSetAsRoot() { base.OnBeforeInitialModuleScreenSetAsRoot(); Installer.Started(); }
+        protected override void OnBeforeInitialModuleScreenSetAsRoot() { base.OnBeforeInitialModuleScreenSetAsRoot(); Installer.Started(); GuardExit(); }
+
+        // the Exit entry of the main menu asks first while something is being built or downloaded, because both end with the game
+        private bool _guarded;
+        private void GuardExit()
+        {
+            var o = _guarded ? null : Module.CurrentModule.GetInitialStateOptionWithId("Exit"); if (o == null) return; _guarded = true;
+            Module.CurrentModule.OverrideInitialStateOption("Exit", new InitialStateOption("Exit", o.Name, o.OrderIndex, () =>
+            {
+                if (!Builder.Running && !Setup.Running) { o.DoAction(); return; } var b = Builder.Running;
+                InformationManager.ShowInquiry(new InquiryData(b ? $"{Builder.For.Name} is still being built" : "The download is still running", b ? "The build stops when the game closes, and starts again from step 1 next time." : "The download stops when the game closes. Finished parts are kept, so you can go on later.", true, true, "Exit anyway", "Stay", o.DoAction, null));
+            }, o.IsDisabledAndReason, o.EnabledHint, o.IsHidden));
+        }
 
         protected override void OnGameStart(Game game, IGameStarter starter)
         {
@@ -37,9 +50,9 @@ namespace FaceLabClone
         {
             base.OnApplicationTick(dt); if (Builder.Running && ScreenManager.TopScreen is HomeScreen) System.Threading.Thread.Sleep(28);      // about 30 pictures a second in our menu leave the graphics card to the build
             var menu = Game.Current == null && GameStateManager.Current?.ActiveState is InitialState;
-            if ((_auto || Back) && menu && (_wait += dt) > (Back ? .3f : 1.5f)) { _auto = Back = false; _wait = 0; HomeScreen.Open(); }
+            if ((_auto || Back) && menu && (_wait += dt) > (Back ? .3f : 1.5f)) { if (_auto) HomeScreen.OpenTab = "2"; _auto = Back = false; _wait = 0; HomeScreen.Open(); }
             if (!(ScreenManager.TopScreen is HomeScreen)) Builder.Tick();
-            FaceScreen.Tick(); _test?.Tick(dt);
+            FaceScreen.Tick(); if (FaceScreen.Open) FaceScreen.Picker?.Tick(); _test?.Tick(dt);
         }
     }
 }

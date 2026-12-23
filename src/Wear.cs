@@ -12,7 +12,7 @@ namespace FaceLabClone
     /// <summary>Who wears which face in this campaign. The save file only ever holds everybody's own look plus 1 text of ours, so a save also works without this mod.</summary>
     public class WearBehavior : CampaignBehaviorBase
     {
-        private class Worn { public string Race, Own, OwnRace, Look; public bool On; }
+        private class Worn { public string Race, Own, OwnRace, Look, Model; public double Younger; public CampaignTime Birth; public bool On; }
         private Dictionary<string, Worn> _worn = new Dictionary<string, Worn>(); private bool _off;
         internal static WearBehavior Now => Campaign.Current?.GetCampaignBehavior<WearBehavior>();
 
@@ -23,9 +23,9 @@ namespace FaceLabClone
         }
         public override void SyncData(IDataStore d)
         {
-            var s = ""; if (d.IsSaving) s = new JObject(_worn.Select(x => new JProperty(x.Key, new JObject { ["race"] = x.Value.Race, ["own"] = x.Value.Own, ["ownRace"] = x.Value.OwnRace, ["look"] = x.Value.Look }))).ToString(Newtonsoft.Json.Formatting.None);
+            var s = ""; if (d.IsSaving) s = new JObject(_worn.Select(x => new JProperty(x.Key, new JObject { ["race"] = x.Value.Race, ["own"] = x.Value.Own, ["ownRace"] = x.Value.OwnRace, ["look"] = x.Value.Look, ["model"] = x.Value.Model, ["younger"] = x.Value.Younger }))).ToString(Newtonsoft.Json.Formatting.None);
             d.SyncData("FaceLab_faces", ref s); if (!d.IsLoading) return; _worn = new Dictionary<string, Worn>();
-            try { if (!string.IsNullOrEmpty(s)) foreach (var p in JObject.Parse(s).Properties()) _worn[p.Name] = new Worn { Race = (string)p.Value["race"], Own = (string)p.Value["own"], OwnRace = (string)p.Value["ownRace"], Look = (string)p.Value["look"] }; } catch (Exception e) { Setup.Log("campaign faces: " + e.Message); }
+            try { if (!string.IsNullOrEmpty(s)) foreach (var p in JObject.Parse(s).Properties()) _worn[p.Name] = new Worn { Race = (string)p.Value["race"], Own = (string)p.Value["own"], OwnRace = (string)p.Value["ownRace"], Look = (string)p.Value["look"], Model = (string)p.Value["model"], Younger = (double?)p.Value["younger"] ?? 0 }; } catch (Exception e) { Setup.Log("campaign faces: " + e.Message); }
         }
 
         private static string[] Races => FaceGen.GetRaceNames(); private static int Index(string r) => Array.IndexOf(Races, r); private static string RaceName(int i) { var r = Races; return i >= 0 && i < r.Length ? r[i] : "human"; } private static bool Ours(int i) => RaceName(i).StartsWith("facelab_");
@@ -41,7 +41,7 @@ namespace FaceLabClone
         {
             _off = false; foreach (var x in _worn.ToList())
             {
-                var w = x.Value; if (w.On) continue; var h = Find(x.Key); var i = Index(w.Race); if (h == null || i < 0 || !BodyProperties.FromString(w.Look, out var p)) continue; Set(h, p, i); w.On = true;
+                var w = x.Value; if (w.On) continue; var h = Find(x.Key); var i = Index(w.Race); if (h == null || i < 0 || !BodyProperties.FromString(w.Look, out var p)) continue; Set(h, p, i); Age(h, w); w.On = true;
             }
         }
         /// <summary>Gives everybody their own look back for the moment of saving. What was changed on a photo face since then (hair, beard) is kept with it.</summary>
@@ -54,18 +54,21 @@ namespace FaceLabClone
                 w.Look = h.BodyProperties.ToString(); Own(h, w);
             }
         }
-        private static void Own(Hero h, Worn w) { w.On = false; var r = Index(w.OwnRace); if (BodyProperties.FromString(w.Own, out var p)) Set(h, p, r < 0 ? 0 : r); }
+        // the model's age: the birthday moves by a fixed number of years, so the person still grows older with the game. The save keeps the own birthday
+        private static void Age(Hero h, Worn w) { w.Birth = h.BirthDay; if (w.Younger != 0) h.SetBirthDay(CampaignTime.Years((float)(h.BirthDay.ToYears + w.Younger))); }
+        private static void Own(Hero h, Worn w) { if (w.On && w.Younger != 0) h.SetBirthDay(w.Birth); w.On = false; var r = Index(w.OwnRace); if (BodyProperties.FromString(w.Own, out var p)) Set(h, p, r < 0 ? 0 : r); }
 
         internal string Wearing(Hero h) => h != null && _worn.TryGetValue(h.StringId, out var w) ? w.Race : null;
+        internal string WearingModel(Hero h) => h != null && _worn.TryGetValue(h.StringId, out var w) ? w.Model : null;
         internal bool Missing(Hero h) { var r = Wearing(h); return r != null && Index(r) < 0; }
         /// <summary>Null = fine, else why this person can't wear a face.</summary>
         internal static string Problem(Hero h) => h == null ? "Nobody is chosen." : h.Age < Models.MinAge ? h.Name + " is younger than 20. The game uses other heads for young people, so FaceLab can't change them yet." : null;
-        internal string Give(Hero h, Model m)
+        internal string Give(Hero h, Model m, BodyProperties? look = null)
         {
-            var e = Problem(h); if (e != null) return e; if (Manage.IsFemale(m) != h.IsFemale) return "This face doesn't fit."; var i = Index(m.Race); if (i < 0) return "The game has to be restarted to know this face."; if (!Models.Values(m, out var p)) return "This face can't be read.";
+            var e = Problem(h); if (e != null) return e; if (m.Female != h.IsFemale) return "This model doesn't fit."; var i = Index(m.Race); if (i < 0) return "The game has to be restarted to know this model."; if (!Models.Values(m, out var p)) return "This model can't be read."; if (look != null) p = look.Value; p = Models.Grown(p);
             if (!_worn.TryGetValue(h.StringId, out var w) || !w.On) _worn[h.StringId] = w = new Worn { Own = h.BodyProperties.ToString(), OwnRace = RaceName(h.CharacterObject.Race) };
-            w.Race = m.Race; w.Look = p.ToString(); Set(h, p, i); w.On = true; return null;
+            if (w.On && w.Younger != 0) h.SetBirthDay(w.Birth); w.Race = m.Race; w.Model = m.Label; w.Look = p.ToString(); w.Younger = h.Age - p.Age; Set(h, p, i); Age(h, w); w.On = true; return null;
         }
-        internal string GiveBack(Hero h) { if (h == null || !_worn.TryGetValue(h.StringId, out var w)) return "This is already the own face."; Own(h, w); _worn.Remove(h.StringId); return null; }
+        internal string GiveBack(Hero h) { if (h == null || !_worn.TryGetValue(h.StringId, out var w)) return "This is already the own look."; Own(h, w); _worn.Remove(h.StringId); return null; }
     }
 }

@@ -8,21 +8,23 @@ using Newtonsoft.Json.Linq;
 
 namespace FaceLabClone
 {
-    /// <summary>One built head of a person = versions\&lt;name&gt;\ with head.tpac, race.xml, monsters.xml, version.json and the pictures of every step.</summary>
+    /// <summary>The built head of a model = versions\&lt;name&gt;\ with head.tpac, race.xml, monsters.xml, version.json and the pictures of every step.</summary>
     public class Head
     {
-        public Face Of; public string Folder, Race; public JObject Info; public string Name => Manage.GivenName(Folder) ?? Path.GetFileName(Folder);
+        public Face Of; public string Folder, Race; public JObject Info;
         public bool InGame => Installer.Loaded.Contains(Race);
         public string Text(string k) => (string)Info[k] ?? "";
     }
 
-    /// <summary>One person = faces\female or male\&lt;name&gt;\ with the photos in inputs\.</summary>
+    /// <summary>One model = faces\female or male\&lt;name&gt;\ with the photos in inputs\.</summary>
     public class Face
     {
         public string Folder; public bool Female; public string Name => Path.GetFileName(Folder); public string Inputs => Path.Combine(Folder, "inputs"); public string Versions => Path.Combine(Folder, "versions");
         public static readonly string[] Pictures = { ".jpg", ".jpeg", ".png", ".webp", ".bmp" };
         public List<string> Photos() { try { return Directory.GetFiles(Inputs).Where(x => Pictures.Contains(Path.GetExtension(x).ToLowerInvariant())).OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList(); } catch (Exception) { return new List<string>(); } }
-        public List<Head> Heads()
+        /// <summary>The finished head, or null. One build makes one model; for another try there is a new model.</summary>
+        public Head Head() => Heads().LastOrDefault();
+        private List<Head> Heads()
         {
             var r = new List<Head>(); if (!Directory.Exists(Versions)) return r;
             foreach (var d in Directory.GetDirectories(Versions).OrderBy(x => x.Length).ThenBy(x => x, StringComparer.OrdinalIgnoreCase))
@@ -35,6 +37,16 @@ namespace FaceLabClone
             return r;
         }
         public string NextVersion() { var n = 1; while (Directory.Exists(Path.Combine(Versions, "version " + n))) n++; return "version " + n; }
+
+        /// <summary>Goes into the race of the head, which other mods show: letters and digits of the name, and 4 characters that make it unique.</summary>
+        public string Key()
+        {
+            var s = new string(Name.ToLowerInvariant().Select(c => c < 128 && char.IsLetterOrDigit(c) ? c : '_').ToArray()); while (s.Contains("__")) s = s.Replace("__", "_"); s = s.Trim('_'); if (s.Length > 20) s = s.Substring(0, 20).Trim('_'); return (s == "" ? "face" : s) + "_" + Guid.NewGuid().ToString("N").Substring(0, 4);
+        }
+        /// <summary>A free name for another try: Alba, Alba v2, Alba v3.</summary>
+        public string NextName() { var m = System.Text.RegularExpressions.Regex.Match(Name, @"^(.*?)(?: v(\d{1,4}))?$"); var n = m.Groups[2].Success ? int.Parse(m.Groups[2].Value) + 1 : 2; while (NameProblem($"{m.Groups[1].Value} v{n}", Female) == "This name is already there.") n++; return $"{m.Groups[1].Value} v{n}"; }
+        /// <summary>A new model with the same photos and no head yet.</summary>
+        public Face Again(string name) { var f = Create(name, Female); foreach (var p in Photos()) File.Copy(p, Path.Combine(f.Inputs, Path.GetFileName(p))); return f; }
 
         public static List<Face> All()
         {
@@ -63,11 +75,11 @@ namespace FaceLabClone
         {
             try { Loaded = new HashSet<string>(Directory.GetFiles(Packs, "facelab_*.tpac").Select(Path.GetFileNameWithoutExtension)); } catch (Exception) { Loaded = new HashSet<string>(); }
             // the last start never reached the main menu: leave the faces out once, so that a broken one can't lock the player out of the game
-            try { if (File.Exists(Mark)) { File.Delete(Mark); Loaded.Clear(); _paused = "The last start of the game didn't finish, so the faces were left out this time. Restart to use them again. If the game then closes by itself, delete the newest version first."; } } catch (Exception) { }
+            try { if (File.Exists(Mark)) { File.Delete(Mark); Loaded.Clear(); _paused = "The last start of the game didn't finish, so the faces were left out this time. Restart to use them again. If the game then closes by itself, delete the newest model first."; } } catch (Exception) { }
         }
         internal static void Starting() { try { if (Loaded.Count > 0) File.WriteAllText(Mark, "The game is starting with these faces: " + string.Join(", ", Loaded)); } catch (Exception) { } }
         internal static void Started() { try { File.Delete(Mark); } catch (Exception) { } }
-        public static List<Head> Built() { var seen = new HashSet<string>(); return Face.All().SelectMany(x => x.Heads()).Where(x => seen.Add(x.Race)).ToList(); }
+        public static List<Head> Built() { var seen = new HashSet<string>(); return Face.All().Select(x => x.Head()).Where(x => x != null && seen.Add(x.Race)).ToList(); }
         /// <summary>New heads the game will only know after a restart.</summary>
         public static int Waiting { get; private set; }
 

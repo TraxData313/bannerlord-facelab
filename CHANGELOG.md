@@ -4,10 +4,14 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
-- First version: a FaceLab entry in the main menu makes a head from 1 to 8 photos in 2 to 5 minutes (2026-12-23)
+- First version: a FaceLab entry in the main menu makes a character from 1 to 8 photos in 2 to 5 minutes (2026-12-23)
+- 4 tabs in the order you need them: Downloads, Photos to 3D, Final touches, How it works. A line at the bottom always says what comes next (2026-12-23)
 - Every build shows its 8 steps live, with pictures, explanation, technical details and seconds (2026-12-23)
-- Downloads and storage page: paths, sizes, download everything, remove single parts, use another folder (2026-12-23)
-- FaceLab button on every person's encyclopedia page: give them or yourself a face, and take it back at any time (2026-12-23)
+- Downloads tab: paths, sizes, speed and time left, download everything, remove single parts, use another folder (2026-12-23)
+- Final touches: hair, beard, body, height, age, voice and face in the game's own character screen. Save keeps everything in the model (2026-12-23)
+- 1 build makes 1 model. "Try again as a new model" copies the photos, and "Save as a copy" copies a finished model (2026-12-23)
+- FaceLab button on every person's encyclopedia page: give them or yourself a model, open its final touches, and take it back at any time (2026-12-23)
+- Photo tips beside Add photos (2026-12-23)
+- Exiting the game asks first while a model is being built or a download is running (2026-12-23)
+- "Restart the game now" goes straight back into the game, also when it was started from the launcher (2026-12-23)
 - Methods can be swapped, and you can add your own (2026-12-23)
-- The download shows its speed and the time left (2026-12-23)
-- The slider screen shows where your faces and the neural networks are, and has buttons to the photos and the downloads (2026-12-23)
