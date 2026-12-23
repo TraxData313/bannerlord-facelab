@@ -1,0 +1,215 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Net;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Threading;
+using Newtonsoft.Json.Linq;
+
+namespace FaceLabClone
+{
+    /// <summary>A program in the background without a window. It and everything it starts end with Stop(), and with the game.</summary>
+    internal class Proc : IDisposable
+    {
+        private Process _p; private IntPtr _job; private StreamWriter _log; private readonly object _lock = new object(); private readonly Action<string> _line;
+        internal string Last { get; private set; } = "";
+        internal Proc(string exe, IEnumerable<string> args, string log, IDictionary<string, string> env, string dir, Action<string> line = null)
+        {
+            _line = line; Directory.CreateDirectory(Path.GetDirectoryName(log)); _log = new StreamWriter(log, true) { AutoFlush = true }; var i = new ProcessStartInfo(exe, string.Join(" ", args.Select(Quote))) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir, StandardOutputEncoding = System.Text.Encoding.UTF8, StandardErrorEncoding = System.Text.Encoding.UTF8 };
+            foreach (var k in i.EnvironmentVariables.Keys.Cast<string>().Where(x => x.StartsWith("PYTHON", StringComparison.OrdinalIgnoreCase) || x.StartsWith("UV_", StringComparison.OrdinalIgnoreCase) || x.StartsWith("PIP_", StringComparison.OrdinalIgnoreCase) || x.Equals("VIRTUAL_ENV", StringComparison.OrdinalIgnoreCase)).ToList()) i.EnvironmentVariables.Remove(k);
+            foreach (var k in env) i.EnvironmentVariables[k.Key] = k.Value;
+            _job = CreateJobObject(IntPtr.Zero, null); var l = new Ext { Flags = 0x2000 }; SetInformationJobObject(_job, 9, ref l, (uint)Marshal.SizeOf(typeof(Ext)));      // 0x2000: everything in it ends when the game does
+            _p = new Process { StartInfo = i }; _p.OutputDataReceived += (s, e) => Line(e.Data); _p.ErrorDataReceived += (s, e) => Line(e.Data); _p.Start(); AssignProcessToJobObject(_job, _p.Handle); try { var q = new Throttle { Version = 1, Control = 1 }; SetProcessInformation(_p.Handle, 4, ref q, 12); } catch (Exception) { }      // no "efficiency mode": Windows would put a hidden program on the slow cores
+            _p.BeginOutputReadLine(); _p.BeginErrorReadLine();
+        }
+        private void Line(string s) { if (s == null) return; lock (_lock) { if (_log == null) return; _log.WriteLine(s); if (s.Trim() != "") Last = s.Trim(); } try { _line?.Invoke(s); } catch (Exception) { } }
+        internal bool Exited => _p.HasExited;
+        internal int Wait() { _p.WaitForExit(); return _p.ExitCode; }
+        internal int Code => _p.HasExited ? _p.ExitCode : -1;
+        internal void Stop() { try { TerminateJobObject(_job, 9); } catch (Exception) { } }
+        public void Dispose() { lock (_lock) { _log?.Dispose(); _log = null; } if (_job != IntPtr.Zero) { CloseHandle(_job); _job = IntPtr.Zero; } _p?.Dispose(); }
+        internal static string Quote(string s) => s != "" && s.IndexOfAny(new[] { ' ', '\t', '"' }) < 0 ? s : "\"" + System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(s, @"(\\*)""", "$1$1\\\""), @"(\\+)$", "$1$1") + "\"";
+
+        [StructLayout(LayoutKind.Sequential)] private struct Ext { public long a, b; public uint Flags; public UIntPtr c, d; public uint e; public UIntPtr f; public uint g, h; public ulong i, j, k, l, m, n; public UIntPtr o, p, q, r; }
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr CreateJobObject(IntPtr a, string n);
+        [DllImport("kernel32.dll")] private static extern bool SetInformationJobObject(IntPtr j, int c, ref Ext i, uint l);
+        [StructLayout(LayoutKind.Sequential)] private struct Throttle { public uint Version, Control, State; }
+        [DllImport("kernel32.dll")] private static extern bool SetProcessInformation(IntPtr h, int k, ref Throttle s, uint n);
+        [DllImport("kernel32.dll")] private static extern bool AssignProcessToJobObject(IntPtr j, IntPtr p);
+        [DllImport("kernel32.dll")] private static extern bool TerminateJobObject(IntPtr j, uint c);
+        [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr h);
+    }
+
+    /// <summary>One thing the methods need on disk.</summary>
+    public class Component
+    {
+        public string Id, Kind, Title, What, Licence, Rel, Url, Sha; public long Bytes, Download;
+        public string FullPath => Path.Combine(Paths.Downloads, Rel.Replace('/', '\\'));
+        internal string Done => Kind == "python" ? Path.Combine(Paths.PythonDir, "ready.txt") : Kind == "shapes" ? Path.Combine(FullPath, "ict.npz") : Kind == "prepared" ? Path.Combine(FullPath, "ready.txt") : FullPath;
+        public bool Ready { get { try { return File.Exists(Done) && (Kind != "prepared" || File.ReadAllText(Done) == Paths.GameVersion()) && (Kind != "file" || Bytes == 0 || new FileInfo(FullPath).Length == Bytes); } catch (Exception) { return false; } } }
+        internal static Component From(JObject j) => new Component { Id = (string)j["id"], Kind = (string)j["kind"] ?? "file", Title = (string)j["title"], What = (string)j["what"] ?? "", Licence = (string)j["licence"] ?? "", Rel = (string)j["path"], Url = (string)j["url"], Sha = ((string)j["sha256"] ?? "").ToLowerInvariant(), Bytes = (long?)j["size"] ?? 0, Download = (long?)j["download"] ?? (((string)j["kind"] ?? "file") == "file" ? (long?)j["size"] ?? 0 : 0) };
+    }
+
+    /// <summary>One way to make a head from photos: a folder with method.json and build.py. See METHODS.md.</summary>
+    public class Method
+    {
+        public string Id, Folder; public JObject Info; public bool Mine; public string Text(string k) => (string)Info[k] ?? ""; public string Name => Text("name") == "" ? Id : Text("name");
+        public List<string> Needs => (Info["needs"] as JArray)?.Select(x => (string)x).ToList() ?? new List<string>();
+        public static List<Method> All()
+        {
+            var r = new List<Method>();
+            foreach (var (d, mine) in new[] { (Path.Combine(Paths.Module, "methods"), false), (Paths.MyMethods, true) })
+                if (Directory.Exists(d)) foreach (var m in Directory.GetDirectories(d).OrderBy(x => x, StringComparer.OrdinalIgnoreCase)) try { if (File.Exists(Path.Combine(m, "build.py"))) r.Add(new Method { Id = Path.GetFileName(m), Folder = m, Mine = mine, Info = JObject.Parse(File.ReadAllText(Path.Combine(m, "method.json"))) }); } catch (Exception) { }
+            return r;
+        }
+    }
+
+    /// <summary>Downloads and prepares what the methods need. Runs in the background; the screen reads the fields.</summary>
+    public static class Setup
+    {
+        public static bool Running { get; private set; } public static string Text { get; private set; } = ""; public static string Error { get; private set; } = ""; public static long Got { get; private set; } public static long Of { get; private set; } public static string Now { get; private set; } public static int Count { get; private set; }
+        private static volatile bool _stop; private static Proc _proc;
+        private class Stopped : Exception { }
+
+        public static List<Component> All()
+        {
+            var r = new List<Component>(); try { r = JArray.Parse(File.ReadAllText(Path.Combine(Paths.Generator, "components.json"))).Select(x => Component.From((JObject)x)).ToList(); } catch (Exception e) { Error = e.Message; }
+            foreach (var m in Method.All()) foreach (var j in (m.Info["downloads"] as JArray)?.OfType<JObject>() ?? Enumerable.Empty<JObject>())
+                { var c = Component.From(j); if (c.Id == null || r.Any(x => x.Id == c.Id) || c.Rel == null || c.Url == null || !c.Url.StartsWith("https://") || c.Sha.Length != 64 || !Paths.Inside(c.FullPath, Paths.Networks)) continue; c.Kind = "file"; c.What += " For " + m.Name + "."; r.Insert(r.Count(x => x.Kind != "prepared"), c); }
+            return r;
+        }
+        /// <summary>What is missing for a method (or for all, with null), in the order it has to be made.</summary>
+        public static List<Component> Missing(Method m) { var n = m?.Needs; return All().Where(x => (n == null || x.Kind == "python" || x.Kind == "prepared" || x.Id == "face_shapes" || x.Id == "face_landmarker" || n.Contains(x.Id)) && !x.Ready).ToList(); }
+
+        public static void Start(List<Component> what)
+        {
+            if (Running || what.Count == 0) return; Running = true; _stop = false; Error = ""; Count++;
+            new Thread(() =>
+            {
+                try
+                {
+                    long need = what.Sum(x => x.Bytes) + what.Sum(x => x.Kind == "file" ? 0 : x.Download); if (Paths.Free(Paths.Downloads) < need + 500000000) throw new IOException($"Not enough space on {Path.GetPathRoot(Paths.Downloads)} It needs about {Paths.Mb(need)}, and {Paths.Mb(Paths.Free(Paths.Downloads))} is free. You can choose another folder.");
+                    ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; Directory.CreateDirectory(Paths.Downloads); var i = 0;
+                    foreach (var c in what)
+                    {
+                        Now = c.Id; Got = 0; Of = 0; Text = $"{++i} of {what.Count}: {c.Title}"; if (c.Ready) continue; Check();
+                        switch (c.Kind) { case "python": Python(c); break; case "shapes": Shapes(c); break; case "prepared": Prepare("-"); break; default: Fetch(c.Url, c.FullPath, c.Bytes, c.Sha); break; }
+                        if (!c.Ready) throw new IOException(c.Title + " is still not complete.");
+                    }
+                    Text = "Everything is here.";
+                }
+                catch (Stopped) { Text = "Stopped. What was already downloaded is kept, so you can go on later."; }
+                catch (WebException e) { Text = ""; Error = "The download stopped: " + e.Message + " Check the internet connection and press the button again, it goes on where it was."; }
+                catch (Exception e) { Text = ""; Error = _stop ? "" : e.Message; Log(e.ToString()); }
+                finally { Now = null; Running = false; Count++; }
+            }) { IsBackground = true, Name = "FaceLab downloads" }.Start();
+        }
+        public static void Stop() { _stop = true; _proc?.Stop(); }
+        private static void Check() { if (_stop) throw new Stopped(); }
+        internal static void Log(string s) { try { Directory.CreateDirectory(Paths.Logs); File.AppendAllText(Path.Combine(Paths.Logs, "setup.log"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ") + s + "\r\n"); } catch (Exception) { } }
+
+        private static void Fetch(string url, string to, long size, string sha)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(to)); var part = to + ".part"; var what = Text; Log("get " + url);
+            for (var again = 0; ; again++)
+                try
+                {
+                    long have = File.Exists(part) ? new FileInfo(part).Length : 0; if (size > 0 && have > size) { File.Delete(part); have = 0; }
+                    if (size == 0 || have < size)
+                    {
+                        var q = (HttpWebRequest)WebRequest.Create(url); q.UserAgent = "FaceLab"; q.Timeout = 30000; q.ReadWriteTimeout = 60000; q.AllowAutoRedirect = true; if (size == 0) have = 0; if (have > 0) q.AddRange(have);
+                        using (var r = (HttpWebResponse)q.GetResponse()) using (var s = r.GetResponseStream())
+                        {
+                            if (r.ResponseUri.Scheme != "https") throw new IOException("The address is not secure."); if (have > 0 && r.StatusCode != HttpStatusCode.PartialContent) have = 0; Of = size > 0 ? size : Math.Max(0, r.ContentLength);
+                            using (var f = new FileStream(part, have > 0 ? FileMode.Append : FileMode.Create, FileAccess.Write)) { var b = new byte[1 << 18]; int n; while ((n = s.Read(b, 0, b.Length)) > 0) { Check(); f.Write(b, 0, n); have += n; Got = have; } }
+                            if (Of > 0 && have < Of) throw new WebException("the connection broke off");
+                        }
+                    }
+                    break;
+                }
+                catch (Exception e) when (!(e is Stopped) && again < 5 && !((e as WebException)?.Response is HttpWebResponse h && (int)h.StatusCode >= 400 && (int)h.StatusCode < 500)) { Log("again after " + e.Message); for (var i = 0; i < 20 * (again + 1); i++) { Check(); Thread.Sleep(100); } }
+            if (!string.IsNullOrEmpty(sha))
+            {
+                Text = what + ", checking"; string got; using (var h = SHA256.Create()) using (var f = File.OpenRead(part)) got = BitConverter.ToString(h.ComputeHash(f)).Replace("-", "").ToLowerInvariant(); Text = what;
+                if (got != sha) { File.Delete(part); Log("sha256 is " + got + " instead of " + sha); throw new IOException("The downloaded file is not the expected one, so it was thrown away: " + Path.GetFileName(to)); }
+            }
+            if (File.Exists(to)) File.Delete(to); File.Move(part, to);
+        }
+        private static void Run(string exe, string dir, IDictionary<string, string> env, Action<string> line, params string[] a)
+        {
+            Check(); Log(exe + " " + string.Join(" ", a)); using (var p = _proc = new Proc(exe, a, Path.Combine(Paths.Logs, "setup.log"), env, dir, line)) { var c = p.Wait(); _proc = null; Check(); if (c != 0) throw new IOException($"{Path.GetFileName(exe)} failed: {p.Last}. More in {Path.Combine(Paths.Logs, "setup.log")}"); }
+        }
+        private static void Python(Component c)
+        {
+            var d = Paths.PythonDir; var tmp = Path.Combine(Paths.Downloads, "tmp"); var zip = Path.Combine(tmp, "uv.zip"); var uv = Path.Combine(d, "uv.exe"); Directory.CreateDirectory(d); var what = Text;
+            if (!File.Exists(uv)) { Fetch(c.Url, zip, 0, c.Sha); using (var z = ZipFile.OpenRead(zip)) z.Entries.First(x => x.Name == "uv.exe").ExtractToFile(uv, true); File.Delete(zip); }
+            var env = new Dictionary<string, string> { ["UV_PYTHON_INSTALL_DIR"] = Path.Combine(d, "base"), ["UV_CACHE_DIR"] = Path.Combine(d, "cache"), ["UV_NO_CONFIG"] = "1", ["UV_PYTHON_PREFERENCE"] = "only-managed", ["UV_NO_PROGRESS"] = "1", ["UV_HTTP_TIMEOUT"] = "120", ["UV_PYTHON_INSTALL_REGISTRY"] = "0", ["UV_PYTHON_INSTALL_BIN"] = "0" };
+            // uv does not report its progress in a way we can read. Looking into its folder is no way either: an open folder can't be renamed, and uv renames a lot. So the free space of the disk is the progress.
+            var free = Paths.Free(d); var had = Paths.Size(d);
+            using (var t = new Timer(_ => Got = Math.Max(Got, Math.Min(Of, had + Math.Max(0, free - Paths.Free(d)))), null, 1000, 2000))
+            {
+                Of = c.Bytes;
+                for (var n = 1; ; n++)      // a virus scanner can hold a new file for a moment. What is downloaded stays, so trying again is quick
+                    try
+                    {
+                        Run(uv, d, env, null, "venv", "--python", "3.12", "--allow-existing", Path.Combine(d, "env"));
+                        Run(uv, d, env, null, "pip", "install", "--python", Paths.Python, "--require-hashes", "--torch-backend", "cu128", "-r", Path.Combine(Paths.Generator, "requirements.txt")); break;
+                    }
+                    catch (IOException e) when (n < 5) { Log("try " + n + " failed: " + e.Message); Text = what + ", trying again"; for (var i = 0; i < 15 * n; i++) { Check(); Thread.Sleep(200); } }
+            }
+            Text = what + ", checking"; Run(Paths.Python, d, Builder.Env(), null, "-c", "import torch,mediapipe,cv2,scipy,PIL; print('torch',torch.__version__,'graphics card',torch.cuda.is_available())"); Text = what;
+            try { Directory.Delete(Path.Combine(d, "cache"), true); } catch (Exception) { }
+            File.WriteAllText(c.Done, DateTime.Now.ToString("yyyy-MM-dd"));
+        }
+        private static void Shapes(Component c)
+        {
+            var tmp = Path.Combine(Paths.Downloads, "tmp"); var zip = Path.Combine(tmp, "ict.zip"); var raw = Path.Combine(tmp, "ict"); if (!File.Exists(zip)) Fetch(c.Url, zip, 0, null); Directory.CreateDirectory(raw);
+            using (var z = ZipFile.OpenRead(zip)) foreach (var e in z.Entries.Where(x => x.Name != "" && x.FullName.Replace('\\', '/').Contains("/FaceXModel/"))) { Check(); e.ExtractToFile(Path.Combine(raw, Path.GetFileName(e.Name)), true); }
+            Prepare(raw); Directory.Delete(tmp, true);
+        }
+        private static void Prepare(string raw)
+        {
+            var what = Text; Directory.CreateDirectory(Paths.FromGame); var f = Path.Combine(Paths.FromGame, "ready.txt"); if (File.Exists(f)) File.Delete(f);
+            Run(Paths.Python, Paths.Generator, Builder.Env(), s => { if (s.StartsWith("SAY ")) Text = what + ". " + s.Substring(4); }, "-B", Path.Combine(Paths.Generator, "prepare.py"), raw); File.WriteAllText(f, Paths.GameVersion()); Text = what;
+        }
+
+        /// <summary>Deletes 1 component for good (it can be downloaded again).</summary>
+        public static string Remove(Component c)
+        {
+            if (Running || Builder.Running) return "Not while something is running."; var p = c.FullPath; if (!Paths.Inside(p, Paths.Downloads)) return "This is not in the downloads folder.";
+            try { if (File.Exists(c.Done)) File.Delete(c.Done); if (Directory.Exists(p)) Directory.Delete(p, true); foreach (var f in new[] { p, p + ".part" }) if (File.Exists(f)) File.Delete(f); return null; } catch (Exception e) { return e.Message; } finally { Count++; }
+        }
+    }
+
+    /// <summary>Runs 1 method for 1 person. The method writes what it is doing into a status file, which Status holds.</summary>
+    public static class Builder
+    {
+        public static JObject Status { get; private set; } public static Face For { get; private set; } public static string Version { get; private set; } public static bool Running => _p != null; public static string Log { get; private set; } public static int Count { get; private set; }
+        private static Proc _p; private static string _work, _file; private static DateTime _read; private static bool _stop;
+        internal static Dictionary<string, string> Env() => new Dictionary<string, string> { ["FACELAB_GAME"] = Paths.Game, ["FACELAB_DOWNLOADS"] = Paths.Downloads, ["PYTHONNOUSERSITE"] = "1", ["PYTHONDONTWRITEBYTECODE"] = "1", ["PYTHONUTF8"] = "1" };
+
+        public static void Start(Face f, Method m)
+        {
+            if (Running || Setup.Running) return; var key = "r" + Guid.NewGuid().ToString("N").Substring(0, 7); Tidy(); For = f; Version = f.NextVersion(); _stop = false; _work = Path.Combine(Paths.Work, key); Directory.CreateDirectory(_work); _file = Path.Combine(_work, "status.json"); Status = null; Log = Path.Combine(Paths.Logs, $"{DateTime.Now:yyyy-MM-dd_HHmmss}_{key}.log");
+            var e = Env(); e["FACELAB_WORK"] = _work; e["FACELAB_STATUS"] = _file; e["FACELAB_PREP"] = Paths.FromGame; _p = new Proc(Paths.Python, new[] { "-B", Path.Combine(Paths.Generator, "run_method.py"), m.Folder, f.Folder, Version, key }, Log, e, m.Folder); Count++;
+        }
+        public static void Stop() { _stop = true; _p?.Stop(); }
+        // pictures of the last build are shown from its work folder until the next one starts
+        private static void Tidy() { try { if (Directory.Exists(Paths.Work)) foreach (var d in Directory.GetDirectories(Paths.Work)) Directory.Delete(d, true); } catch (Exception) { } }
+
+        /// <summary>Called every frame. True when something new can be shown.</summary>
+        public static bool Tick()
+        {
+            if (_p == null) return false; var done = _p.Exited; var news = done; try { var t = File.GetLastWriteTimeUtc(_file); if (File.Exists(_file) && (done || t != _read)) { string s; using (var f = new FileStream(_file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var r = new StreamReader(f)) s = r.ReadToEnd(); Status = JObject.Parse(s); _read = t; news = true; } } catch (Exception) { }
+            if (!done) return news;
+            _p.Wait(); var last = _p.Last; _p.Dispose(); _p = null; if (Status == null) Status = new JObject(); if (_stop) { Status["state"] = "stopped"; Status["error"] = "Stopped."; } else if ((string)Status["state"] == "working" || Status["state"] == null) { Status["state"] = "error"; Status["error"] = "The method ended unexpectedly: " + last; }
+            var part = Path.Combine(For.Versions, Version + ".part"); try { if (Directory.Exists(part)) Directory.Delete(part, true); } catch (Exception) { }
+            if ((string)Status["state"] == "done") { Installer.Sync(); Tidy(); } Count++; return true;
+        }
+    }
+}

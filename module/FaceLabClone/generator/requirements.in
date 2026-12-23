@@ -1,0 +1,6 @@
+torch==2.11.0
+mediapipe==1.2.2
+numpy==2.5.3
+scipy==1.18.1
+pillow==12.3.0
+opencv-contrib-python==5.0.0.93

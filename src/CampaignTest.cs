@@ -1,0 +1,69 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
+using SandBox;
+using SandBox.View.Map;
+using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.CharacterCreationContent;
+using TaleWorlds.Core;
+using TaleWorlds.Library;
+using TaleWorlds.MountAndBlade;
+using TaleWorlds.SaveSystem;
+using TaleWorlds.SaveSystem.Load;
+
+namespace FaceLabClone
+{
+    /// <summary>The campaign half of the self-test. It can only write and read saves named facelab_test...: every other save of the player is out of its reach.</summary>
+    internal static class CampaignTest
+    {
+        private const string Only = "facelab_test";
+        private class Guard : ISaveDriver
+        {
+            private readonly FileDriver _d = new FileDriver(); private static bool Ok(string n) => n != null && n.StartsWith(Only);
+            public Task<SaveResultWithMessage> Save(string n, int v, MetaData m, GameData g) => Ok(n) ? _d.Save(n, v, m, g) : Task.FromResult(new SaveResultWithMessage(SaveResult.GeneralFailure, "FaceLab test: only its own saves"));
+            public SaveGameFileInfo[] GetSaveGameFileInfos() => _d.GetSaveGameFileInfos().Where(x => Ok(x.Name)).ToArray(); public string[] GetSaveGameFileNames() => _d.GetSaveGameFileNames().Where(Ok).ToArray(); public MetaData LoadMetaData(string n) => Ok(n) ? _d.LoadMetaData(n) : null; public LoadData Load(string n) => Ok(n) ? _d.Load(n) : throw new InvalidOperationException("not a test save"); public bool Delete(string n) => Ok(n) && _d.Delete(n); public bool IsSaveGameFileExists(string n) => Ok(n) && _d.IsSaveGameFileExists(n); public bool IsWorkingAsync() => _d.IsWorkingAsync();
+        }
+        internal static void Protect() => MBSaveLoad.SetSaveDriver(new Guard());
+
+        private static Hero Who(string s) => s == "me" ? Hero.MainHero : Hero.FindFirst(x => x.StringId == s) ?? (s == "woman" ? Hero.FindFirst(x => x.IsAlive && x.IsLord && x.IsFemale && x.Age > 25) : s == "man" ? Hero.FindFirst(x => x.IsAlive && x.IsLord && !x.IsFemale && x.Age > 25 && x != Hero.MainHero) : s == "child" ? Hero.FindFirst(x => x.IsAlive && x.Age < 15) : null);
+        private static string Show(Hero h) => $"{h.Name} ({h.StringId}) race {h.CharacterObject.Race} {TaleWorlds.Core.FaceGen.GetRaceNames()[h.CharacterObject.Race]} age {h.Age:0.0} wears {WearBehavior.Now?.Wearing(h) ?? "-"} look {h.BodyProperties.ToString().GetHashCode():x8} weight {h.Weight:0.00} build {h.Build:0.00}";
+        internal static void Do(Test t, string[] a)
+        {
+            switch (a[0])
+            {
+                case "newgame": MBGameManager.StartNewGame(new SandBoxGameManager(() => new Campaign(CampaignGameMode.Campaign, SandBox.AdvancedStartOptions.AdvancedStartOptionsManager.CreateCampaignStartOptions().GetChangedOptions()))); t._need = 5; return;
+                case "loadgame": { if (!a[1].StartsWith(Only)) { t.Log("REFUSED " + a[1]); return; } LoadResult r = MBSaveLoad.LoadSaveGameData(a[1]); t.Log("load " + a[1] + " " + (r == null ? "null" : r.Successful.ToString())); MBGameManager.StartNewGame(new SandBoxGameManager(r)); t._need = 5; return; }
+                case "skipvideo": typeof(SandBoxGameManager).GetMethod("LaunchSandboxCharacterCreation", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(MBGameManager.Current, null); t.Log("video skipped"); t._need = 4; return;
+                case "created":      // character creation, all choices skipped
+                {
+                    var s = (CharacterCreationState)GameStateManager.Current.ActiveState; var m = s.CharacterCreationManager; m.CharacterCreationContent.SetSelectedCulture(m.CharacterCreationContent.GetCultures().First(), m); typeof(CharacterCreationManager).GetField("_stageIndex", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(m, m.GetTotalStagesCount() - 1); m.NextStage(); t.Log("character created"); t._need = 6; return;
+                }
+                case "c.wait": t.Log("on the map"); return;
+                case "c.who": t.Log(Show(Who(a[1]))); return;
+                case "c.page": Campaign.Current.EncyclopediaManager.GoToLink(Who(a[1]).EncyclopediaLink); t._need = 3; return;
+                case "c.closepage": MapScreen.Instance.EncyclopediaScreenManager.CloseEncyclopedia(); return;
+                case "c.open": if (WearScreen.Vm == null) { t.Log("NO BUTTON"); return; } WearScreen.Vm.ExecuteOpen(); t.Log("open: " + string.Join("; ", WearScreen.Vm.Rows.Select(x => x.Text + " " + x.Small)) + " | " + WearScreen.Vm.Hint); t._need = 1.5f; return;
+                case "c.pick": WearScreen.Vm.Pick(int.Parse(a[1])); t._need = 1; return;
+                case "c.give": { var h = Who(a[1]); WearScreen.Vm.ExecuteGive(); t.Log("give: " + WearScreen.Vm?.Said + " " + Show(h)); t._need = 4; return; }
+                case "c.back": { var h = Who(a[1]); WearScreen.Vm.ExecuteGiveBack(); t.Log("back: " + WearScreen.Vm?.Said + " " + Show(h)); t._need = 4; return; }
+                case "c.save": if (!a[1].StartsWith(Only)) return; Campaign.Current.SaveHandler.SaveAs(a[1]); t.Log("save " + a[1]); t._need = 12; return;
+                case "c.saved": t.Log("file there: " + new FileDriver().IsSaveGameFileExists(a[1]) + " saving: " + Campaign.Current.SaveHandler.IsSaving); return;
+                case "c.party": { var p = Hero.MainHero.PartyBelongedTo; MapScreen.Instance.FastMoveCameraToMainParty(); t.Log("camera to the party of " + p?.Name); t._need = 4; return; }
+                case "c.inherit": { var h = Who(a[1]); var k = HeroCreator.CreateSpecialHero(h.CharacterObject.OriginalCharacter ?? h.CharacterObject, null, null, null, 22); t.Log("new hero from " + h.Name + ": " + Show(k)); return; }
+                case "c.givedirect": { var h = Who(a[1]); var m = Models.All.Where(x => x.Built && Manage.IsFemale(x) == h.IsFemale).ElementAt(int.Parse(a[2])); t.Log("give " + m.Label + ": " + WearBehavior.Now.Give(h, m) + " " + Show(h)); return; }
+                case "c.talk": { var h = Who(a[1]); TaleWorlds.CampaignSystem.Conversation.CampaignMapConversation.OpenConversation(new TaleWorlds.CampaignSystem.Conversation.ConversationCharacterData(CharacterObject.PlayerCharacter), new TaleWorlds.CampaignSystem.Conversation.ConversationCharacterData(h.CharacterObject, isCivilianEquipmentRequiredForLeader: true, noHorse: true)); t.Log("talking to " + h.Name); t._need = 5; return; }
+                case "c.endtalk": Campaign.Current.ConversationManager.EndConversation(); t._need = 3; return;
+                case "c.town": EncounterManager.StartSettlementEncounter(TaleWorlds.CampaignSystem.Party.MobileParty.MainParty, TaleWorlds.CampaignSystem.Settlements.Settlement.All.First(x => x.IsTown)); t.Log("in town"); t._need = 4; return;
+                case "c.center": TaleWorlds.CampaignSystem.Encounters.PlayerEncounter.LocationEncounter.CreateAndOpenMissionController(TaleWorlds.CampaignSystem.Settlements.Locations.LocationComplex.Current.GetLocationWithId("center")); t.Log("opening the town"); t._need = 5; return;
+                case "m.face":      // camera in front of the player's face, a[1] metres away
+                {
+                    var g = Agent.Main; var eye = g.GetEyeGlobalPosition(); var d = g.LookDirection; d.z = 0; d.Normalize(); var c = TaleWorlds.Engine.Camera.CreateCamera(); c.LookAt(eye + d * float.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture), eye, Vec3.Up); c.SetFovVertical(.6f, TaleWorlds.Engine.Screen.AspectRatio, .05f, 5000f); ((TaleWorlds.MountAndBlade.View.Screens.MissionScreen)TaleWorlds.ScreenSystem.ScreenManager.TopScreen).CustomCamera = c; t.Log("player in the scene: " + g.Name + " race " + g.Character.Race + " monster " + g.Monster.StringId); t._need = 2; return;
+                }
+                case "m.end": Mission.Current.EndMission(); t._need = 6; return;
+                case "c.leave": MBGameManager.EndGame(); t._need = 8; return;
+            }
+            t.Log("UNKNOWN " + a[0]);
+        }
+    }
+}

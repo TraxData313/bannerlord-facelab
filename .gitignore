@@ -1,0 +1,11 @@
+bin/
+obj/
+dist/
+__pycache__/
+*.tpac
+*.pt2
+*.onnx
+*.task
+*.tflite
+*.npz
+*.log
