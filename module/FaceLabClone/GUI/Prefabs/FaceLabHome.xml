@@ -337,8 +337,7 @@
                 </Widget>
                 <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="1444" DoNotAcceptEvents="true" MarginLeft="396" IsVisible="@ShowNobody">
                   <Children>
-                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="900" Text="Pick a model on the left, or press New model.
-You give FaceLab a few photos of 1 person, and it makes a character for the game out of them." Brush="FaceLab.Text" Brush.FontSize="26" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="900" Text="Pick a model on the left, or press New model.&#10;&#10;You give FaceLab a few photos of 1 person, and it makes a character for the game out of them." Brush="FaceLab.Text" Brush.FontSize="26" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   </Children>
                 </Widget>
                 <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="1444" DoNotAcceptEvents="true" MarginLeft="396" IsVisible="@IsGuide">
@@ -377,11 +376,7 @@ You give FaceLab a few photos of 1 person, and it makes a character for the game
                                           <Children>
                                             <TextWidget Brush.FontColor="@Light" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="5 TO 8 REAL, SHARP PHOTOS OF THE SAME PERSON" Brush="FaceLab.Head" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
                                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="From the front, turned halfway to both sides, and from both sides, so both cheeks are seen well." Brush="FaceLab.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="2"/>
-                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="Sharp, and the face at least 300 pixels wide, 500 is better.
-Different places and different light. Many photos from 1 moment all share the same shadow.
-Hair off the face is best. If some falls over it, take photos where it falls differently.
-A calm face: mouth closed, eyes open, no big smile.
-All from about the same age." Brush="FaceLab.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="Sharp, and the face at least 300 pixels wide, 500 is better.&#10;Different places and different light. Many photos from 1 moment all share the same shadow.&#10;Hair off the face is best. If some falls over it, take photos where it falls differently.&#10;A calm face: mouth closed, eyes open, no big smile.&#10;All from about the same age." Brush="FaceLab.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
                                             <TextWidget Brush.FontColor="@Light" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="Fewer photos work too, from 1 up, but the model has to guess more. Rather leave a bad photo out." Brush="FaceLab.Said" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
                                           </Children>
                                         </ListPanel>
@@ -402,9 +397,7 @@ All from about the same age." Brush="FaceLab.Text" Brush.FontSize="20" Brush.Tex
                                     </ListPanel>
                                     <TextWidget Brush.FontColor="@Light" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="OPTIONAL: CLEAN PICTURES FROM CHATGPT, OR ANOTHER AI PICTURE TOOL" Brush="FaceLab.Head" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="18"/>
                                     <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="Only have photos with hard shadows or hair over the face? You can ask such a tool for clean pictures. It worked well for some people, and it turned others into somebody else. So build a model from the real photos first, and try this as a 2nd model beside it." Brush="FaceLab.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="2"/>
-                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="1.  Start from a big, sharp face. In a small photo the tool has to guess.
-2.  Open a new chat there, add your best photo from the front and paste prompt 1. Then prompts 2 and 3, with your other photos.
-3.  Put every new picture beside a real photo. Look at the nose, the lips, the jaw, the eye colour and on which side the moles are. Not the same person any more? Then don't use it." Brush="FaceLab.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="1.  Start from a big, sharp face. In a small photo the tool has to guess.&#10;2.  Open a new chat there, add your best photo from the front and paste prompt 1. Then prompts 2 and 3, with your other photos.&#10;3.  Put every new picture beside a real photo. Look at the nose, the lips, the jaw, the eye colour and on which side the moles are. Not the same person any more? Then don't use it." Brush="FaceLab.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
                                     <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="50" DoNotAcceptEvents="true" StackLayout.LayoutMethod="HorizontalLeftToRight" MarginTop="10">
                                       <Children>
                                         <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="300" SuggestedHeight="50" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteCopyPrompt" UpdateChildrenStates="true">

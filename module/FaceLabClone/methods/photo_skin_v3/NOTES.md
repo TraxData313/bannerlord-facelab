@@ -32,6 +32,8 @@ In the head mesh, key frames 60, 61 and 62 are LOOKING right, left and up. Our p
 - `ear` and everything together: only in our own renderer, both sides, front and close eyes, on 3 women and 1 man from cleaned photos.
 - CLEAN COPY, 24 December: 1 woman and 2 men built start to end from a clean copy of the app's generator with this folder. No second ear on either side, for all 3. That build showed 1 new fault on the woman, a dark smudge at the inner corner of 1 eye. It's fixed (see `eyes`), and she and 1 man were built again after it. 3 other women look the same with and without that fix.
 
+- IN THE APP, 24 December: 1 man built inside the game in 167 s and filmed beside his Photo skin 2 model. No second ear on either side. 1 new fault, see below.
+
 ## Known weak spots
 
 - 1 photo with hard side light: white shine patches stay, and the eye colour can be wrong (1 man came out green).
@@ -41,4 +43,5 @@ In the head mesh, key frames 60, 61 and 62 are LOOKING right, left and up. Our p
 - OPEN, the whites of the eyes look a bit flat.
 - OPEN, a slanted edge from hairline to outer brow where 2 photos meet (2 women).
 - OPEN: on men a slightly grainy strip of stubble in front of the ear, where the painted ear used to be.
+- OPEN, seen very close in the game on 1 man: a square white notch with a small black gap at the outer corner of 1 eye. Photo skin 2 does not have it.
 - The upper lashes come out a little softer than in Photo skin 2.

@@ -16,7 +16,7 @@ namespace FaceLabClone
     /// <summary>The last step of a model: 2 pictures of the character the way the game shows it. They are taken with each Save of the final touches, always from the same place and with the same size of the head, so models can be compared.</summary>
     internal static class Snap
     {
-        private const BindingFlags F = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic; private const float Half = .7f, Side = .56f /* metres of the picture */; private const double Limit = 8;
+        private const BindingFlags F = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic; private const float Half = .5f, Side = .5f /* metres of the picture */; private const double Limit = 8;
         internal static readonly string[] Files = { "in_game_front.png", "in_game_half.png" }; private static readonly Stopwatch _clock = new Stopwatch();
         private static object _view; private static string _folder, _temp; private static Action _then; private static int _step; private static double _at; private static Thread _work; private static readonly Int32Rect[] _crop = new Int32Rect[2];
         internal static bool Running => _then != null;

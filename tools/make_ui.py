@@ -29,7 +29,7 @@ PANEL='#17120EF2'; LINE=ACCENT
 def panel(w,h,kids,**a): return box(w,h,[box('*','*',color=PANEL,DoNotAcceptEvents='true'),box('*',2,color=LINE,VerticalAlignment='Top',DoNotAcceptEvents='true')]+kids,**a)
 def window(k): return '<Prefab><Window>'+k+'</Window></Prefab>'
 def write(n,x):
-    import xml.dom.minidom as M; p=os.path.join(OUT,n); os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w',encoding='utf-8',newline='\n').write('\n'.join(l for l in M.parseString(x).toprettyxml(indent='  ').splitlines()[1:] if l.strip())+'\n')
+    import xml.dom.minidom as M; p=os.path.join(OUT,n); os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w',encoding='utf-8',newline='\n').write('\n'.join(l for l in M.parseString(x.replace('&#10;','\ue000')).toprettyxml(indent='  ').splitlines()[1:] if l.strip()).replace('\ue000','&#10;')+'\n')      # a line break in a text must stay &#10;, a plain one is read as a space
 
 # ---- the main menu screen, 1920 x 1080
 tabs=row('c','*',[text('FaceLab',44,210,'*',b='FaceLab.Title',MarginLeft=40)]+[tab(t,c,o,w,52,24,VerticalAlignment='Center',MarginRight=8) for t,c,o,w in zip(['1  Downloads','2  Photos to 3D','How it works'],['ExecuteStore','ExecutePhotos','ExecuteHelp'],['@IsStore','@IsPhotos','@IsHelp'],[220,240,210])])
