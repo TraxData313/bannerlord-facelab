@@ -34,11 +34,13 @@ The line at the bottom always says what comes next.
 
 ### Which photos work best
 
-- 3 to 6 photos: 1 straight from the front, 1 turned halfway to 1 side and 1 from the other side. The normal way there is to let ChatGPT or another AI picture tool make 3 clean pictures from your photos: **Photo guide** in FaceLab shows how, with example prompts to copy ([its versions](docs/PHOTO_PROMPT.md)). The photos leave your computer then. Photos that are already clean can go straight in. The examples and prompts of the guide are files: `module/FaceLabClone/guide/guide.json`.
-- Soft, even light. Hard shadows and shine get painted into the skin.
-- Hair off the forehead and the brows. That matters most.
+- 5 to 8 real, sharp photos of 1 person: from the front, turned halfway to both sides, and from both sides. There is no upper limit, and fewer work too, but then more is guessed.
+- Different places and different light. Photos from 1 moment all share the same shadow. Hard shadows and shine can get painted into the skin.
+- Hair off the forehead and the brows. If some falls over the face, choose photos where it falls differently.
 - A calm face, mouth closed, eyes open. Sharp, but not a close selfie.
 - No glasses, hats, hands, heavy make-up or filters, and nobody else in the picture.
+
+Optional: an AI picture tool such as ChatGPT can make clean pictures from your photos. It worked well for some people and turned others into somebody else, so build from the real photos first. The photos leave your computer then. **Photo guide** in FaceLab has example prompts ([their versions and results](docs/PHOTO_PROMPT.md)). Its examples and prompts are files: `module/FaceLabClone/guide/guide.json`.
 
 1 bad photo can hurt more than 1 extra photo helps. Light and hair come from our own tests, the angles are common advice for photo-to-3D tools, and the rest is not measured.
 

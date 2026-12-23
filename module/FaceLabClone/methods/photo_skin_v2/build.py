@@ -24,7 +24,7 @@ def build(job):
         elif px[f]<GOOD: job.note(f'{n}: the face is small ({px[f]} pixels), details will be soft')
     had=len(ph); ph=[p for p in ph if px[p['file']]>=SMALL]
     if not ph: raise job.Tell(f'The faces in the photos are too small. Use photos where the face is at least {GOOD} pixels wide.' if had else 'No face was found in any of the photos. Use clear photos where both eyes can be seen.')
-    if len(ph)<3: job.note(f'Only {len(ph)} usable photo'+('s' if len(ph)>1 else '')+'. 4 to 6 from different angles give a much better likeness.')
+    if len(ph)<3: job.note(f'Only {len(ph)} usable photo'+('s' if len(ph)>1 else '')+'. 5 to 8 from different angles give a much better likeness.')
     big=lambda a:cv2.resize(a,(900,900),interpolation=cv2.INTER_CUBIC)
     for i,p in enumerate(ph,1):
         a=big(p['rgb']); job.show(f'Photo {i}, cut out',a); a=a.copy()

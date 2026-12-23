@@ -4,7 +4,7 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
-- First version: a FaceLab entry in the main menu makes a character from 1 to 8 photos in 2 to 5 minutes (2026-12-23)
+- First version: a FaceLab entry in the main menu makes a character from a few photos in 2 to 5 minutes (2026-12-23)
 - 3 tabs: Downloads, Photos to 3D, How it works. A line at the bottom always says what comes next (2026-12-23)
 - Every build shows its 8 steps live, with pictures, explanation, technical details and seconds (2026-12-23)
 - Downloads tab: paths, sizes, speed and time left, download everything, remove single parts, use another folder (2026-12-23)
@@ -20,7 +20,7 @@ What the player notices, newest on top.
 - The panels are pink while you work on a woman and blue while you work on a man, the bars above and below stay yellow (2026-12-23)
 - The build button now says "Clone her" or "Clone him" (2026-12-23)
 - New last step "In the game": each Save in the final touches takes 2 pictures of the character as the game shows it, with hair and body (2026-12-23)
-- Photo guide beside Add photos: how to make 3 clean pictures with ChatGPT or a similar tool, with example prompts to copy and good and bad pictures. It opens by itself with your first new model (2026-12-23)
+- Photo guide beside Add photos: which 5 to 8 real photos work, with good and bad pictures. Cleaning them with ChatGPT is an optional try at the end, with example prompts to copy. It opens by itself with your first new model (2026-12-23)
 - Exiting the game asks first while a model is being built or a download is running (2026-12-23)
 - "Restart the game now" goes straight back into the game, also when it was started from the launcher (2026-12-23)
 - Methods can be swapped, and you can add your own (2026-12-23)

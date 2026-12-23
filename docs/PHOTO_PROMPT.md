@@ -1,10 +1,10 @@
 # The prompt for cleaning photos
 
-The first step before FaceLab, unless the photos are clean already: an AI picture tool such as ChatGPT turns a few photos of 1 person into 3 clean ones, from the front, halfway and from the side. The photos leave the computer then, and the tool can change the person, so compare the result with the real photos.
+An optional try, not the normal way: FaceLab works from 5 to 8 real, sharp photos. An AI picture tool such as ChatGPT can turn a few photos of 1 person into 3 clean ones, from the front, halfway and from the side. The photos leave the computer then, and the tool can change the person, so compare the result with the real photos.
 
 Newest version first. A change to the prompt gets a new version here, and every try gets a line in its table.
 
-**No version is reliable yet.** Only version 0 has given a good result, on Woman 1. The guide in the app shows version 3 as an example.
+**No version is reliable.** Only version 0 has given a good result, on Woman 1. Some people come out as somebody else in every tool Toni tried, so since 2026-12-23 the guide in the app starts from real photos. It shows version 3 as an example, at the end.
 
 ## Version 3, 2026-12-23: step by step, from 1 good photo
 
@@ -82,3 +82,4 @@ Can you make me nicely exposed pics, clean face of Woman 1 like that for me to r
 |---|---|---|---|
 | 2026-12-23 | Woman 2 | ChatGPT | Model "Woman 2 Clean". Verdict noted. Also seen: the eyes still come out a bit sometimes, something strange around the nose and mouth, the eye a bit red from the side. The cleaned pictures put a mole on different sides, so the model has 2 |
 | 2026-12-23 | Man 2 | ChatGPT | Model "Man 2 Clean". Toni's verdict: not given yet |
+| 2026-12-23 | Woman 3 | Not known. Toni tried several AI tools | Model "Woman 3 Clean", from 3 cleaned pictures. Verdict noted. The model from her 7 real photos: (note removed) (brown and purple patches from hair and shadow). Verdict noted |

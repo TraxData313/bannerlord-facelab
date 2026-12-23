@@ -3,7 +3,7 @@
  "version": "1",
  "author": "Toni and Claude",
  "description": "Finds 478 points on the face in every photo, reads the surface of the skin with a neural network, bends 1 head of the game until it fits all photos, then paints the skin from the photos. Hair, beard, eye and skin colour are picked automatically.",
- "photos": "1 to 8 photos, best 4 to 6 from different angles, hair away from the face",
+ "photos": "1 photo or more, best 5 to 8 from different angles and in different light, hair away from the face",
  "makes": "a head of its own shape, skin colour and bumps, eyebrows, an automatic look",
  "time": "2 to 5 minutes, more photos take longer",
  "needs": ["face_landmarker", "selfie_multiclass", "yunet", "sface", "sapiens_normal_1b", "face_shapes"]
