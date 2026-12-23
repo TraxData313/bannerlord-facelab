@@ -24,9 +24,9 @@ if($GamePid -eq 0){ foreach($g in Get-Process Bannerlord -ErrorAction SilentlyCo
 $seen=''; $sl=if($Log){ Join-Path (Split-Path -Parent $Log) 'studio.log' } else { '' }; $open=$false
 while(Get-Process -Id $GamePid -ErrorAction SilentlyContinue){
   # Windows does not reliably save an unmute made after the game has closed: do it while the game is still alive, as the test quits
-  if(-not $open -and $seen -and $sl -and (Test-Path $sl) -and ((Get-Content $sl -Tail 1) -match '  (quit|NO MODEL closing)')){ Say "unmuted before closing: $([Quiet]::Set($GamePid,$false,$false)); now $([Quiet]::Get($GamePid))"; $open=$true }
+  if(-not $open -and $seen -and $sl -and (Test-Path $sl) -and ((Get-Content $sl -Tail 1) -match '  (quit|restart|NO MODEL closing)')){ Say "unmuted before closing: $([Quiet]::Set($GamePid,$false,$false)); now $([Quiet]::Get($GamePid))"; $open=$true }
   if(-not $open){ $r=[Quiet]::Set($GamePid,$true,$seen -eq ''); if($r -notlike '0 *' -and $seen -eq ''){ $seen=$r; Say "muted: $r" } }
   Start-Sleep -Milliseconds 150 }
 Say "game ended: $([Quiet]::Release())"; Start-Sleep 14
-$v=Get-ChildItem 'HKCU:\Software\Microsoft\Internet Explorer\LowRegistry\Audio\PolicyConfig\PropertyStore' | Where-Object { $_.GetValue('') -like '*Win64_Shipping_Client\Bannerlord.exe*' } | ForEach-Object { Get-ChildItem $_.PSPath | ForEach-Object { $x=$_.GetValue('5'); if($x){ if($x[8] -eq 255){'MUTED'}else{'not muted'} } } }
+$v=Get-ChildItem 'HKCU:\Software\Microsoft\Internet Explorer\LowRegistry\Audio\PolicyConfig\PropertyStore' | Where-Object { $_.GetValue('') -match 'Win64_Shipping_Client.*(Bannerlord|Launcher)\.exe' } | ForEach-Object { Get-ChildItem $_.PSPath | ForEach-Object { $x=$_.GetValue('5'); if($x){ if($x[8] -eq 255){'MUTED'}else{'not muted'} } } }
 Say "saved by Windows for the next start: $($v -join ', ')"
