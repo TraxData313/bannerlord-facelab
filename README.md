@@ -53,6 +53,7 @@ The **Downloads and storage** page shows all of them with path and size, and can
 - A new head needs 1 restart of the game.
 - Hair over the forehead or the brows can get painted into the skin, as a scar or a dark smear.
 - Hair, beard, eye and skin colour are guesses. Change them in the editor.
+- Windows **Smart App Control** may block the downloaded Python, because it isn't signed. Not tested.
 - The eyebrow styles of the game are switched off for these heads, because they have their own brows.
 
 ## Help to make it better

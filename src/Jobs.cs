@@ -103,11 +103,20 @@ namespace FaceLabClone
                     }
                     Text = "Everything is here.";
                 }
-                catch (Stopped) { Text = "Stopped. What was already downloaded is kept, so you can go on later."; }
+                catch (Stopped) { Text = "Stopped. Finished parts are kept, so you can go on later."; }
                 catch (WebException e) { Text = ""; Error = "The download stopped: " + e.Message + " Check the internet connection and press the button again, it goes on where it was."; }
                 catch (Exception e) { Text = ""; Error = _stop ? "" : e.Message; Log(e.ToString()); }
                 finally { Now = null; Running = false; Count++; }
             }) { IsBackground = true, Name = "FaceLab downloads" }.Start();
+        }
+        private static readonly Queue<KeyValuePair<DateTime, long>> _seen = new Queue<KeyValuePair<DateTime, long>>(); private static long _last, _whole;
+        /// <summary>Speed over the last 15 seconds and the time left for this part, for example "38 MB per second, about 2 min left". Empty while it can't be told. The screen asks a few times a second.</summary>
+        public static string Speed()
+        {
+            long got = Got, of = Of; var now = DateTime.UtcNow; if (!Running || of <= 0 || got >= of || got < _last || of != _whole) _seen.Clear(); _last = got; _whole = of; if (!Running || of <= 0 || got >= of) return "";
+            _seen.Enqueue(new KeyValuePair<DateTime, long>(now, got)); while ((now - _seen.Peek().Key).TotalSeconds > 15) _seen.Dequeue();
+            var s = (now - _seen.Peek().Key).TotalSeconds; var v = s < 4 ? 0 : (got - _seen.Peek().Value) / s; if (v < 1000) return "";
+            var left = (of - got) / v; return (v < 1e6 ? $"{v / 1e3:0} KB" : v < 1e7 ? $"{v / 1e6:0.0} MB" : $"{v / 1e6:0} MB") + " per second, " + (left < 60 ? "less than 1 min left" : left < 5400 ? $"about {left / 60:0} min left" : $"about {left / 3600:0.0} hours left");
         }
         public static void Stop() { _stop = true; _proc?.Stop(); }
         private static void Check() { if (_stop) throw new Stopped(); }
@@ -150,7 +159,9 @@ namespace FaceLabClone
             if (!File.Exists(uv)) { Fetch(c.Url, zip, 0, c.Sha); using (var z = ZipFile.OpenRead(zip)) z.Entries.First(x => x.Name == "uv.exe").ExtractToFile(uv, true); File.Delete(zip); }
             var env = new Dictionary<string, string> { ["UV_PYTHON_INSTALL_DIR"] = Path.Combine(d, "base"), ["UV_CACHE_DIR"] = Path.Combine(d, "cache"), ["UV_NO_CONFIG"] = "1", ["UV_PYTHON_PREFERENCE"] = "only-managed", ["UV_NO_PROGRESS"] = "1", ["UV_HTTP_TIMEOUT"] = "120", ["UV_PYTHON_INSTALL_REGISTRY"] = "0", ["UV_PYTHON_INSTALL_BIN"] = "0" };
             // uv does not report its progress in a way we can read. Looking into its folder is no way either: an open folder can't be renamed, and uv renames a lot. So the free space of the disk is the progress.
-            var free = Paths.Free(d); var had = Paths.Size(d);
+            // uv can't go on with a half downloaded library, it starts that one again: what a stopped try left behind only takes space
+            var cache = Path.Combine(d, "cache"); if (Directory.Exists(cache)) foreach (var x in Directory.GetDirectories(cache, ".tmp*")) try { Directory.Delete(x, true); } catch (Exception) { }
+            var free = Paths.Free(d); var had = Paths.Size(d); Got = Math.Min(c.Bytes, had);
             using (var t = new Timer(_ => Got = Math.Max(Got, Math.Min(Of, had + Math.Max(0, free - Paths.Free(d)))), null, 1000, 2000))
             {
                 Of = c.Bytes;

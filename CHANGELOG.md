@@ -9,3 +9,4 @@ What the player notices, newest on top.
 - Downloads and storage page: paths, sizes, download everything, remove single parts, use another folder (2026-12-23)
 - FaceLab button on every person's encyclopedia page: give them or yourself a face, and take it back at any time (2026-12-23)
 - Methods can be swapped, and you can add your own (2026-12-23)
+- The download shows its speed and the time left (2026-12-23)
