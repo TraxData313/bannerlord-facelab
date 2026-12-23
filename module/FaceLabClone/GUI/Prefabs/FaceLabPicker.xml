@@ -7,25 +7,10 @@
             <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#0D0A08FF" DoNotAcceptEvents="true"/>
             <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" StackLayout.LayoutMethod="HorizontalLeftToRight">
               <Children>
-                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="189" Text="FaceLab" Brush="FaceLab.Title" Brush.FontSize="39" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="40"/>
-                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="198" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Tab" Command.Click="ExecuteStore" UpdateChildrenStates="true" IsSelected="@No" VerticalAlignment="Center" MarginRight="8">
+                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="190" Text="FaceLab" Brush="FaceLab.Title" Brush.FontSize="40" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="40"/>
+                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="480" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteBack" UpdateChildrenStates="true" VerticalAlignment="Center">
                   <Children>
-                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="1  Downloads" Brush="FaceLab.ButtonText" Brush.FontSize="21" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
-                  </Children>
-                </ButtonWidget>
-                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="216" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Tab" Command.Click="ExecutePhotos" UpdateChildrenStates="true" IsSelected="@No" VerticalAlignment="Center" MarginRight="8">
-                  <Children>
-                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="2  Photos to 3D" Brush="FaceLab.ButtonText" Brush.FontSize="21" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
-                  </Children>
-                </ButtonWidget>
-                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="216" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Tab" Command.Click="ExecuteTouch" UpdateChildrenStates="true" IsSelected="@Yes" VerticalAlignment="Center" MarginRight="8">
-                  <Children>
-                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="3  Final touches" Brush="FaceLab.ButtonText" Brush.FontSize="21" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
-                  </Children>
-                </ButtonWidget>
-                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="189" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Tab" Command.Click="ExecuteHelp" UpdateChildrenStates="true" IsSelected="@No" VerticalAlignment="Center" MarginRight="8">
-                  <Children>
-                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="How it works" Brush="FaceLab.ButtonText" Brush.FontSize="21" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@BackText" Brush="FaceLab.ButtonText" Brush.FontSize="22" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
                   </Children>
                 </ButtonWidget>
               </Children>

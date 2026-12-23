@@ -5,10 +5,14 @@ What the player notices, newest on top.
 ## [Unreleased]
 
 - First version: a FaceLab entry in the main menu makes a character from 1 to 8 photos in 2 to 5 minutes (2026-12-23)
-- 4 tabs in the order you need them: Downloads, Photos to 3D, Final touches, How it works. A line at the bottom always says what comes next (2026-12-23)
+- 3 tabs: Downloads, Photos to 3D, How it works. A line at the bottom always says what comes next (2026-12-23)
 - Every build shows its 8 steps live, with pictures, explanation, technical details and seconds (2026-12-23)
 - Downloads tab: paths, sizes, speed and time left, download everything, remove single parts, use another folder (2026-12-23)
 - Final touches: hair, beard, body, height, age, voice and face in the game's own character screen. Save keeps everything in the model (2026-12-23)
+- Final touches is a button on the finished model, no tab of its own any more. Closing it brings you back to that model (2026-12-23)
+- The clothes button in Final touches works: it switches between the outfit and thin clothes, so you can see the shape of the body (2026-12-23)
+- A finished model says clearly that it needs 1 restart. While another model is being built, the game can restart by itself as soon as that one is finished (2026-12-23)
+- Final touches of a ready model can be opened while another model is being built (2026-12-23)
 - 1 build makes 1 model. "Try again as a new model" copies the photos, and "Save as a copy" copies a finished model (2026-12-23)
 - FaceLab button on every person's encyclopedia page: give them or yourself a model, open its final touches, and take it back at any time (2026-12-23)
 - New method "Photo skin 2", preselected: gentler fine shaping, so no more bumps at the ears and a smoother jaw. "Photo skin 1" can still be picked with the arrows beside the method (2026-12-23)

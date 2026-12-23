@@ -72,6 +72,7 @@ namespace FaceLabClone
                 case "voice": vm.ExecuteHearCurrentVoiceSample(); Log("voice sample asked"); return;
                 case "random": vm.ExecuteRandomizeAll(); return;
                 case "resetall": vm.GetType().GetMethod("ResetAll", F).Invoke(vm, null); return;
+                case "thin": FaceScreen.ThinBody = new[] { a[1] }; FaceScreen.ThinLeg = new[] { a[2] }; FaceScreen.Thin = false; vm.ExecuteChangeClothing(); _need = 2f; return;
                 case "undress": vm.ExecuteChangeClothing(); _need = .15f; return;
                 case "leave": ScreenManager.TopScreen.GetType().GetMethod("OnExit", F).Invoke(ScreenManager.TopScreen, null); FaceLabLeft(); _need = 3; return;
                 case "hit": { var l = FaceScreen.Layer; var hit = l.GetType().GetMethods().First(m => m.Name == "HitTest" && m.GetParameters().Length == 1); var hits = 0; var sc = 0; for (var y = 0f; y < 1; y += .02f) for (var x = 0f; x < 1; x += .02f) { sc++; if ((bool)hit.Invoke(l, new[] { Activator.CreateInstance(hit.GetParameters()[0].ParameterType, x * Screen.RealScreenResolutionWidth, y * Screen.RealScreenResolutionHeight) })) { hits++; if (hits == 1) Log($"list starts at {x:0.00},{y:0.00}"); } } Log($"list takes the mouse on {hits} of {sc} points"); return; }

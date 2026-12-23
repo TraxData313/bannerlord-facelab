@@ -18,7 +18,7 @@ namespace FaceLabClone
 
         protected override void OnSubModuleLoad()
         {
-            base.OnSubModuleLoad(); _auto = Environment.GetEnvironmentVariable("FACELAB_OPEN") == "1"; Environment.SetEnvironmentVariable("FACELAB_OPEN", null);
+            base.OnSubModuleLoad(); _auto = Environment.GetEnvironmentVariable("FACELAB_OPEN") == "1"; Environment.SetEnvironmentVariable("FACELAB_OPEN", null); if (_auto) HomeScreen.Person = Environment.GetEnvironmentVariable("FACELAB_PERSON"); Environment.SetEnvironmentVariable("FACELAB_PERSON", null);
             try { Installer.ReadLoaded(); Installer.Sync(); Installer.Starting(); Models.Load(); } catch (Exception e) { Setup.Log("start: " + e); }
             Module.CurrentModule.AddInitialStateOption(new InitialStateOption("FaceLabClone", new TextObject("{=!}FaceLab"), 4000, HomeScreen.Open, () => (false, null)));
             var d = Environment.GetEnvironmentVariable("FACELAB_TEST"); if (!string.IsNullOrEmpty(d) && Directory.Exists(d)) { CampaignTest.Protect(); _test = new Test(d, _auto); }
@@ -50,7 +50,7 @@ namespace FaceLabClone
         {
             base.OnApplicationTick(dt); if (Builder.Running && ScreenManager.TopScreen is HomeScreen) System.Threading.Thread.Sleep(28);      // about 30 pictures a second in our menu leave the graphics card to the build
             var menu = Game.Current == null && GameStateManager.Current?.ActiveState is InitialState;
-            if ((_auto || Back) && menu && (_wait += dt) > (Back ? .3f : 1.5f)) { if (_auto) HomeScreen.OpenTab = "2"; _auto = Back = false; _wait = 0; HomeScreen.Open(); }
+            if ((_auto || Back) && menu && (_wait += dt) > (Back ? .3f : 1.5f)) { if (_auto) HomeScreen.OpenTab = "1"; _auto = Back = false; _wait = 0; HomeScreen.Open(); }
             if (!(ScreenManager.TopScreen is HomeScreen)) Builder.Tick();
             FaceScreen.Tick(); if (FaceScreen.Open) FaceScreen.Picker?.Tick(); _test?.Tick(dt);
         }

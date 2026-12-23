@@ -64,8 +64,8 @@ namespace FaceLabClone
         private static void PutBack() { if (_kept == null) return; var v = View; if (v != null && v == _keptOf) for (var i = 0; i < Parts.Length; i++) { var f = v.GetType().GetField(Parts[i], F); f.SetValue(v, _kept[i] is bool b ? b || (bool)f.GetValue(v) : _kept[i]); } _kept = null; _keptOf = null; }
         private static void Close() { if (Open) ScreenManager.PopScreen(); }
 
-        /// <summary>Back to the FaceLab screen, on one of its tabs.</summary>
-        internal static void Leave(string tab) => Ask(() => { HomeScreen.OpenTab = tab; Close(); });
+        /// <summary>Back to the page of the model.</summary>
+        internal static void Leave() => Ask(Close);
 
         internal static void Tick()
         {
@@ -77,20 +77,24 @@ namespace FaceLabClone
             var m = _want; _want = null; BasicCharacterObject c = null;
             if (m != null && Models.Values(m, out var p, _fresh)) { c = Models.Character(m, Game.Current.ObjectManager.GetObject<BasicCharacterObject>("model_" + m.Race), Models.Grown(p), Write); if (c == null) HomeScreen.Say = m.Label + " can't be shown. Restart the game and try again."; }
             if (c != null) { Shown = m; Whom = null; _changed = _fresh && m.Look != null; HomeScreen.Person = m.Id; ScreenManager.PushScreen(ViewCreator.CreateMBFaceGeneratorScreen(c)); }
-            else { _session = false; if (HomeScreen.OpenTab == null) HomeScreen.OpenTab = "2"; SubModule.Back = true; Game.Current.GameStateManager.PopState(); }
+            else { _session = false; HomeScreen.OpenTab = "1"; SubModule.Back = true; Game.Current.GameStateManager.PopState(); }
         }
 
         // real people: always clothed here, without weapons and helmet (it would hide the hair), never younger than MinAge (below that the game swaps in its own child heads)
+        // The clothes button switches between the outfit and thin, close clothes that show the shape of the body. Not the underwear of the game: the faces are of real people
+        internal static bool Thin; private static Equipment _outfit; internal static string[] ThinBody = { "light_tunic", "cloth_tunic" }, ThinLeg = { "leather_shoes", "strapped_shoes" };
+        private static EquipmentElement ThinItem(EquipmentIndex i) { var o = (i == EquipmentIndex.Body ? ThinBody : i == EquipmentIndex.Leg ? ThinLeg : new string[0]).Select(x => Game.Current.ObjectManager.GetObject<ItemObject>(x)).FirstOrDefault(x => x != null); return o != null ? new EquipmentElement(o) : i == EquipmentIndex.Body || i == EquipmentIndex.Leg ? _outfit[i] : EquipmentElement.Invalid; }
         private static void Prepare()
         {
             var v = View; var vm = Sliders(v); var dressed = v?.GetType().GetField("IsDressed", F); if (vm == null || dressed == null) { ScreenManager.PopScreen(); return; }
             var first = _ready != v;
-            if (first && v.GetType().GetField("_dressedEquipment", F)?.GetValue(v) is Equipment e) for (var i = 0; i < 6; i++) e[(EquipmentIndex)i] = EquipmentElement.Invalid;
-            if (first || !(bool)dressed.GetValue(v)) { dressed.SetValue(v, true); (v as IFaceGeneratorHandler)?.RefreshCharacterEntity(); }
-            if (vm.IsDressed) vm.IsDressed = false;      // the clothes button then always means "dress"
+            var worn = v.GetType().GetField("_dressedEquipment", F)?.GetValue(v) as Equipment; if (first && worn != null) { for (var i = 0; i < 6; i++) worn[(EquipmentIndex)i] = EquipmentElement.Invalid; _outfit = worn.Clone(false); Thin = false; }
+            var press = !first && vm.IsDressed && worn != null; if (press) { Thin = !Thin; for (var i = 6; i < 10; i++) worn[(EquipmentIndex)i] = Thin ? ThinItem((EquipmentIndex)i) : _outfit[(EquipmentIndex)i]; }
+            if (first || press || !(bool)dressed.GetValue(v)) { dressed.SetValue(v, true); (v as IFaceGeneratorHandler)?.RefreshCharacterEntity(); }
+            if (vm.IsDressed) vm.IsDressed = false;      // the clothes button of the game then always means "dress", so a press can be seen here
             foreach (var p in vm.BodyProperties) if (p.KeyNo == -11 && p.Min < MinAge) p.Min = MinAge;
             if (!first) return;
-            _ready = v; vm.CanChangeRace = false; vm.CanChangeGender = false; vm.Tab = 1; vm.DoneBtnLbl = "Save";
+            _ready = v; vm.ClothHint = new TaleWorlds.Core.ViewModelCollection.Information.HintViewModel(new TaleWorlds.Localization.TextObject("{=!}Outfit or thin clothes, to see the shape of the body")); vm.CanChangeRace = false; vm.CanChangeGender = false; vm.Tab = 1; vm.DoneBtnLbl = "Save";
             var no = v.GetType().GetField("_negativeAction", F); no?.SetValue(v, Delegate.CreateDelegate(no.FieldType, typeof(FaceScreen).GetMethod(nameof(Cancelled), BindingFlags.Static | BindingFlags.NonPublic)));
             // the game has an age slider but only builds it in its debug mode: switch that on for this one rebuild of the sliders
             var dbg = typeof(FaceGenVM).GetField("_showDebugValues", F); if (dbg != null) { dbg.SetValue(vm, true); try { vm.Refresh(true); } finally { dbg.SetValue(vm, false); } foreach (var p in vm.BodyProperties) if (p.KeyNo == -11) p.Min = MinAge; }
@@ -105,7 +109,7 @@ namespace FaceLabClone
         private bool _open; private readonly List<string> _photos; private int _photo; private string _said = "";
         internal PickerVM() { _photos = Now.Face.Photos(); if (!FaceScreen.InCampaign) foreach (var m in Models.All) { var x = m; Items.Add(new RowVM(m.Label, m.Female ? "woman" : "man", m.Id == Now.Id, () => Go(x))); } }
         private static Model Now => FaceScreen.Shown;
-        [DataSourceProperty] public bool HasTabs => !FaceScreen.InCampaign; [DataSourceProperty] public bool No => false; [DataSourceProperty] public bool Yes => true;
+        [DataSourceProperty] public bool HasTabs => !FaceScreen.InCampaign;
         [DataSourceProperty] public string Title => FaceScreen.InCampaign ? "Final touches for " + FaceScreen.Whom : "Final touches";
         [DataSourceProperty] public string Current => Now.Label + (HasTabs ? IsOpen ? "   ^" : "   v" : "");
         [DataSourceProperty] public bool IsOpen { get => _open; set { if (value != _open) { _open = value; OnPropertyChangedWithValue(value, "IsOpen"); OnPropertyChanged("Current"); } } }
@@ -121,7 +125,7 @@ namespace FaceLabClone
         private void Turn(int d) { if (_photos.Count == 0) return; _photo = (_photo + d + _photos.Count) % _photos.Count; OnPropertyChanged("Photo"); OnPropertyChanged("PhotoText"); }
         public void ExecutePrevious() => Turn(-1); public void ExecuteNext() => Turn(1);
         internal void Go(Model m) { IsOpen = false; if (m.Id != Now.Id) FaceScreen.Ask(() => FaceScreen.Show(Models.Find(m.Id))); }
-        public void ExecuteStore() => FaceScreen.Leave("0"); public void ExecutePhotos() => FaceScreen.Leave("1"); public void ExecuteTouch() { } public void ExecuteHelp() => FaceScreen.Leave("3");
+        [DataSourceProperty] public string BackText => "<   Back to " + Now.Label; public void ExecuteBack() => FaceScreen.Leave();
         public void ExecuteFresh() => InformationManager.ShowInquiry(new InquiryData("Remove all final touches?", $"{Now.Label} is shown again the way it came out of the photos. It is only kept when you press Save.", true, true, "Show it", "Cancel", () => FaceScreen.Show(Now, true), null));
         public void ExecuteCopy() => InformationManager.ShowTextInquiry(new TextInquiryData("Save as a copy", $"A new model with the same photos, the same head and what you see now. {Now.Label} stays as it was last saved.", true, true, "Save the copy", "Cancel", Copy, null, false, s => Tuple.Create(Face.NameProblem(s, Now.Female) == null, Face.NameProblem(s, Now.Female) ?? ""), "", Now.Face.NextName()));
         internal void Copy(string s)

@@ -232,11 +232,33 @@
                                       <Children>
                                         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="THE FINISHED MODEL" Brush="FaceLab.Head" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
                                         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@HeadText" Brush="FaceLab.Text" Brush.FontSize="19" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="4"/>
-                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="506" SuggestedHeight="54" DoNotPassEventsToChildren="true" Brush="FaceLab.Main" Command.Click="ExecuteTouch" UpdateChildrenStates="true" MarginTop="10">
+                                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="236" DoNotAcceptEvents="true" IsVisible="@WaitsForRestart" MarginTop="12">
                                           <Children>
-                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Final touches: hair, body, face" Brush="FaceLab.ButtonText" Brush.FontSize="24" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#4A3517FF" DoNotAcceptEvents="true"/>
+                                            <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" StackLayout.LayoutMethod="VerticalTopToBottom" MarginLeft="16" MarginRight="16" MarginTop="12" MarginBottom="16">
+                                              <Children>
+                                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="1 restart is needed" Brush="FaceLab.Title" Brush.FontSize="25" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
+                                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="112" Text="@RestartText" Brush="FaceLab.Text" Brush.TextVerticalAlignment="Top" Brush.FontSize="19" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="4"/>
+                                                <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="54" DoNotPassEventsToChildren="true" Brush="FaceLab.Main" Command.Click="ExecuteRestart" UpdateChildrenStates="true" MarginTop="10">
+                                                  <Children>
+                                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@RestartLabel" Brush="FaceLab.ButtonText" Brush.FontSize="22" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                                                  </Children>
+                                                </ButtonWidget>
+                                              </Children>
+                                            </ListPanel>
                                           </Children>
-                                        </ButtonWidget>
+                                        </Widget>
+                                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@CanSee">
+                                          <Children>
+                                            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="506" SuggestedHeight="54" DoNotPassEventsToChildren="true" Brush="FaceLab.Main" Command.Click="ExecuteSee" UpdateChildrenStates="true" MarginTop="10">
+                                              <Children>
+                                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Final touches: hair, body, face" Brush="FaceLab.ButtonText" Brush.FontSize="24" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                                              </Children>
+                                            </ButtonWidget>
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@TouchState" Brush="FaceLab.SmallText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="6"/>
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="To meet this character in the game: in a campaign, open anybody in the encyclopedia (N), also yourself, and press FaceLab on their page." Brush="FaceLab.SmallText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="6"/>
+                                          </Children>
+                                        </ListPanel>
                                         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="Not happy with it? Try again with other photos. This model stays as it is." Brush="FaceLab.SmallText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="14"/>
                                         <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="506" SuggestedHeight="46" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteAgain" UpdateChildrenStates="true" MarginTop="6">
                                           <Children>
@@ -306,34 +328,6 @@
                         </ScrollbarWidget>
                       </Children>
                     </Widget>
-                  </Children>
-                </Widget>
-                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="1444" DoNotAcceptEvents="true" MarginLeft="396" IsVisible="@HasTouch">
-                  <Children>
-                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#17120EF2" DoNotAcceptEvents="true"/>
-                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="2" Sprite="BlankWhiteSquare_9" Color="#6B4F32FF" VerticalAlignment="Top" DoNotAcceptEvents="true"/>
-                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="640" DoNotAcceptEvents="true" MarginLeft="24" MarginTop="24">
-                      <Children>
-                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#0A0807FF" DoNotAcceptEvents="true"/>
-                        <FaceLabPhotoWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="640" DoNotAcceptEvents="true" BoxWidth="560" BoxHeight="640" HorizontalAlignment="Center" VerticalAlignment="Center" File="@TouchPicture"/>
-                      </Children>
-                    </Widget>
-                    <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="800" DoNotAcceptEvents="true" StackLayout.LayoutMethod="VerticalTopToBottom" MarginLeft="616" MarginTop="30">
-                      <Children>
-                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@Said" Brush="FaceLab.Said" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginBottom="10"/>
-                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@FaceName" Brush="FaceLab.Title" Brush.FontSize="44" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
-                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@TouchState" Brush="FaceLab.Text" Brush.FontSize="23" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="6"/>
-                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="Here you turn the head into the whole character: hair, beard, body, height, age, voice, and the sliders of the face. Save keeps all of it in the model." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="22"/>
-                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="440" SuggestedHeight="58" DoNotPassEventsToChildren="true" Brush="FaceLab.Main" Command.Click="ExecuteSee" UpdateChildrenStates="true" IsEnabled="@CanSee" MarginTop="24">
-                          <Children>
-                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Open the final touches" Brush="FaceLab.ButtonText" Brush.FontSize="26" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
-                          </Children>
-                        </ButtonWidget>
-                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="AND THEN INTO THE GAME" Brush="FaceLab.Head" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="40"/>
-                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="Start or load a campaign, open anybody in the encyclopedia (N), also yourself, and press the FaceLab button on their page. There you give them this model, and you can open the final touches there too." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="6"/>
-                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="Everybody keeps their own look in the save, so you can take a model off again at any time." Brush="FaceLab.SmallText" Brush.FontSize="19" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="10"/>
-                      </Children>
-                    </ListPanel>
                   </Children>
                 </Widget>
                 <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="1444" DoNotAcceptEvents="true" MarginLeft="396" IsVisible="@ShowNobody">
@@ -469,7 +463,7 @@ You give FaceLab a few photos of 1 person, and it makes a character for the game
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="1.  Downloads: press Download everything. This is needed only once." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="2.  Photos to 3D: press New model, give it a name, add 4 to 6 photos of 1 person and press Build the model. It takes 2 to 5 minutes, more photos take longer. Under Outputs you see every step while it happens." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="     Not happy? &quot;Try again as a new model&quot; copies the photos, so you can change them and build another one beside it." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
-                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="3.  Final touches: the game reads new models only while it starts, so press Restart the game now. Then this tab opens the character screen for hair, beard, body, height, age, voice and face. Save keeps everything in the model." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="3.  The game reads new models only while it starts, so press Restart the game now. FaceLab opens again on the same model. There, Final touches opens the character screen for hair, beard, body, height, age, voice and face. Save keeps everything in the model." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="4.  In a campaign, open anybody in the encyclopedia (N) and press FaceLab. That gives them, or your own character, the model. The final touches open there too." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="What to expect" Brush="FaceLab.Title" Brush.FontSize="30" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="26"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="The models resemble the person, they are not perfect copies. The mouth can look a little sad, and the cheeks can have blotches. Hair over the forehead or the brows can get into the skin. Clear photos with the hair out of the face help the most. Photos and models stay on this computer." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
@@ -542,11 +536,6 @@ You give FaceLab a few photos of 1 person, and it makes a character for the game
                 <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Tab" Command.Click="ExecutePhotos" UpdateChildrenStates="true" IsSelected="@IsPhotos" VerticalAlignment="Center" MarginRight="8">
                   <Children>
                     <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="2  Photos to 3D" Brush="FaceLab.ButtonText" Brush.FontSize="24" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
-                  </Children>
-                </ButtonWidget>
-                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Tab" Command.Click="ExecuteTouch" UpdateChildrenStates="true" IsSelected="@IsTouch" VerticalAlignment="Center" MarginRight="8">
-                  <Children>
-                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="3  Final touches" Brush="FaceLab.ButtonText" Brush.FontSize="24" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
                   </Children>
                 </ButtonWidget>
                 <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Tab" Command.Click="ExecuteHelp" UpdateChildrenStates="true" IsSelected="@IsHelp" VerticalAlignment="Center" MarginRight="8">
