@@ -81,9 +81,9 @@ namespace FaceLabClone
         }
 
         // real people: always clothed here, without weapons and helmet (it would hide the hair), never younger than MinAge (below that the game swaps in its own child heads)
-        // The clothes button switches between the outfit and thin, close clothes that show the shape of the body. Not the underwear of the game: the faces are of real people
-        internal static bool Thin; private static Equipment _outfit; internal static string[] ThinBody = { "light_tunic", "cloth_tunic" }, ThinLeg = { "leather_shoes", "strapped_shoes" };
-        private static EquipmentElement ThinItem(EquipmentIndex i) { var o = (i == EquipmentIndex.Body ? ThinBody : i == EquipmentIndex.Leg ? ThinLeg : new string[0]).Select(x => Game.Current.ObjectManager.GetObject<ItemObject>(x)).FirstOrDefault(x => x != null); return o != null ? new EquipmentElement(o) : i == EquipmentIndex.Body || i == EquipmentIndex.Leg ? _outfit[i] : EquipmentElement.Invalid; }
+        // The clothes button switches between the outfit and simple clothes with an open neck, so the join between our head and the body of the game can be seen, and the shape of the body. Not the underwear of the game: the faces are of real people
+        internal static bool Thin; private static Equipment _outfit; internal static string[] ThinBody, ThinWoman = { "laced_dress", "light_tunic" }, ThinMan = { "bandit_envelope_dress_v2", "light_tunic" }, ThinLeg = { "leather_shoes", "strapped_shoes" };
+        private static EquipmentElement ThinItem(EquipmentIndex i) { var o = (i == EquipmentIndex.Body ? ThinBody ?? (Shown.Female ? ThinWoman : ThinMan) : i == EquipmentIndex.Leg ? ThinLeg : new string[0]).Select(x => Game.Current.ObjectManager.GetObject<ItemObject>(x)).FirstOrDefault(x => x != null); return o != null ? new EquipmentElement(o) : i == EquipmentIndex.Body || i == EquipmentIndex.Leg ? _outfit[i] : EquipmentElement.Invalid; }
         private static void Prepare()
         {
             var v = View; var vm = Sliders(v); var dressed = v?.GetType().GetField("IsDressed", F); if (vm == null || dressed == null) { ScreenManager.PopScreen(); return; }
@@ -94,7 +94,7 @@ namespace FaceLabClone
             if (vm.IsDressed) vm.IsDressed = false;      // the clothes button of the game then always means "dress", so a press can be seen here
             foreach (var p in vm.BodyProperties) if (p.KeyNo == -11 && p.Min < MinAge) p.Min = MinAge;
             if (!first) return;
-            _ready = v; vm.ClothHint = new TaleWorlds.Core.ViewModelCollection.Information.HintViewModel(new TaleWorlds.Localization.TextObject("{=!}Outfit or thin clothes, to see the shape of the body")); vm.CanChangeRace = false; vm.CanChangeGender = false; vm.Tab = 1; vm.DoneBtnLbl = "Save";
+            _ready = v; vm.ClothHint = new TaleWorlds.Core.ViewModelCollection.Information.HintViewModel(new TaleWorlds.Localization.TextObject("{=!}Outfit or simple clothes, to see the neck and the shape of the body")); vm.CanChangeRace = false; vm.CanChangeGender = false; vm.Tab = 1; vm.DoneBtnLbl = "Save";
             var no = v.GetType().GetField("_negativeAction", F); no?.SetValue(v, Delegate.CreateDelegate(no.FieldType, typeof(FaceScreen).GetMethod(nameof(Cancelled), BindingFlags.Static | BindingFlags.NonPublic)));
             // the game has an age slider but only builds it in its debug mode: switch that on for this one rebuild of the sliders
             var dbg = typeof(FaceGenVM).GetField("_showDebugValues", F); if (dbg != null) { dbg.SetValue(vm, true); try { vm.Refresh(true); } finally { dbg.SetValue(vm, false); } foreach (var p in vm.BodyProperties) if (p.KeyNo == -11) p.Min = MinAge; }

@@ -10,7 +10,7 @@ What the player notices, newest on top.
 - Downloads tab: paths, sizes, speed and time left, download everything, remove single parts, use another folder (2026-12-23)
 - Final touches: hair, beard, body, height, age, voice and face in the game's own character screen. Save keeps everything in the model (2026-12-23)
 - Final touches is a button on the finished model, no tab of its own any more. Closing it brings you back to that model (2026-12-23)
-- The clothes button in Final touches works: it switches between the outfit and thin clothes, so you can see the shape of the body (2026-12-23)
+- The clothes button in Final touches works: it switches between the outfit and simple clothes with an open neck, so you can see where the head meets the body, and its shape (2026-12-23)
 - A finished model says clearly that it needs 1 restart. While another model is being built, the game can restart by itself as soon as that one is finished (2026-12-23)
 - Final touches of a ready model can be opened while another model is being built (2026-12-23)
 - 1 build makes 1 model. "Try again as a new model" copies the photos, and "Save as a copy" copies a finished model (2026-12-23)

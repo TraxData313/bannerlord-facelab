@@ -29,7 +29,7 @@ The line at the bottom always says what comes next.
 1. **Downloads.** Press **Download everything**.
 2. **Photos to 3D.** Press **New model**, give it a name, add photos of 1 person and press **Build the model**. It takes 2 to 5 minutes, more photos take longer. Under **Outputs** every step appears as soon as it is done.
    Not happy? **Try again as a new model** copies the photos, so you can change them and build another one beside it.
-3. **Restart, then Final touches.** The game reads new models only while it starts, so press **Restart the game now**. If another model is still being built, the button lets the game restart by itself at the end. FaceLab opens again on your model, and there **Final touches** opens the character screen of the game for hair, beard, body, height, age, voice and face. The clothes button switches to thin clothes that show the shape of the body. **Save** keeps all of it in the model, and **Back to** your model closes the screen.
+3. **Restart, then Final touches.** The game reads new models only while it starts, so press **Restart the game now**. If another model is still being built, the button lets the game restart by itself at the end. FaceLab opens again on your model, and there **Final touches** opens the character screen of the game for hair, beard, body, height, age, voice and face. The clothes button switches to simple clothes that show the neck and the shape of the body. **Save** keeps all of it in the model, and **Back to** your model closes the screen.
 4. **In a campaign**, open anybody in the encyclopedia and press **FaceLab** to give them the model. The final touches open there too. **Back to the own look** undoes it.
 
 ### Which photos work best
