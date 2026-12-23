@@ -20,7 +20,7 @@
         <Widget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="420" DoNotAcceptEvents="true" MarginLeft="40" MarginTop="104">
           <Children>
             <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#17120EF2" DoNotAcceptEvents="true"/>
-            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="2" Sprite="BlankWhiteSquare_9" Color="#6B4F32FF" VerticalAlignment="Top" DoNotAcceptEvents="true"/>
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="2" Sprite="BlankWhiteSquare_9" Color="@Accent" VerticalAlignment="Top" DoNotAcceptEvents="true"/>
             <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" StackLayout.LayoutMethod="VerticalTopToBottom" MarginLeft="18" MarginRight="18" MarginTop="16" MarginBottom="16">
               <Children>
                 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@Title" Brush="FaceLab.Title" Brush.FontSize="28" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
@@ -37,12 +37,17 @@
                           <Children>
                             <ListPanel Id="Inner6" DataSource="{Items}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
                               <ItemTemplate>
-                                <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="44" DoNotPassEventsToChildren="true" MarginBottom="4" Brush="FaceLab.Tab" Command.Click="ExecuteDo" IsSelected="@IsOn" UpdateChildrenStates="true">
+                                <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="56" DoNotPassEventsToChildren="true" MarginBottom="4" Brush="FaceLab.Tab" Brush.GlobalColor="@Accent" Command.Click="ExecuteDo" IsSelected="@IsOn" UpdateChildrenStates="true">
                                   <Children>
                                     <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" StackLayout.LayoutMethod="HorizontalLeftToRight">
                                       <Children>
-                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@Text" Brush="FaceLab.ButtonText" Brush.FontSize="19" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="14"/>
-                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="130" Text="@Small" Brush="FaceLab.SmallText" Brush.FontSize="15" Brush.TextHorizontalAlignment="Right" DoNotAcceptEvents="true" MarginRight="12"/>
+                                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" StackLayout.LayoutMethod="VerticalTopToBottom" MarginLeft="14" VerticalAlignment="Center">
+                                          <Children>
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@Text" Brush="FaceLab.ButtonText" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@Under" Brush="FaceLab.SmallText" Brush.FontSize="15" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
+                                          </Children>
+                                        </ListPanel>
+                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="124" Text="@Small" Brush="FaceLab.SmallText" Brush.FontSize="16" Brush.TextHorizontalAlignment="Right" DoNotAcceptEvents="true" MarginRight="12"/>
                                       </Children>
                                     </ListPanel>
                                   </Children>
@@ -56,7 +61,7 @@
                     <ScrollbarWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" Id="Bar6" HorizontalAlignment="Right" AlignmentAxis="Vertical" Handle="Handle" MaxValue="100" MinValue="0">
                       <Children>
                         <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" Sprite="BlankWhiteSquare_9" Color="#5A4033FF" HorizontalAlignment="Center" AlphaFactor="0.4"/>
-                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8" SuggestedHeight="40" Id="Handle" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#B8925AFF"/>
+                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8" SuggestedHeight="40" Id="Handle" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="@Accent"/>
                       </Children>
                     </ScrollbarWidget>
                   </Children>
@@ -80,7 +85,7 @@
                     </ListPanel>
                   </Children>
                 </ListPanel>
-                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@Said" Brush="FaceLab.Said" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="6"/>
+                <TextWidget Brush.FontColor="@Light" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@Said" Brush="FaceLab.Said" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="6"/>
                 <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@HasPhotos" MarginTop="10">
                   <Children>
                     <FaceLabPhotoWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="384" SuggestedHeight="330" DoNotAcceptEvents="true" BoxWidth="384" BoxHeight="330" HorizontalAlignment="Center" File="@Photo"/>

@@ -22,11 +22,20 @@ namespace FaceLabClone
         protected override void OnFinalize() { base.OnFinalize(); RemoveLayer(_layer); _layer = null; Vm.OnFinalize(); Vm = null; }
     }
 
+    /// <summary>The colour of the screens: pink while the player works on a woman, blue on a man, amber where it is about neither.</summary>
+    internal static class Tint
+    {
+        internal static string Accent(bool? woman) => woman == null ? "#A8772BFF" : woman.Value ? "#B83A74FF" : "#2F6DB5FF";
+        internal static string Light(bool? woman) => woman == null ? "#E0B567FF" : woman.Value ? "#F2A0C4FF" : "#8FC4F2FF";
+        internal static string Deep(bool? woman) => woman == null ? "#4A3517FF" : woman.Value ? "#4A1A30FF" : "#1A3350FF";
+    }
+
     /// <summary>A row of any list: a text, a small text, on or off, and what a click does.</summary>
     public class RowVM : ViewModel
     {
         private readonly Action _do; private bool _on; private string _text, _small;
-        internal RowVM(string text, string small, bool on, Action act) { _text = text; _small = small; _on = on; _do = act; }
+        internal RowVM(string text, string small, bool on, Action act, bool? woman = null, string under = "") { _text = text; _small = small; _on = on; _do = act; Accent = Tint.Accent(woman); Under = under; }
+        [DataSourceProperty] public string Accent { get; } [DataSourceProperty] public string Under { get; }
         [DataSourceProperty] public string Text { get => _text; set { if (value != _text) { _text = value; OnPropertyChangedWithValue(value, "Text"); } } }
         [DataSourceProperty] public string Small { get => _small; set { if (value != _small) { _small = value; OnPropertyChangedWithValue(value, "Small"); } } }
         [DataSourceProperty] public bool IsOn { get => _on; set { if (value != _on) { _on = value; OnPropertyChangedWithValue(value, "IsOn"); } } }
@@ -82,7 +91,7 @@ namespace FaceLabClone
         }
         private void FillFaces()
         {
-            _waiting = _all.Where(x => x.Head() is Head h && !h.InGame).ToList(); Faces.Clear(); foreach (var f in _all.Where(x => x.Female == _female)) { var p = f.Photos().Count; var h = f.Head(); Faces.Add(new RowVM(f.Name, Building && Builder.For.Folder == f.Folder ? "building now" : h != null ? h.InGame ? "ready" : "needs a restart" : p > 0 ? p + (p == 1 ? " photo" : " photos") : "no photos yet", f.Folder == _face?.Folder, () => { _face = f; _photo = 0; _said = ""; _follow = true; Load(); Outputs(LiveHere || _head != null); })); }
+            _waiting = _all.Where(x => x.Head() is Head h && !h.InGame).ToList(); Faces.Clear(); foreach (var f in _all.Where(x => x.Female == _female)) { var p = f.Photos().Count; var h = f.Head(); Faces.Add(new RowVM(f.Name, Building && Builder.For.Folder == f.Folder ? "building now" : h != null ? h.InGame ? "ready" : "needs a restart" : p > 0 ? p + (p == 1 ? " photo" : " photos") : "no photos yet", f.Folder == _face?.Folder, () => { _face = f; _photo = 0; _said = ""; _follow = true; Load(); Outputs(LiveHere || _head != null); }, f.Female, f.MadeText)); }
         }
         private Head Head => _head; private bool Building => Builder.Running; private bool LiveHere => Builder.For != null && Builder.For.Folder == _face?.Folder && Builder.Status != null && (Builder.Running || (string)Builder.Status["state"] != "done"); private bool ShowLive => LiveHere && (Builder.Running || _head == null || _live); private bool _live;
 
@@ -106,7 +115,7 @@ namespace FaceLabClone
             for (var i = 0; i < _stages.Count; i++)
             {
                 var s = _stages[i]; var t = $"{i + 1}  {s["title"]}"; var u = s["seconds"]?.Type == JTokenType.Float || s["seconds"]?.Type == JTokenType.Integer ? Sec((double)s["seconds"]) : LiveHere && Builder.Running ? "now" : "stopped"; var n = i;
-                if (i < Stages.Count) { Stages[i].Text = t; Stages[i].Small = u; Stages[i].IsOn = i == StageShown; } else Stages.Add(new RowVM(t, u, i == StageShown, () => ToStage(n)));
+                if (i < Stages.Count) { Stages[i].Text = t; Stages[i].Small = u; Stages[i].IsOn = i == StageShown; } else Stages.Add(new RowVM(t, u, i == StageShown, () => ToStage(n), _female));
             }
         }
         private void ToStage(int n) { var k = _shots.FindIndex(x => x.Stage == n); if (k >= 0) { _shot = k; _stageOnly = -1; } else _stageOnly = n; _follow = ShowLive && _shot == _shots.Count - 1 && _stageOnly < 0; FillStages(); Refresh(); }
@@ -143,6 +152,7 @@ namespace FaceLabClone
         public void ExecuteNextStep() { var b = NextButton; if (b == RestartButton) { RestartOrWait(); return; } switch (b) { case "": return; case "Open the final touches": ExecuteSee(); return; case "Go to Downloads": Tab(0); return; default: Tab(1); return; } }
 
         // ---- left: the people
+        private bool? Who => _tab == 1 ? _female : (bool?)null; [DataSourceProperty] public string Accent => Tint.Accent(Who); [DataSourceProperty] public string Light => Tint.Light(Who); [DataSourceProperty] public string Deep => Tint.Deep(Who);
         [DataSourceProperty] public MBBindingList<RowVM> Faces { get; } = new MBBindingList<RowVM>(); [DataSourceProperty] public bool IsWomen => _female; [DataSourceProperty] public bool IsMen => !_female; [DataSourceProperty] public string FacesPath => Paths.Faces; [DataSourceProperty] public bool NoFaces => Faces.Count == 0;
         // the banner on the Faces page while something is still to be downloaded
         private bool Fetching => Setup.Running && Missing.Any(x => x.Download > 0);

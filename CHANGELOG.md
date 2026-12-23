@@ -16,6 +16,8 @@ What the player notices, newest on top.
 - 1 build makes 1 model. "Try again as a new model" copies the photos, and "Save as a copy" copies a finished model (2026-12-23)
 - FaceLab button on every person's encyclopedia page: give them or yourself a model, open its final touches, and take it back at any time (2026-12-23)
 - New method "Photo skin 2", preselected: gentler fine shaping, so no more bumps at the ears and a smoother jaw. "Photo skin 1" can still be picked with the arrows beside the method (2026-12-23)
+- Models are listed newest first, with the date and time they were added (2026-12-23)
+- The screens are pink while you work on a woman and blue while you work on a man (2026-12-23)
 - The build button now says "Clone her" or "Clone him" (2026-12-23)
 - Photo tips beside Add photos (2026-12-23)
 - Exiting the game asks first while a model is being built or a download is running (2026-12-23)

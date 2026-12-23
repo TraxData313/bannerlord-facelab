@@ -28,20 +28,20 @@
   </Brush>
   <Brush Name="FaceLab.Tab">
     <Layers>
-      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#2A2017FF"/>
+      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#444444FF"/>
     </Layers>
     <Styles>
       <Style Name="Default">
-        <BrushLayer Name="Default" Color="#2A2017FF"/>
+        <BrushLayer Name="Default" Color="#444444FF"/>
       </Style>
       <Style Name="Hovered">
-        <BrushLayer Name="Default" Color="#443322FF"/>
+        <BrushLayer Name="Default" Color="#666666FF"/>
       </Style>
       <Style Name="Pressed">
-        <BrushLayer Name="Default" Color="#201810FF"/>
+        <BrushLayer Name="Default" Color="#333333FF"/>
       </Style>
       <Style Name="Selected">
-        <BrushLayer Name="Default" Color="#7A5A2EFF"/>
+        <BrushLayer Name="Default" Color="#BBBBBBFF"/>
       </Style>
       <Style Name="Disabled">
         <BrushLayer Name="Default" Color="#1C1611FF"/>
@@ -55,23 +55,23 @@
   </Brush>
   <Brush Name="FaceLab.Main">
     <Layers>
-      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#8A5F1FFF"/>
+      <BrushLayer Name="Default" Sprite="BlankWhiteSquare_9" Color="#D1D1D1FF"/>
     </Layers>
     <Styles>
       <Style Name="Default">
-        <BrushLayer Name="Default" Color="#8A5F1FFF"/>
+        <BrushLayer Name="Default" Color="#D1D1D1FF"/>
       </Style>
       <Style Name="Hovered">
-        <BrushLayer Name="Default" Color="#A8772BFF"/>
+        <BrushLayer Name="Default" Color="#FFFFFFFF"/>
       </Style>
       <Style Name="Pressed">
-        <BrushLayer Name="Default" Color="#6A4816FF"/>
+        <BrushLayer Name="Default" Color="#A1A1A1FF"/>
       </Style>
       <Style Name="Selected">
-        <BrushLayer Name="Default" Color="#A8772BFF"/>
+        <BrushLayer Name="Default" Color="#FFFFFFFF"/>
       </Style>
       <Style Name="Disabled">
-        <BrushLayer Name="Default" Color="#2A2117FF"/>
+        <BrushLayer Name="Default" Color="#404040FF"/>
       </Style>
     </Styles>
     <SoundProperties>

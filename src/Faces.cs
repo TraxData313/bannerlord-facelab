@@ -20,6 +20,9 @@ namespace FaceLabClone
     public class Face
     {
         public string Folder; public bool Female; public string Name => Path.GetFileName(Folder); public string Inputs => Path.Combine(Folder, "inputs"); public string Versions => Path.Combine(Folder, "versions");
+        /// <summary>When the model was added, to the minute. Renaming and building keep it, so a model stays at its place in the lists.</summary>
+        public DateTime Made { get { try { var t = Directory.GetCreationTime(Folder); return new DateTime(t.Year, t.Month, t.Day, t.Hour, t.Minute, 0); } catch (Exception) { return DateTime.MinValue; } } }
+        public string MadeText => Made.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
         public static readonly string[] Pictures = { ".jpg", ".jpeg", ".png", ".webp", ".bmp" };
         public List<string> Photos() { try { return Directory.GetFiles(Inputs).Where(x => Pictures.Contains(Path.GetExtension(x).ToLowerInvariant())).OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList(); } catch (Exception) { return new List<string>(); } }
         /// <summary>The finished head, or null. One build makes one model; for another try there is a new model.</summary>
@@ -48,11 +51,12 @@ namespace FaceLabClone
         /// <summary>A new model with the same photos and no head yet.</summary>
         public Face Again(string name) { var f = Create(name, Female); foreach (var p in Photos()) File.Copy(p, Path.Combine(f.Inputs, Path.GetFileName(p))); return f; }
 
+        /// <summary>Newest first, then by name.</summary>
         public static List<Face> All()
         {
             var r = new List<Face>();
-            foreach (var s in new[] { "female", "male" }) { var d = Path.Combine(Paths.Faces, s); if (Directory.Exists(d)) r.AddRange(Directory.GetDirectories(d).OrderBy(x => x, StringComparer.OrdinalIgnoreCase).Select(x => new Face { Folder = x, Female = s == "female" })); }
-            return r;
+            foreach (var s in new[] { "female", "male" }) { var d = Path.Combine(Paths.Faces, s); if (Directory.Exists(d)) r.AddRange(Directory.GetDirectories(d).Select(x => new Face { Folder = x, Female = s == "female" })); }
+            return r.OrderByDescending(x => x.Made).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ToList();
         }
         public static string NameProblem(string s, bool female)
         {
@@ -79,7 +83,7 @@ namespace FaceLabClone
         }
         internal static void Starting() { try { if (Loaded.Count > 0) File.WriteAllText(Mark, "The game is starting with these faces: " + string.Join(", ", Loaded)); } catch (Exception) { } }
         internal static void Started() { try { File.Delete(Mark); } catch (Exception) { } }
-        public static List<Head> Built() { var seen = new HashSet<string>(); return Face.All().Select(x => x.Head()).Where(x => x != null && seen.Add(x.Race)).ToList(); }
+        public static List<Head> Built() { var seen = new HashSet<string>(); return Face.All().OrderBy(x => x.Folder, StringComparer.OrdinalIgnoreCase).Select(x => x.Head()).Where(x => x != null && seen.Add(x.Race)).ToList(); }
         /// <summary>New heads the game will only know after a restart.</summary>
         public static int Waiting { get; private set; }
 
