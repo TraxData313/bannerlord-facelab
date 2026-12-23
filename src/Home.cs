@@ -35,7 +35,8 @@ namespace FaceLabClone
     {
         private readonly Action _do; private bool _on; private string _text, _small;
         internal RowVM(string text, string small, bool on, Action act, bool? woman = null, string under = "") { _text = text; _small = small; _on = on; _do = act; Accent = Tint.Accent(woman); Under = under; }
-        [DataSourceProperty] public string Accent { get; } [DataSourceProperty] public string Under { get; }
+        [DataSourceProperty] public string Accent { get => _accent; set { if (value != _accent) { _accent = value; OnPropertyChangedWithValue(value, "Accent"); } } } private string _accent;
+        [DataSourceProperty] public string Under { get; }
         [DataSourceProperty] public string Text { get => _text; set { if (value != _text) { _text = value; OnPropertyChangedWithValue(value, "Text"); } } }
         [DataSourceProperty] public string Small { get => _small; set { if (value != _small) { _small = value; OnPropertyChangedWithValue(value, "Small"); } } }
         [DataSourceProperty] public bool IsOn { get => _on; set { if (value != _on) { _on = value; OnPropertyChangedWithValue(value, "IsOn"); } } }
@@ -115,7 +116,7 @@ namespace FaceLabClone
             for (var i = 0; i < _stages.Count; i++)
             {
                 var s = _stages[i]; var t = $"{i + 1}  {s["title"]}"; var u = s["seconds"]?.Type == JTokenType.Float || s["seconds"]?.Type == JTokenType.Integer ? Sec((double)s["seconds"]) : LiveHere && Builder.Running ? "now" : "stopped"; var n = i;
-                if (i < Stages.Count) { Stages[i].Text = t; Stages[i].Small = u; Stages[i].IsOn = i == StageShown; } else Stages.Add(new RowVM(t, u, i == StageShown, () => ToStage(n), _female));
+                if (i < Stages.Count) { Stages[i].Text = t; Stages[i].Small = u; Stages[i].IsOn = i == StageShown; Stages[i].Accent = Tint.Accent(_female); } else Stages.Add(new RowVM(t, u, i == StageShown, () => ToStage(n), _female));
             }
         }
         private void ToStage(int n) { var k = _shots.FindIndex(x => x.Stage == n); if (k >= 0) { _shot = k; _stageOnly = -1; } else _stageOnly = n; _follow = ShowLive && _shot == _shots.Count - 1 && _stageOnly < 0; FillStages(); Refresh(); }
