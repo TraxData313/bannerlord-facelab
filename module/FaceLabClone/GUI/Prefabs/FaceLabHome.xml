@@ -388,10 +388,11 @@ The same light, hair and make-up in all of them." Brush="FaceLab.Text" Brush.Fon
                                       </Children>
                                     </ListPanel>
                                     <TextWidget Brush.FontColor="@Light" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="HOW TO MAKE THEM WITH CHATGPT, OR ANOTHER AI PICTURE TOOL" Brush="FaceLab.Head" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="16"/>
-                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="1.  Open a new chat there, add 3 to 6 photos of 1 person and paste our prompt.
-2.  Put every new picture beside a real photo. Is it still the same person? Look at the nose, the lips, the jaw, the eye colour and on which side the moles are.
-3.  Correct 1 thing at a time in the chat, for example: &quot;The nose is wider in my photos. Correct only the nose.&quot;
-4.  Save the 3 pictures and add them here with Add photos." Brush="FaceLab.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="2"/>
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="1.  Start from a big, sharp face. In a small photo the tool has to guess, and it becomes somebody else.
+2.  Open a new chat there, add your best photo from the front and paste prompt 1. Then prompts 2 and 3, with your other photos.
+3.  Put every new picture beside a real photo. Is it still the same person? Look at the nose, the lips, the jaw, the eye colour and on which side the moles are.
+4.  Correct 1 thing at a time, for example: &quot;The nose is wider in my photos. Correct only the nose.&quot;
+5.  Save the 3 pictures and add them here with Add photos." Brush="FaceLab.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="2"/>
                                     <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="50" DoNotAcceptEvents="true" StackLayout.LayoutMethod="HorizontalLeftToRight" MarginTop="10">
                                       <Children>
                                         <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="300" SuggestedHeight="50" DoNotPassEventsToChildren="true" Brush="FaceLab.Main" Brush.GlobalColor="@Accent" Command.Click="ExecuteCopyPrompt" UpdateChildrenStates="true">
@@ -417,6 +418,7 @@ The same light, hair and make-up in all of them." Brush="FaceLab.Text" Brush.Fon
                                         <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="560" Text="@PromptSaid" Brush="FaceLab.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="18"/>
                                       </Children>
                                     </ListPanel>
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="The prompts are an example. They don't always work, so try your own words too. If the person changes, start a new chat or use another photo." Brush="FaceLab.Text" Brush.FontSize="19" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
                                     <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="Your photos then leave this computer and go to that company, under its rules. Do it only with photos of yourself, or of somebody who agrees. FaceLab itself sends nothing." Brush="FaceLab.Text" Brush.FontSize="19" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="10"/>
                                     <TextWidget Brush.FontColor="@Light" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="WHAT GOES WRONG WITH OTHER PICTURES: EVERYTHING ON THE FACE IS PAINTED ONTO THE MODEL" Brush="FaceLab.Head" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="18" MarginBottom="6"/>
                                     <ListPanel DataSource="{GuideBad}" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="HorizontalLeftToRight">
@@ -431,7 +433,7 @@ The same light, hair and make-up in all of them." Brush="FaceLab.Text" Brush.Fon
                                         </ListPanel>
                                       </ItemTemplate>
                                     </ListPanel>
-                                    <TextWidget Brush.FontColor="@Light" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="The prompt:" Brush="FaceLab.Head" Brush.FontSize="17" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="12"/>
+                                    <TextWidget Brush.FontColor="@Light" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="The prompt you copy:" Brush="FaceLab.Head" Brush.FontSize="17" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="12"/>
                                     <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@PromptText" Brush="FaceLab.SmallText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="2" MarginBottom="16"/>
                                   </Children>
                                 </ListPanel>

@@ -4,6 +4,34 @@ The first step before FaceLab, unless the photos are clean already: an AI pictur
 
 Newest version first. A change to the prompt gets a new version here, and every try gets a line in its table.
 
+**No version is reliable yet.** Only version 0 has given a good result, on Woman 1. The guide in the app shows version 3 as an example.
+
+## Version 3, 2026-12-23: step by step, from 1 good photo
+
+Why: with version 2 the tool guessed what small photos didn't show, and it became somebody else. Here it first edits 1 real photo, and only goes on when that is still the same person.
+
+1. Add only the biggest, sharpest photo from the front:
+
+```text
+Edit this photo, don't create a new person. Keep this person's face exactly as it is. Only make the light soft and even, and the background plain grey. If it's too small to do that without guessing, tell me instead.
+```
+
+2. Still the same person? Then add the other photos:
+
+```text
+Good, that's the same person. Now the same person in the same light, turned halfway to the left. Use my other photos for the side of the face.
+```
+
+3. And the last one:
+
+```text
+Now the same person in the same light again, as a full side profile facing right. Use my other photos for the side of the face.
+```
+
+| Date | Tried on | Tool | Result |
+|---|---|---|---|
+| | nobody yet | | |
+
 ## Version 2, 2026-12-23: 1 picture turned each way
 
 Why: when both turned pictures face the same way, the other cheek is filled with a mirrored copy in different light, and an edge shows on the face.
@@ -20,7 +48,7 @@ If the photos don't show something clearly, make your best guess and tell me wha
 
 | Date | Tried on | Tool | Result |
 |---|---|---|---|
-| | nobody yet | | |
+| 2026-12-23 | Man 1 | ChatGPT | Verdict noted. The screenshots were too small, and the tool said it guessed the nose, ears, hairline and moles |
 
 ## Version 1, 2026-12-23: general, explains what the pictures are for
 

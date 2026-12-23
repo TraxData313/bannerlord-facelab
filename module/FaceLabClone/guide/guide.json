@@ -1,5 +1,5 @@
 {
- "_": "The photo guide in FaceLab reads this file. To swap an example, replace the picture (square, .png or .jpg) or change its line here. More lines and more prompts are fine. prompt.txt is written by tools/make_ui.py from docs/PHOTO_PROMPT.md. No real people in the examples.",
+ "_": "The photo guide in FaceLab reads this file. To swap an example, replace the picture (square, .png or .jpg) or change its line here. More lines and more prompts are fine. The prompt_*.txt files are written by tools/make_ui.py from docs/PHOTO_PROMPT.md. No real people in the examples.",
  "good": [
   {
    "picture": "good_front.png",
@@ -46,8 +46,16 @@
  ],
  "prompts": [
   {
-   "name": "3 clean pictures",
-   "file": "prompt.txt"
+   "name": "1. From the front",
+   "file": "prompt_1.txt"
+  },
+  {
+   "name": "2. Turned halfway",
+   "file": "prompt_2.txt"
+  },
+  {
+   "name": "3. The other side",
+   "file": "prompt_3.txt"
   }
  ]
 }
