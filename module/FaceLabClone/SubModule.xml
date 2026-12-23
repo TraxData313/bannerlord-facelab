@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Module>
-  <Name value="FaceLab" />
+  <Name value="FaceLab - faces from photos" />
   <Id value="FaceLabClone" />
   <Version value="v0.1.0" />
   <DefaultModule value="false" />

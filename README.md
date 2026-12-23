@@ -19,7 +19,7 @@ You add a few photos, press one button, and watch 8 steps turn them into a head 
 ## Install
 
 1. Get the zip from the Releases page and unpack it into `Mount & Blade II Bannerlord\Modules\`.
-2. Tick **FaceLab** in the launcher and start the game.
+2. Tick **FaceLab - faces from photos** in the launcher and start the game.
 3. In the main menu open **FaceLab**, then **Downloads and storage**, and press **Download everything**. This is needed once.
 
 ## Make a face
