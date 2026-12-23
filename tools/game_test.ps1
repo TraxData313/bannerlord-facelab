@@ -1,5 +1,5 @@
 # Runs the game with a list of test steps (<Run>\steps.txt), muted, and quits by itself. Its own faces folder, its own saves (facelab_test...), nothing else of the player is read or written.
-param([Parameter(Mandatory)][string]$Run,[Parameter(Mandatory)][string]$FaceLabHome,[string]$Modules='Native*SandBoxCore*Sandbox*CustomBattle*FaceLabClone',[int]$MaxSeconds=1600,[int]$Silence=70,[switch]$Launcher,[double[]]$PlayAt)
+param([Parameter(Mandatory)][string]$Run,[Parameter(Mandatory)][AllowEmptyString()][string]$FaceLabHome,[string]$Modules='Native*SandBoxCore*Sandbox*CustomBattle*FaceLabClone',[int]$MaxSeconds=1600,[int]$Silence=70,[switch]$Launcher,[double[]]$PlayAt)
 $ErrorActionPreference='Stop'; $game=& "$PSScriptRoot\game_folder.ps1"
 if(Get-Process -Name 'Bannerlord*','TaleWorlds.MountAndBlade*' -ErrorAction SilentlyContinue){ throw 'Bannerlord is already running' }
 Remove-Item "$Run\*.png","$Run\studio.log","$Run\sound.log" -ErrorAction SilentlyContinue
