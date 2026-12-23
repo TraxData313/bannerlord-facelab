@@ -125,14 +125,16 @@ namespace FaceLabClone
         public void ExecuteTouch() { if (CanSee) ExecuteSee(); else Tab(2); }
         public void ExecuteClose() { if (ScreenManager.TopScreen is HomeScreen) ScreenManager.PopScreen(); }
         private bool CanRestart => _head != null && !_head.InGame && !Building && !Setup.Running;
+        private bool NoDownloads => NeedsDownload && !Fetching;
         [DataSourceProperty] public string NextText =>
-            _tab == 0 ? (NeedsDownload ? Fetching ? "While this runs, you can already add people and photos in the next tab." : "Start here: press Download everything. It is needed only once." : "Everything is here. Next: make a model from photos.")
+            _tab == 0 ? (NeedsDownload ? Fetching ? "While this runs, you can already add models and photos in the next tab." : "Start here: press Download everything. It is needed only once." : "Everything is here. Next: make a model from photos.")
+            : NoDownloads && _head == null ? "First FaceLab needs its downloads, only once."
             : _tab == 3 ? "Ready to start? Go to Photos to 3D."
             : Building && LiveHere ? $"{_face.Name} is being built. You can close FaceLab and play on. If you exit the game, the build stops."
             : _face == null ? "Press New model to begin."
             : _head != null ? !_head.InGame ? $"{_face.Name} is finished. The game reads new models only while it starts, so 1 restart is needed." : _tab == 1 ? $"{_face.Name} is ready. Next: the final touches, like hair and body." : $"Last step: in a campaign, open anybody in the encyclopedia (N), press FaceLab and give them {_face.Name}."
             : _tab == 2 ? $"{_face.Name} isn't built yet. That happens in Photos to 3D." : _photos.Count == 0 ? $"Add 4 to 6 photos of {_face.Name}." : NeedsDownload ? "The photos are in. Building needs the downloads first." : Building ? "Another model is being built. This one can be built after it." : "The photos are in. Press Build the model.";
-        [DataSourceProperty] public string NextButton => _tab == 0 || _tab == 3 ? "Next: Photos to 3D" : _face == null || Building && LiveHere ? "" : CanRestart ? "Restart the game now" : _head != null ? _tab == 1 && _head.InGame ? "Next: Final touches" : "" : _tab == 2 ? "Go to Photos to 3D" : NeedsDownload ? "Go to Downloads" : "";
+        [DataSourceProperty] public string NextButton => NoDownloads && _tab == 0 ? "" : NoDownloads && _head == null ? "Go to Downloads" : _tab == 0 || _tab == 3 ? "Next: Photos to 3D" : _face == null || Building && LiveHere ? "" : CanRestart ? "Restart the game now" : _head != null ? _tab == 1 && _head.InGame ? "Next: Final touches" : "" : _tab == 2 ? "Go to Photos to 3D" : NeedsDownload ? "Go to Downloads" : "";
         [DataSourceProperty] public bool HasNext => NextButton != "";
         public void ExecuteNextStep() { switch (NextButton) { case "": return; case "Restart the game now": Restart.Now(); return; case "Next: Final touches": ExecuteTouch(); return; case "Go to Downloads": Tab(0); return; default: Tab(1); return; } }
 
@@ -142,7 +144,7 @@ namespace FaceLabClone
         private bool Fetching => Setup.Running && Missing.Any(x => x.Download > 0);
         [DataSourceProperty] public bool NeedsDownload => Missing.Any(x => x.Download > 0);
         [DataSourceProperty] public bool ShowFirst => IsPhotos && NeedsDownload; [DataSourceProperty] public string FirstTitle => Fetching ? "The download is running" : Setup.Error != "" ? "The download stopped" : "First, FaceLab needs its downloads";
-        [DataSourceProperty] public string FirstText => Fetching ? "You can already add people and photos. Building works as soon as the download is done." : Setup.Error != "" ? "Open the download page to see why, and to go on." : $"{Paths.Mb(Missing.Sum(x => x.Download))}, needed only once. Without them no model can be built.";
+        [DataSourceProperty] public string FirstText => Fetching ? "You can already add models and photos. Building works as soon as the download is done." : Setup.Error != "" ? "Open the download page to see why, and to go on." : $"{Paths.Mb(Missing.Sum(x => x.Download))}, needed only once. Without them no model can be built.";
         [DataSourceProperty] public string FirstButton => Fetching ? "See the download" : "Go to the download";
         [DataSourceProperty] public string NoFacesText => _female ? "No women yet. Press New model." : "No men yet. Press New model.";
         private void Sex(bool f) { if (_female == f) return; _female = f; _face = _all.FirstOrDefault(x => x.Female == f); _said = ""; _photo = 0; Load(); Outputs(LiveHere || _head != null); }
