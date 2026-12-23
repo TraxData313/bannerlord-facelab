@@ -34,7 +34,11 @@ namespace FaceLabClone
             try { var s = File.Exists(SettingsFile) ? (string)JObject.Parse(File.ReadAllText(SettingsFile))["downloads"] : null; if (!string.IsNullOrWhiteSpace(s) && Path.IsPathRooted(s)) return s; } catch (Exception) { }
             return string.IsNullOrEmpty(Home) ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Mount and Blade II Bannerlord", "FaceLab") : Path.Combine(Home, "downloads");
         }
-        public static void SetDownloads(string d) { Directory.CreateDirectory(d); Directory.CreateDirectory(Mine); File.WriteAllText(SettingsFile, new JObject { ["downloads"] = d }.ToString()); Downloads = d; }
+        public static void SetDownloads(string d) { Directory.CreateDirectory(d); Set("downloads", d); Downloads = d; }
+        private static JObject Settings() { try { return File.Exists(SettingsFile) ? JObject.Parse(File.ReadAllText(SettingsFile)) : new JObject(); } catch (Exception) { return new JObject(); } }
+        private static void Set(string k, JToken v) { var s = Settings(); s[k] = v; Directory.CreateDirectory(Mine); File.WriteAllText(SettingsFile, s.ToString()); }
+        /// <summary>The photo guide opens by itself with the first new model, until the player has closed it once.</summary>
+        public static bool GuideSeen { get { try { return (bool?)Settings()["guide_seen"] == true; } catch (Exception) { return false; } } set { try { Set("guide_seen", value); } catch (Exception) { } } }
 
         /// <summary>True when p is really inside root, not root itself. Checked before anything is deleted.</summary>
         public static bool Inside(string p, string root) => Path.GetFullPath(p).TrimEnd('\\').StartsWith(Path.GetFullPath(root).TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);

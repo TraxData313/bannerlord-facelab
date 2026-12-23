@@ -4,7 +4,7 @@
  "author": "Toni and Claude",
  "description": "Like Photo skin 1, with gentler fine shaping. Finds 478 points on the face in every photo, reads the surface of the skin with a neural network, bends 1 head of the game until it fits all photos, then paints the skin from the photos. The last bit of shaping only bends the inner face softly, so the ears, hairline and jaw stay smooth. Hair, beard, eye and skin colour are picked automatically.",
  "short": "Gentler fine shaping: smooth bends of the inner face only, so no bumps at the ears.",
- "photos": "1 to 8 photos, best 4 to 6 from different angles, hair away from the face",
+ "photos": "1 to 8 photos, best 3 to 6 from different angles, hair away from the face",
  "makes": "a head of its own shape, skin colour and bumps, eyebrows, an automatic look",
  "time": "2 to 5 minutes, more photos take longer",
  "needs": [

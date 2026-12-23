@@ -34,7 +34,7 @@ The line at the bottom always says what comes next.
 
 ### Which photos work best
 
-- 4 to 6 photos: 1 straight from the front, and 1 turned about 40 degrees to each side.
+- 3 to 6 photos: 1 straight from the front, 1 turned halfway and 1 from the side. **Photo guide** in FaceLab shows good and bad ones, and a prompt for cleaning up bad photos with an AI picture tool ([its versions](docs/PHOTO_PROMPT.md)). That step is optional, and the photos leave your computer then.
 - Soft, even light. Hard shadows and shine get painted into the skin.
 - Hair off the forehead and the brows. That matters most.
 - A calm face, mouth closed, eyes open. Sharp, but not a close selfie.

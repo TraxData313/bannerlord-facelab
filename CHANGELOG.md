@@ -19,7 +19,7 @@ What the player notices, newest on top.
 - Models are listed newest first, with the date and time they were added (2026-12-23)
 - The panels are pink while you work on a woman and blue while you work on a man, the bars above and below stay yellow (2026-12-23)
 - The build button now says "Clone her" or "Clone him" (2026-12-23)
-- Photo tips beside Add photos (2026-12-23)
+- Photo guide beside Add photos: good and bad examples, and a prompt to copy for cleaning up bad photos with ChatGPT or a similar tool. It opens by itself with your first new model (2026-12-23)
 - Exiting the game asks first while a model is being built or a download is running (2026-12-23)
 - "Restart the game now" goes straight back into the game, also when it was started from the launcher (2026-12-23)
 - Methods can be swapped, and you can add your own (2026-12-23)

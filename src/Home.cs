@@ -18,7 +18,7 @@ namespace FaceLabClone
         internal static string Person, OpenTab, Say; internal HomeVM Vm { get; private set; } private GauntletLayer _layer;
         internal static void Open() { if (Game.Current == null && !(ScreenManager.TopScreen is HomeScreen)) ScreenManager.PushScreen(new HomeScreen()); }
         protected override void OnInitialize() { base.OnInitialize(); Vm = new HomeVM(); _layer = new GauntletLayer("FaceLabHome", 100); _layer.LoadMovie("FaceLabHome", Vm); _layer.InputRestrictions.SetInputRestrictions(); _layer.IsFocusLayer = true; AddLayer(_layer); ScreenManager.TrySetFocus(_layer); }
-        protected override void OnFrameTick(float dt) { base.OnFrameTick(dt); Vm.Tick(dt); if (!Pick.Open && Input.IsKeyReleased(InputKey.Escape) && !InformationManager.IsAnyInquiryActive()) Vm.ExecuteClose(); }
+        protected override void OnFrameTick(float dt) { base.OnFrameTick(dt); Vm.Tick(dt); if (!Pick.Open && Input.IsKeyReleased(InputKey.Escape) && !InformationManager.IsAnyInquiryActive()) { if (Vm.GuideOpen) Vm.ExecuteGuideClose(); else Vm.ExecuteClose(); } }
         protected override void OnFinalize() { base.OnFinalize(); RemoveLayer(_layer); _layer = null; Vm.OnFinalize(); Vm = null; }
     }
 
@@ -121,7 +121,7 @@ namespace FaceLabClone
         }
         private void ToStage(int n) { var k = _shots.FindIndex(x => x.Stage == n); if (k >= 0) { _shot = k; _stageOnly = -1; } else _stageOnly = n; _follow = ShowLive && _shot == _shots.Count - 1 && _stageOnly < 0; FillStages(); Refresh(); }
         private static string Sec(double s) => s >= 60 ? $"{(int)s / 60} min {(int)s % 60} s" : s >= 10 ? $"{s:0} s" : s.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s";
-        private void Outputs(bool on) { _outputs = on; _stageOnly = -1; if (on) LoadShots(); Refresh(); }
+        private void Outputs(bool on) { _guide = false; _outputs = on; _stageOnly = -1; if (on) LoadShots(); Refresh(); }
         private void BuildEnded()
         {
             var ok = (string)Builder.Status["state"] == "done"; _live = !ok; _follow = true; if (ok) { Load(); _shot = Math.Max(0, _shots.FindIndex(x => x.Stage == _stages.Count - 1)); FillStages(); _said = Installer.Problem ?? $"{Builder.For.Name} is finished."; }
@@ -147,7 +147,7 @@ namespace FaceLabClone
             : Building && LiveHere ? _armed ? $"The game restarts by itself as soon as {_face.Name} is finished. Stay on this screen until then." : _waiting.Count > 0 ? $"{_face.Name} is being built. {(_waiting.Count == 1 ? _waiting[0].Name + " is" : _waiting.Count + " models are")} finished and can be opened after a restart." : $"{_face.Name} is being built. You can close FaceLab and play on. If you exit the game, the build stops."
             : _face == null ? "Press New model to begin."
             : _head != null ? !_head.InGame ? _armed ? $"The game restarts by itself as soon as {BusyWith} is finished." : $"{_face.Name} needs 1 restart of the game before you can open the final touches." : $"{_face.Name} is ready. Open the final touches, or give the model to somebody in a campaign."
-            : _photos.Count == 0 ? $"Add 4 to 6 photos of {_face.Name}." : NeedsDownload ? "The photos are in. Building needs the downloads first." : Building ? "Another model is being built. This one can be built after it." : $"The photos are in. Press {CloneText}.";
+            : _photos.Count == 0 ? $"Add 3 to 6 photos of {_face.Name}." : NeedsDownload ? "The photos are in. Building needs the downloads first." : Building ? "Another model is being built. This one can be built after it." : $"The photos are in. Press {CloneText}.";
         [DataSourceProperty] public string NextButton => NoDownloads && _tab == 0 ? "" : NoDownloads && _head == null ? "Go to Downloads" : _tab == 0 || _tab == 3 ? "Next: Photos to 3D" : _face == null ? "" : Building && LiveHere ? _waiting.Count > 0 ? RestartButton : "" : _head != null ? _head.InGame ? "Open the final touches" : RestartButton : NeedsDownload ? "Go to Downloads" : "";
         [DataSourceProperty] public bool HasNext => NextButton != "";
         public void ExecuteNextStep() { var b = NextButton; if (b == RestartButton) { RestartOrWait(); return; } switch (b) { case "": return; case "Open the final touches": ExecuteSee(); return; case "Go to Downloads": Tab(0); return; default: Tab(1); return; } }
@@ -165,7 +165,7 @@ namespace FaceLabClone
         private void Sex(bool f) { if (_female == f) return; _female = f; _face = _all.FirstOrDefault(x => x.Female == f); _said = ""; _photo = 0; Load(); Outputs(LiveHere || _head != null); }
         public void ExecuteWomen() => Sex(true); public void ExecuteMen() => Sex(false); public void ExecuteOpenFaces() { Directory.CreateDirectory(Paths.Faces); Paths.Show(Paths.Faces); }
         public void ExecuteNew() { var f = _female; InformationManager.ShowTextInquiry(new TextInquiryData(f ? "New woman" : "New man", "Who is it?", true, true, "Add", "Cancel", s => New(s, f), null, false, s => Tuple.Create(Face.NameProblem(s, f) == null, Face.NameProblem(s, f) ?? ""))); }
-        internal void New(string s, bool female) { if (Face.NameProblem(s, female) != null) return; try { _face = Face.Create(s, female); _female = female; _photo = 0; _said = "Now add some photos."; Load(); Outputs(false); } catch (Exception e) { Say(e.Message); } }
+        internal void New(string s, bool female) { if (Face.NameProblem(s, female) != null) return; try { _face = Face.Create(s, female); _female = female; _photo = 0; _said = "Now add some photos."; Load(); Outputs(false); if (!Paths.GuideSeen) ExecuteGuide(); } catch (Exception e) { Say(e.Message); } }
         internal bool Select(string name) { var f = _all.FirstOrDefault(x => x.Name == name); if (f == null) return false; _female = f.Female; _face = f; _photo = 0; Load(); Outputs(_head != null); return true; }
 
         // ---- middle: the pictures
@@ -187,8 +187,11 @@ namespace FaceLabClone
         [DataSourceProperty] public bool HasValues => StageValues != "";
 
         // ---- right: building
-        private const string Tips = "4 to 6 photos work best:\n1 straight from the front, and 1 turned about 40 degrees to each side.\n\nSoft, even light, no hard shadows.\nHair off the forehead and the brows.\nA calm face, mouth closed, eyes open.\nSharp and big enough, but not a close selfie.\nNo glasses, hats, hands, heavy make-up or filters.\nNobody else in the picture, all from about the same age.\n\n1 bad photo can hurt more than 1 extra photo helps.";
-        public void ExecuteTips() => InformationManager.ShowInquiry(new InquiryData("Which photos work best", Tips, true, false, "OK", "", null, null));
+        private const string Tips = "3 to 6 photos work best:\n1 straight from the front, 1 turned halfway and 1 from the side.\n\nSoft, even light, no hard shadows.\nHair off the forehead and the brows.\nA calm face, mouth closed, eyes open.\nSharp and big enough, but not a close selfie.\nNo glasses, hats, hands, heavy make-up or filters.\nNobody else in the picture, all from about the same age.\n\n1 bad photo can hurt more than 1 extra photo helps.";
+        private bool _guide; private string _prompted = ""; internal bool GuideOpen => IsGuide; [DataSourceProperty] public bool IsGuide => _guide && _tab == 1; [DataSourceProperty] public string PromptSaid => _prompted;
+        [DataSourceProperty] public string PromptText { get; } = ReadPrompt(); private static string ReadPrompt() { try { return File.ReadAllText(Path.Combine(Paths.Module, "guide", "prompt.txt")).Replace("\r", "").Trim(); } catch (Exception) { return ""; } }
+        public void ExecuteGuide() { _guide = true; _prompted = ""; Refresh(); } public void ExecuteGuideClose() { _guide = false; Paths.GuideSeen = true; Refresh(); }
+        public void ExecuteCopyPrompt() { try { Input.SetClipboardText(PromptText.Replace("\n", "\r\n")); _prompted = "Copied. Paste it into the chat with Ctrl + V."; } catch (Exception e) { _prompted = "Not copied: " + e.Message; } Refresh(); }
         private Method M => _methods.Count == 0 ? null : _methods[Math.Min(_method, _methods.Count - 1)]; [DataSourceProperty] public string MethodName => M == null ? "No method found" : M.Name + (M.Mine ? " (yours)" : ""); [DataSourceProperty] public string MethodText => M == null ? "" : M.Text("description"); [DataSourceProperty] public string MethodFacts => M == null ? "" : (M.Text("short") == "" ? "" : M.Text("short") + " ") + $"By {M.Text("author")}. Takes {M.Text("time")}. Photos: {M.Text("photos")}."; [DataSourceProperty] public bool CanSwitchMethod => _methods.Count > 1;
         public void ExecuteMethodBack() { _method = (_method + _methods.Count - 1) % _methods.Count; Refresh(); } public void ExecuteMethodNext() { _method = (_method + 1) % _methods.Count; Refresh(); }
         public void ExecuteAdd() { var f = _face; if (f != null) Pick.Photos(x => Added(x, f)); }
@@ -220,7 +223,7 @@ namespace FaceLabClone
         public void ExecuteDelete() { var f = _face; if (f == null || Building && LiveHere) return; InformationManager.ShowInquiry(new InquiryData("Delete " + f.Name + "?", $"The model and its {f.Photos().Count} photos go to the Windows Recycle Bin. Characters in a campaign who wear it get their own look back.", true, true, "Delete", "Cancel", () => Delete(f), null)); }
         internal void Delete(Face f) { var e = Manage.ToBin(f.Folder, Paths.Faces); Installer.Sync(); Models.Load(); Load(); Outputs(_head != null); Say(e ?? f.Name + " is in the Recycle Bin."); }
 
-        [DataSourceProperty] public bool IsPhotosFace => IsPhotos && HasFace; [DataSourceProperty] public bool ShowNobody => IsModels && NoFace;
+        [DataSourceProperty] public bool IsPhotosFace => IsPhotos && HasFace && !IsGuide; [DataSourceProperty] public bool ShowNobody => IsModels && NoFace && !IsGuide;
         [DataSourceProperty] public string TouchState => !CanSee ? "" : File.Exists(Path.Combine(_head.Folder, "look.xml")) ? "Your final touches are saved in this model." : "This model still looks the way it came out of the photos.";
         public void ExecuteOpenFace() { if (_face != null) Paths.Show(_face.Folder); } public void ExecuteOpenMethods() => Paths.Show(M?.Folder ?? Paths.Module);
         [DataSourceProperty] public string Said => _said;
