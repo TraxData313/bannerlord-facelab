@@ -7,14 +7,14 @@
           <Children>
             <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="84" DoNotAcceptEvents="true" MarginLeft="40" MarginRight="40" MarginBottom="14" IsVisible="@ShowFirst">
               <Children>
-                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="@Deep" DoNotAcceptEvents="true"/>
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#4A3517FF" DoNotAcceptEvents="true"/>
                 <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="1360" DoNotAcceptEvents="true" StackLayout.LayoutMethod="VerticalTopToBottom" MarginLeft="24" VerticalAlignment="Center">
                   <Children>
-                    <TextWidget Brush.FontColor="@Light" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@FirstTitle" Brush="FaceLab.Head" Brush.FontSize="24" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
+                    <TextWidget Brush.FontColor="#E0B567FF" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@FirstTitle" Brush="FaceLab.Head" Brush.FontSize="24" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
                     <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@FirstText" Brush="FaceLab.Text" Brush.FontSize="19" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
                   </Children>
                 </ListPanel>
-                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="340" SuggestedHeight="54" DoNotPassEventsToChildren="true" Brush="FaceLab.Main" Brush.GlobalColor="@Accent" Command.Click="ExecuteStore" UpdateChildrenStates="true" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="24">
+                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="340" SuggestedHeight="54" DoNotPassEventsToChildren="true" Brush="FaceLab.Main" Brush.GlobalColor="#A8772BFF" Command.Click="ExecuteStore" UpdateChildrenStates="true" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="24">
                   <Children>
                     <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@FirstButton" Brush="FaceLab.ButtonText" Brush.FontSize="22" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
                   </Children>
@@ -533,17 +533,17 @@ You give FaceLab a few photos of 1 person, and it makes a character for the game
             <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" StackLayout.LayoutMethod="HorizontalLeftToRight">
               <Children>
                 <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="210" Text="FaceLab" Brush="FaceLab.Title" Brush.FontSize="44" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="40"/>
-                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="220" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Tab" Brush.GlobalColor="@Accent" Command.Click="ExecuteStore" UpdateChildrenStates="true" IsSelected="@IsStore" VerticalAlignment="Center" MarginRight="8">
+                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="220" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Tab" Brush.GlobalColor="#A8772BFF" Command.Click="ExecuteStore" UpdateChildrenStates="true" IsSelected="@IsStore" VerticalAlignment="Center" MarginRight="8">
                   <Children>
                     <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="1  Downloads" Brush="FaceLab.ButtonText" Brush.FontSize="24" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
                   </Children>
                 </ButtonWidget>
-                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Tab" Brush.GlobalColor="@Accent" Command.Click="ExecutePhotos" UpdateChildrenStates="true" IsSelected="@IsPhotos" VerticalAlignment="Center" MarginRight="8">
+                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Tab" Brush.GlobalColor="#A8772BFF" Command.Click="ExecutePhotos" UpdateChildrenStates="true" IsSelected="@IsPhotos" VerticalAlignment="Center" MarginRight="8">
                   <Children>
                     <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="2  Photos to 3D" Brush="FaceLab.ButtonText" Brush.FontSize="24" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
                   </Children>
                 </ButtonWidget>
-                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Tab" Brush.GlobalColor="@Accent" Command.Click="ExecuteHelp" UpdateChildrenStates="true" IsSelected="@IsHelp" VerticalAlignment="Center" MarginRight="8">
+                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Tab" Brush.GlobalColor="#A8772BFF" Command.Click="ExecuteHelp" UpdateChildrenStates="true" IsSelected="@IsHelp" VerticalAlignment="Center" MarginRight="8">
                   <Children>
                     <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="How it works" Brush="FaceLab.ButtonText" Brush.FontSize="24" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
                   </Children>
@@ -559,9 +559,9 @@ You give FaceLab a few photos of 1 person, and it makes a character for the game
         </Widget>
         <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="62" DoNotAcceptEvents="true" VerticalAlignment="Bottom">
           <Children>
-            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="@Deep" DoNotAcceptEvents="true"/>
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#4A3517FF" DoNotAcceptEvents="true"/>
             <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="1440" Text="@NextText" Brush="FaceLab.Text" Brush.FontSize="23" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="40"/>
-            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="330" SuggestedHeight="46" DoNotPassEventsToChildren="true" Brush="FaceLab.Main" Brush.GlobalColor="@Accent" Command.Click="ExecuteNextStep" UpdateChildrenStates="true" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="40" IsVisible="@HasNext">
+            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="330" SuggestedHeight="46" DoNotPassEventsToChildren="true" Brush="FaceLab.Main" Brush.GlobalColor="#A8772BFF" Command.Click="ExecuteNextStep" UpdateChildrenStates="true" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="40" IsVisible="@HasNext">
               <Children>
                 <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@NextButton" Brush="FaceLab.ButtonText" Brush.FontSize="22" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
               </Children>
