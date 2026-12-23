@@ -1,6 +1,6 @@
 # The prompt for cleaning photos
 
-An optional step before FaceLab: an AI picture tool such as ChatGPT turns a few photos of 1 person into 3 clean ones, from the front, halfway and from the side. The photos leave the computer then, and the tool can change the person, so compare the result with the real photos.
+The first step before FaceLab, unless the photos are clean already: an AI picture tool such as ChatGPT turns a few photos of 1 person into 3 clean ones, from the front, halfway and from the side. The photos leave the computer then, and the tool can change the person, so compare the result with the real photos.
 
 Newest version first. A change to the prompt gets a new version here, and every try gets a line in its table.
 

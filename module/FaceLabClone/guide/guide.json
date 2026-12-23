@@ -1,0 +1,53 @@
+{
+ "_": "The photo guide in FaceLab reads this file. To swap an example, replace the picture (square, .png or .jpg) or change its line here. More lines and more prompts are fine. prompt.txt is written by tools/make_ui.py from docs/PHOTO_PROMPT.md. No real people in the examples.",
+ "good": [
+  {
+   "picture": "good_front.png",
+   "title": "From the front",
+   "text": ""
+  },
+  {
+   "picture": "good_half.png",
+   "title": "Turned halfway",
+   "text": ""
+  },
+  {
+   "picture": "good_side.png",
+   "title": "From the side",
+   "text": ""
+  }
+ ],
+ "bad": [
+  {
+   "picture": "bad_light.png",
+   "title": "Light from 1 side",
+   "text": "Half of the face stays dark, with white patches on the other half."
+  },
+  {
+   "picture": "bad_hair.png",
+   "title": "Hair, a scarf or a hat",
+   "text": "Dark stripes on the forehead and missing brows."
+  },
+  {
+   "picture": "bad_glasses.png",
+   "title": "Glasses, or closed eyes",
+   "text": "The eyes come out wrong."
+  },
+  {
+   "picture": "bad_colour.png",
+   "title": "Old or tinted, mixed with others",
+   "text": "Reddish patches where 2 photos meet."
+  },
+  {
+   "picture": "bad_small.png",
+   "title": "Small or blurry",
+   "text": "Soft brows and blurry lips."
+  }
+ ],
+ "prompts": [
+  {
+   "name": "3 clean pictures",
+   "file": "prompt.txt"
+  }
+ ]
+}
