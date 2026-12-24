@@ -83,7 +83,7 @@ namespace FaceLabClone
 
     public class HomeVM : ViewModel
     {
-        private class Shot { public string File, Caption; public int Stage; }
+        private class Shot { public string File, Caption; public int Stage; public bool Live; }
         private Face _face; private bool _female = true, _outputs, _follow = true; private List<Face> _all; private Head _head; private int _photo, _shot, _tab; private List<string> _photos = new List<string>(); private List<Shot> _shots = new List<Shot>(); private JArray _stages = new JArray();
         private List<Method> _methods; private int _method; private string _said = ""; private float _slow, _fast; private int _seen = -1, _thumbs; private string _folderState = ""; private long _gpu; private Dictionary<string, long> _sizes = new Dictionary<string, long>(); private volatile bool _sizing;
         private static readonly string[] Every = typeof(HomeVM).GetProperties().Where(x => x.DeclaringType == typeof(HomeVM) && !typeof(IMBBindingList).IsAssignableFrom(x.PropertyType)).Select(x => x.Name).ToArray();
@@ -127,19 +127,19 @@ namespace FaceLabClone
             try
             {
                 if (ShowLive) { _stages = Builder.Status["stages"] as JArray ?? new JArray(); root = (string)Builder.Status["folder"]; }
-                else if (Head != null) { var f = Path.Combine(Head.Folder, "stages.json"); root = Head.Folder; if (File.Exists(f)) _stages = JArray.Parse(File.ReadAllText(f)); _stages.Add(InGame(root)); }
-                for (var i = 0; i < _stages.Count; i++) foreach (var p in _stages[i]["pictures"] as JArray ?? new JArray()) { var f = Path.GetFullPath(Path.Combine(root, (string)p["file"])); if (Paths.Inside(f, root)) _shots.Add(new Shot { File = f, Caption = (string)p["caption"], Stage = i }); }
+                else if (Head != null) { var f = Path.Combine(Head.Folder, "stages.json"); root = Head.Folder; if (File.Exists(f)) _stages = JArray.Parse(File.ReadAllText(f)); _stages.Add(InGame(root, Head.InGame)); }
+                for (var i = 0; i < _stages.Count; i++) { if ((bool?)_stages[i]["live"] == true) _shots.Add(new Shot { File = "", Caption = "Live", Stage = i, Live = true }); foreach (var p in _stages[i]["pictures"] as JArray ?? new JArray()) { var f = Path.GetFullPath(Path.Combine(root, (string)p["file"])); if (Paths.Inside(f, root)) _shots.Add(new Shot { File = f, Caption = (string)p["caption"], Stage = i }); } }
             }
             catch (Exception) { }
             if (_follow && ShowLive) _shot = _shots.Count - 1; else if (was != _shots.Count && !ShowLive) _shot = LastWithPicture; else _shot = old; _shot = Math.Max(0, Math.Min(_shot, _shots.Count - 1)); FillStages();
         }
         // the last step is not made by the method: it comes from Customize final appearance
-        private static JObject InGame(string folder)
+        private static JObject InGame(string folder, bool live)
         {
             var p = new JArray(); for (var i = 0; i < Snap.Files.Length; i++) if (File.Exists(Path.Combine(folder, Snap.Files[i]))) p.Add(new JObject { ["file"] = Snap.Files[i], ["caption"] = i == 0 ? "In the game, from the front" : "In the game, turned halfway" });
-            return new JObject { ["title"] = "In the game", ["small"] = p.Count > 0 ? "" : "not yet", ["what"] = p.Count > 0 ? "The character as you last saved it in Customize final appearance, with hair, body and the light of the game. Each Save makes new pictures." : "Press Customize final appearance, then Save. FaceLab then takes a picture of the character in the game, with hair and body, and shows it here.", ["tech"] = "A screenshot of the game's own face screen, always from the same place and with the same size of the head.", ["pictures"] = p };
+            return new JObject { ["title"] = "In the game", ["live"] = live, ["small"] = live ? "3D" : "not yet", ["what"] = live ? "The finished character, live in 3D, with hair, body and clothes. Drag it with the mouse to turn it, and roll the wheel to come closer. " + (p.Count > 0 ? "The next 2 pictures are from your last Save in Customize final appearance." : "Each Save in Customize final appearance also takes 2 pictures.") : p.Count > 0 ? "The character as you last saved it in Customize final appearance, with hair, body and the light of the game. Each Save makes new pictures." : "Press Customize final appearance, then Save. FaceLab then takes a picture of the character in the game, with hair and body, and shows it here.", ["tech"] = (live ? "Live: the character view of the game's own clan and encyclopedia screens, with the camera at the head. " : "") + "Pictures: the game's own face screen, always from the same place and with the same size of the head.", ["pictures"] = p };
         }
-        private int LastWithPicture => Math.Max(0, _shots.Count == 0 ? 0 : _shots.FindIndex(x => x.Stage == _shots[_shots.Count - 1].Stage));
+        private int LastWithPicture { get { var s = _shots.FindLastIndex(x => !x.Live || FaceScreen.Loaded); return s < 0 ? 0 : _shots.FindIndex(x => x.Stage == _shots[s].Stage && (!x.Live || FaceScreen.Loaded)); } }
         private int StageNow => _shots.Count == 0 ? _stages.Count - 1 : _shots[_shot].Stage;
         private int _stageOnly = -1; private int StageShown => _stageOnly >= 0 && _stageOnly < _stages.Count ? _stageOnly : StageNow;
         private void FillStages()
@@ -151,7 +151,7 @@ namespace FaceLabClone
                 if (i < Stages.Count) { Stages[i].Text = t; Stages[i].Small = u; Stages[i].IsOn = i == StageShown; Stages[i].Accent = Tint.Accent(_female); } else Stages.Add(new RowVM(t, u, i == StageShown, () => ToStage(n), _female));
             }
         }
-        private void ToStage(int n) { var k = _shots.FindIndex(x => x.Stage == n); if (k >= 0) { _shot = k; _stageOnly = -1; } else _stageOnly = n; _follow = ShowLive && _shot == _shots.Count - 1 && _stageOnly < 0; FillStages(); Refresh(); }
+        private void ToStage(int n) { var k = _shots.FindIndex(x => x.Stage == n); if (k >= 0) { _shot = k; _stageOnly = -1; } else _stageOnly = n; _follow = ShowLive && _shot == _shots.Count - 1 && _stageOnly < 0; FillStages(); Refresh(); if (ShowLoad) ExecuteLive(); }
         private static string Sec(double s) => s >= 60 ? $"{(int)s / 60} min {(int)s % 60} s" : s >= 10 ? $"{s:0} s" : s.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s";
         private void Outputs(bool on) { _guide = false; _outputs = on; _stageOnly = -1; if (on) LoadShots(); Refresh(); }
         private void BuildEnded()
@@ -164,7 +164,7 @@ namespace FaceLabClone
         [DataSourceProperty] public bool IsStore => _tab == 0; [DataSourceProperty] public bool IsPhotos => _tab == 1; [DataSourceProperty] public bool IsHelp => _tab == 3; [DataSourceProperty] public bool IsModels => _tab == 1; [DataSourceProperty] public bool HasTabs => true;
         private void Tab(int n) { _tab = n; _said = ""; _methods = Method.All(); if (n == 0) FillStore(); Refresh(); }
         public void ExecuteStore() => Tab(0); public void ExecutePhotos() => Tab(1); public void ExecuteHelp() => Tab(3);
-        public void ExecuteClose() { if (ScreenManager.TopScreen is HomeScreen) ScreenManager.PopScreen(); }
+        public void ExecuteClose() { if (!(ScreenManager.TopScreen is HomeScreen)) return; if (FaceScreen.Loaded) FaceScreen.End(); else ScreenManager.PopScreen(); }
         // a restart reads all finished models at once. While something is being built or downloaded it would stop that, so it can be left waiting for the end
         private List<Face> _waiting = new List<Face>(); private bool _armed; private bool Busy => Building || Setup.Running; private string BusyWith => Building ? Builder.For.Name : "the download";
         private string RestartButton => !Busy ? "Restart the game now" : _armed ? "Don't restart by itself" : "Restart when " + BusyWith + " is finished";
@@ -205,8 +205,12 @@ namespace FaceLabClone
         public void ExecuteInputs() => Outputs(false); public void ExecuteOutputs() => Outputs(true);
         [DataSourceProperty] public string InputsText => $"Inputs ({_photos.Count})"; [DataSourceProperty] public string OutputsText => _shots.Count > 0 && _outputs ? $"Outputs ({_shots.Count})" : "Outputs";
         private string Raw => _outputs ? (_shots.Count == 0 || _stageOnly >= 0 ? "" : _shots[_shot].File) : _photos.Count == 0 ? "" : Thumbs.Of(_photos[_photo]);
+        // the live character needs the game's characters and clothes, which the main menu doesn't have: they are loaded when it is asked for
+        private bool AtLive => _outputs && !_guide && _stageOnly < 0 && _shot < _shots.Count && _shots[_shot].Live; [DataSourceProperty] public bool ShowLoad => AtLive && !FaceScreen.Loaded; [DataSourceProperty] public bool ShowCharacter => AtLive && Who3D != ""; private string _of, _described = "";
+        [DataSourceProperty] public string Who3D { get { if (!AtLive || !FaceScreen.Loaded) return _described; if (_of != Head.Folder) { _of = Head.Folder; Models.Load(); _described = FaceScreen.Describe(Models.Find(_face.Folder)); } return _described; } }
+        public void ExecuteLive() { if (!ShowLoad) return; HomeScreen.OpenTab = "1"; FaceScreen.LoadLive(); }
         [DataSourceProperty] public string Picture => Raw == "?" ? "" : Raw; [DataSourceProperty] public bool HasPicture => Picture != "";
-        [DataSourceProperty] public string Empty => HasPicture || _face == null ? "" : _outputs ? _stageOnly >= 0 ? (string)St?["small"] == "not yet" ? "The picture comes when you press Save in Customize final appearance." : "This step has no picture." : Building && LiveHere ? "The first picture comes in a few seconds." : _head == null ? "Nothing is built yet." : "This model has no step pictures." : _photos.Count == 0 ? "Add photos of " + _face.Name + ".\n\n" + Tips : Raw == "?" ? "This picture can't be shown." : "Loading the picture...";
+        [DataSourceProperty] public string Empty => HasPicture || _face == null || ShowLoad || ShowCharacter ? "" : _outputs ? AtLive ? "This character can't be shown here. Try Customize final appearance." : _stageOnly >= 0 ? (string)St?["small"] == "not yet" ? "The picture comes when you press Save in Customize final appearance." : "This step has no picture." : Building && LiveHere ? "The first picture comes in a few seconds." : _head == null ? "Nothing is built yet." : "This model has no step pictures." : _photos.Count == 0 ? "Add photos of " + _face.Name + ".\n\n" + Tips : Raw == "?" ? "This picture can't be shown." : "Loading the picture...";
         [DataSourceProperty] public string Caption => _outputs ? (_shots.Count == 0 || _stageOnly >= 0 ? "" : $"{_shot + 1} of {_shots.Count}:  {_shots[_shot].Caption}") : _photos.Count == 0 ? "" : $"{_photo + 1} of {_photos.Count}:  {Path.GetFileName(_photos[_photo])}";
         [DataSourceProperty] public bool CanTurn => (_outputs ? _shots.Count : _photos.Count) > 1;
         private void Turn(int d) { if (_outputs) { if (_shots.Count == 0) return; _stageOnly = -1; _shot = (_shot + d + _shots.Count) % _shots.Count; _follow = ShowLive && _shot == _shots.Count - 1; FillStages(); } else if (_photos.Count > 0) _photo = (_photo + d + _photos.Count) % _photos.Count; Refresh(); }

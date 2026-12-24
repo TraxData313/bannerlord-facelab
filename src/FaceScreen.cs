@@ -17,7 +17,7 @@ using TaleWorlds.ScreenSystem;
 
 namespace FaceLabClone
 {
-    /// <summary>Customize final appearance: the game's own face screen with our tabs and photos around it. From the main menu it runs on top of Custom Battle (no campaign, no save) and leaves back to FaceLab. In a campaign it opens over the map.
+    /// <summary>Customize final appearance: the game's own face screen with our tabs and photos around it. From the main menu it runs on top of Custom Battle (no campaign, no save) and leaves back to FaceLab, which then stays on top of it too, so it can show characters live. In a campaign it opens over the map.
     /// Its Done button is called Save here and writes into the model.</summary>
     internal static class FaceScreen
     {
@@ -31,7 +31,20 @@ namespace FaceLabClone
         internal static bool Changed { get { var v = View; return v != null && _ready == v && (_changed || Current(v).ToString() != _opened); } }
 
         /// <summary>Opens a model from the main menu. fresh: with the look the method made, without what was changed here.</summary>
-        internal static void Show(Model m, bool fresh = false) { if (m == null) return; _want = m; _fresh = fresh; _session = true; _map = false; if (Game.Current == null) MBGameManager.StartNewGame(new CustomGameManager()); }
+        internal static void Show(Model m, bool fresh = false) { if (m == null) return; _want = m; _fresh = fresh; _session = true; _map = _end = false; if (Game.Current == null) MBGameManager.StartNewGame(new CustomGameManager()); }
+
+        /// <summary>FaceLab from the main menu, with the game's characters and clothes loaded.</summary>
+        internal static bool Loaded => _session && Game.Current != null; private static bool _end;
+        /// <summary>Loads them. FaceLab opens again by itself, at the same model.</summary>
+        internal static void LoadLive() { if (_session || Game.Current != null) return; _want = null; _session = true; _map = _end = false; MBGameManager.StartNewGame(new CustomGameManager()); }
+        /// <summary>Closes FaceLab: back to the main menu.</summary>
+        internal static void End() { _want = null; _end = true; }
+        /// <summary>A model as 1 text for FaceLabCharacterWidget: race, sex, clothes, look.</summary>
+        internal static string Describe(Model m)
+        {
+            if (!Loaded || m == null || !Models.Values(m, out var p)) return ""; var c = Game.Current.ObjectManager.GetObject<BasicCharacterObject>("model_" + m.Race); var race = Array.IndexOf(TaleWorlds.Core.FaceGen.GetRaceNames(), m.Race); if (c?.Equipment == null || race < 0) return "";
+            var e = c.Equipment.Clone(false); for (var i = 0; i < 12; i++) if (i < 6 || i > 9) e[(EquipmentIndex)i] = EquipmentElement.Invalid; return string.Join("\n", race, m.Female ? 1 : 0, e.CalculateEquipmentCode(), Models.Grown(p).ToString());
+        }
 
         /// <summary>Opens a model for somebody in a campaign, over the map. give: what else happens with a saved look; after: when the screen is closed.</summary>
         internal static void ShowFor(string whom, BasicCharacterObject c, Model m, BodyProperties p, Action<BodyProperties> give, Action after)
@@ -92,11 +105,13 @@ namespace FaceLabClone
             if (_map) { if (Open) Prepare(); else { _map = false; _ready = null; Wake(); if (!(ScreenManager.TopScreen is SandBox.View.Map.MapScreen)) LoadingWindow.DisableGlobalLoadingWindow(); /* the inventory would keep the loading picture forever */ var a = _after; _after = null; a?.Invoke(); } return; }
             if (!_session) return;
             if (Open) { if (_want != null) { ScreenManager.PopScreen(); return; } Prepare(); return; }
+            if (ScreenManager.TopScreen is HomeScreen) { if (_want != null || _end) ScreenManager.PopScreen(); return; }
             if (!(ScreenManager.TopScreen is CustomBattleScreen)) return;
+            if (_end) { _end = _session = false; Game.Current.GameStateManager.PopState(); return; }
             var m = _want; _want = null; BasicCharacterObject c = null;
             if (m != null && Models.Values(m, out var p, _fresh)) { c = Models.Character(m, Game.Current.ObjectManager.GetObject<BasicCharacterObject>("model_" + m.Race), Models.Grown(p), Pressed); if (c == null) HomeScreen.Say = m.Label + " can't be shown. Restart the game and try again."; }
             if (c != null) { Shown = m; Whom = null; _changed = _fresh && m.Look != null; HomeScreen.Person = m.Id; ScreenManager.PushScreen(ViewCreator.CreateMBFaceGeneratorScreen(c)); }
-            else { _session = false; HomeScreen.OpenTab = "1"; SubModule.Back = true; Game.Current.GameStateManager.PopState(); }
+            else { HomeScreen.OpenTab = "1"; ScreenManager.PushScreen(new HomeScreen()); LoadingWindow.DisableGlobalLoadingWindow(); /* Custom Battle would only do it once it is on top for a while */ }
         }
 
         // real people: always clothed here, without weapons and helmet (it would hide the hair), never younger than MinAge (below that the game swaps in its own child heads)

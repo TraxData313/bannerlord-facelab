@@ -15,7 +15,7 @@ namespace FaceLabClone
     /// <summary>Adds "FaceLab" to the main menu and a FaceLab button to every person in a campaign.</summary>
     public class SubModule : MBSubModuleBase
     {
-        private bool _auto; private float _wait; private Test _test; internal static bool Back;
+        private bool _auto; private float _wait; private Test _test;
 
         protected override void OnSubModuleLoad()
         {
@@ -58,7 +58,7 @@ namespace FaceLabClone
         {
             base.OnApplicationTick(dt); if (Builder.Running && ScreenManager.TopScreen is HomeScreen) System.Threading.Thread.Sleep(28);      // about 30 pictures a second in our menu leave the graphics card to the build
             var menu = Game.Current == null && GameStateManager.Current?.ActiveState is InitialState;
-            if ((_auto || Back) && menu && (_wait += dt) > (Back ? .3f : 1.5f)) { if (_auto) HomeScreen.OpenTab = "1"; _auto = Back = false; _wait = 0; HomeScreen.Open(); }
+            if (_auto && menu && (_wait += dt) > 1.5f) { HomeScreen.OpenTab = "1"; _auto = false; _wait = 0; HomeScreen.Open(); }
             if (!(ScreenManager.TopScreen is HomeScreen)) Builder.Tick();
             FaceScreen.Tick(); if (FaceScreen.Open) FaceScreen.Picker?.Tick(); _test?.Tick(dt);
         }

@@ -134,6 +134,16 @@
                         <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="600" Text="@Empty" Brush="FaceLab.Text" Brush.FontSize="22" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                       </Children>
                     </Widget>
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" MarginLeft="18" MarginRight="18" MarginTop="76" MarginBottom="228" IsVisible="@IsOutputs">
+                      <Children>
+                        <FaceLabCharacterWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" HorizontalAlignment="Center" VerticalAlignment="Center" Who="@Who3D" IsVisible="@ShowCharacter"/>
+                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="300" SuggestedHeight="60" DoNotPassEventsToChildren="true" Brush="FaceLab.Main" Brush.GlobalColor="@Accent" Command.Click="ExecuteLive" UpdateChildrenStates="true" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="@ShowLoad">
+                          <Children>
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Show in 3D" Brush="FaceLab.ButtonText" Brush.FontSize="24" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                          </Children>
+                        </ButtonWidget>
+                      </Children>
+                    </Widget>
                     <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="138" DoNotAcceptEvents="true" StackLayout.LayoutMethod="VerticalTopToBottom" MarginLeft="18" MarginRight="18" MarginBottom="76" VerticalAlignment="Bottom" IsVisible="@HasStage">
                       <Children>
                         <TextWidget Brush.FontColor="@Light" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@StageTitle" Brush="FaceLab.Head" Brush.FontSize="23" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
@@ -590,8 +600,8 @@
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text=".tpac with slider frames, level-of-detail meshes, skin and bumps" Brush="FaceLab.SmallText" Brush.FontSize="17" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="30"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="8.  The finished head:  A picture of the head without hair." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="our own simple renderer" Brush="FaceLab.SmallText" Brush.FontSize="17" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="30"/>
-                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="9.  In the game:  When you press Save in Customize final appearance, the game takes a picture of the whole character." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
-                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="screenshot of the face screen, always the same camera" Brush="FaceLab.SmallText" Brush.FontSize="17" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="30"/>
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="9.  In the game:  When you press Save in Customize final appearance, the game takes pictures of the character. You can also turn it here in 3D." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="screenshots of the face screen, and the character view of the game" Brush="FaceLab.SmallText" Brush.FontSize="17" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="30"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="For engineers: adding a better method" Brush="FaceLab.Title" Brush.FontSize="30" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="26"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="A method is a folder with method.json and build.py. It gets the photos and returns a head, and says what each step does and shows its picture. Put your own into this folder and it appears in the method list:" Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@MethodsPath" Brush="FaceLab.SmallText" Brush.FontSize="19" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="4"/>
