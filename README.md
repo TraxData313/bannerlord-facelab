@@ -34,6 +34,8 @@ The line at the bottom always says what comes next.
 
 ### Which photos work best
 
+FaceLab looks at your photos before it builds and warns about dark, small, one-sided or strangely coloured ones. You can go on anyway. The limits come from only 24 people, 1 of them with dark skin, so take them as a hint: `module/FaceLabClone/generator/check_photos.py`.
+
 - 5 to 8 real, sharp photos of 1 person: from the front, turned halfway to both sides, and from both sides. There is no upper limit, and fewer work too, but then more is guessed.
 - Different places and different light. Photos from 1 moment all share the same shadow. Hard shadows and shine can get painted into the skin.
 - Hair off the forehead and the brows. If some falls over the face, choose photos where it falls differently.

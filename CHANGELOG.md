@@ -31,3 +31,4 @@ What the player notices, newest on top.
 - Exiting the game asks first while a model is being built or a download is running (2026-12-23)
 - "Restart the game now" goes straight back into the game, also when it was started from the launcher (2026-12-23)
 - Methods can be swapped, and you can add your own (2026-12-23)
+- Before a build FaceLab looks at your photos for about 10 seconds and says what may go wrong: too dark, small face, coloured light, half in shadow, no face, too few photos or no side view. You can still go on (2026-12-24)

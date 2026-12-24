@@ -19,7 +19,7 @@ namespace FaceLabClone
         internal static void Open() { if (Game.Current == null && !(ScreenManager.TopScreen is HomeScreen)) ScreenManager.PushScreen(new HomeScreen()); }
         protected override void OnInitialize() { base.OnInitialize(); Vm = new HomeVM(); _layer = new GauntletLayer("FaceLabHome", 100); _layer.LoadMovie("FaceLabHome", Vm); _layer.InputRestrictions.SetInputRestrictions(); _layer.IsFocusLayer = true; AddLayer(_layer); ScreenManager.TrySetFocus(_layer); }
         protected override void OnFrameTick(float dt) { base.OnFrameTick(dt); Vm.Tick(dt); if (!Pick.Open && Input.IsKeyReleased(InputKey.Escape) && !InformationManager.IsAnyInquiryActive()) { if (Vm.GuideOpen) Vm.ExecuteGuideClose(); else Vm.ExecuteClose(); } }
-        protected override void OnFinalize() { base.OnFinalize(); RemoveLayer(_layer); _layer = null; Vm.OnFinalize(); Vm = null; }
+        protected override void OnFinalize() { base.OnFinalize(); PhotoCheck.Stop(); RemoveLayer(_layer); _layer = null; Vm.OnFinalize(); Vm = null; }
     }
 
     /// <summary>The colour of the screens: pink while the player works on a woman, blue on a man, amber where it is about neither.</summary>
@@ -101,7 +101,7 @@ namespace FaceLabClone
 
         internal void Tick(float dt)
         {
-            Pick.Tick(); var news = Builder.Tick(); var ended = news && !Builder.Running;
+            Pick.Tick(); PhotoCheck.Tick(); var news = Builder.Tick(); var ended = news && !Builder.Running;
             if (news && Builder.For?.Folder == _face?.Folder) { if (!Builder.Running) BuildEnded(); else if (_outputs) LoadShots(); }
             else if (news && !Builder.Running) { _all = Face.All(); FillFaces(); }
             if (ended && (string)Builder.Status["state"] != "done") _armed = false; if (_armed && !Busy && !Pick.Open && !InformationManager.IsAnyInquiryActive()) { _armed = false; if (Setup.Error == "" && _waiting.Count > 0) { Restart.Now(_face?.Folder); return; } }
@@ -236,14 +236,22 @@ namespace FaceLabClone
         internal void Added(string[] x, Face f) { var bad = Pick.Copy(x, f); if (f.Folder == _face?.Folder) { Load(); _photo = Math.Max(0, _photos.Count - 1); Outputs(false); } Say(bad.Count > 0 ? "Could not be read as a picture: " + string.Join(", ", bad) : $"{x.Length} photo{(x.Length == 1 ? "" : "s")} added."); }
         public void ExecuteRemovePhoto() { if (!CanRemovePhoto) return; var p = _photos[_photo]; var e = Manage.ToBin(p, _face.Inputs); Load(); Say(e ?? Path.GetFileName(p) + " is in the Recycle Bin."); }
         [DataSourceProperty] public bool CanRemovePhoto => !_outputs && _head == null && _photos.Count > 0;
-        [DataSourceProperty] public bool CanBuild => _face != null && _head == null && !Building && !Setup.Running && _photos.Count > 0 && M != null; [DataSourceProperty] public string BuildText => Setup.Running && !Building ? "Waiting for the download" : CloneText; private string CloneText => _face == null ? "Clone this person" : _face.Female ? "Clone her" : "Clone him";
+        [DataSourceProperty] public bool CanBuild => _face != null && _head == null && !Building && !Setup.Running && !PhotoCheck.Running && _photos.Count > 0 && M != null; [DataSourceProperty] public string BuildText => Setup.Running && !Building ? "Waiting for the download" : PhotoCheck.Running ? "Looking at the photos..." : CloneText; private string CloneText => _face == null ? "Clone this person" : _face.Female ? "Clone her" : "Clone him";
         [DataSourceProperty] public bool IsBuilding => Building; [DataSourceProperty] public bool NotBuilding => !(Building && LiveHere); [DataSourceProperty] public bool CanEdit => _face != null && _head == null && !(Building && LiveHere);
         public void ExecuteBuild()
         {
             if (!CanBuild) return; var miss = Setup.Missing(M); if (miss.Count == 1 && miss[0].Kind == "prepared") { Say("The game was updated, so its heads are measured again first. This takes about 1 minute, then press " + CloneText + " again."); Setup.Start(miss); return; }
             if (miss.Count > 0) { InformationManager.ShowInquiry(new InquiryData("Something is still missing", $"The method \"{M.Name}\" needs {miss.Count} more thing{(miss.Count == 1 ? "" : "s")}: {string.Join(", ", miss.Select(x => x.Title))}.", true, true, "Show me", "Cancel", ExecuteStore, null)); return; }
-            try { _follow = true; _live = true; _said = ""; Builder.Start(_face, M); Outputs(true); FillFaces(); } catch (Exception e) { Say("The build could not start: " + e.Message); }
+            var f = _face; var m = M; if (PhotoCheck.Accepted(f)) { Build(f, m); return; }
+            try { PhotoCheck.Start(f, w => Looked(f, m, w)); Refresh(); } catch (Exception) { Build(f, m); }
         }
+        private void Looked(Face f, Method m, List<string> bad)
+        {
+            if (f.Folder != _face?.Folder || _tab != 1) { Refresh(); return; }      // the player went on to something else
+            if (bad.Count == 0) { PhotoCheck.Accept(f); Build(f, m); return; }
+            Refresh(); InformationManager.ShowInquiry(new InquiryData("These photos may not work well", string.Join("\n\n", bad) + "\n\nYou can go on, but the model may look wrong. The photo guide shows what works.", true, true, "Clone anyway", "Change the photos", () => { PhotoCheck.Accept(f); Build(f, m); }, null));
+        }
+        private void Build(Face f, Method m) { if (_head != null || Building || Setup.Running || f.Folder != _face?.Folder) return; try { _follow = true; _live = true; _said = ""; Builder.Start(f, m); Outputs(true); FillFaces(); } catch (Exception e) { Say("The build could not start: " + e.Message); } }
         public void ExecuteStop() { Builder.Stop(); }
         private double Since(string k) => Builder.Status?[k] == null ? 0 : Math.Max(0, (DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalSeconds - (double)Builder.Status[k]); private int Step => (int?)Builder.Status?["step"] ?? 0; private int Steps => Math.Max(1, (int?)Builder.Status?["steps"] ?? 1);
         [DataSourceProperty] public string NowTitle => !Building ? "" : Step == 0 ? $"{Builder.For.Name}: starting" : $"{Builder.For.Name}: step {Step} of {Steps}, {(Builder.Status["stages"] as JArray)?.LastOrDefault()?["title"]}"; [DataSourceProperty] public string NowTime => !Building || Step == 0 ? "" : $"{(int)Since("stage_started")} s on this step, {(int)Since("started")} s in all"; [DataSourceProperty] public string NowProgress => !Building ? "" : (string)Builder.Status?["progress"] ?? "";
