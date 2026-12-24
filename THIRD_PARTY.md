@@ -8,7 +8,7 @@
 
 ## Downloaded by the player, from their makers
 
-Nothing of this is copied here. The exact addresses and checksums are in `module/FaceLabClone/generator/components.json`.
+None of it is in this repository or in the zip. Licences checked at their pages on 2026-12-24. The exact addresses and checksums are in `module/FaceLabClone/generator/components.json`.
 
 | what | what for | licence |
 |---|---|---|
@@ -17,8 +17,12 @@ Nothing of this is copied here. The exact addresses and checksums are in `module
 | [MediaPipe](https://github.com/google-ai-edge/mediapipe) Face Landmarker and selfie segmenter | face points, hair and skin | Apache 2.0 |
 | [YuNet](https://github.com/opencv/opencv_zoo) | finds faces | MIT |
 | [SFace](https://github.com/opencv/opencv_zoo) | same person in several photos | Apache 2.0 |
-| Python, PyTorch, NumPy, SciPy, OpenCV, Pillow and their parts, installed with [uv](https://github.com/astral-sh/uv) | runs the methods | each its own, mostly PSF, BSD, MIT and Apache 2.0; PyTorch for NVIDIA cards brings NVIDIA's CUDA libraries under NVIDIA's terms |
+| Python, PyTorch, NumPy, SciPy, OpenCV, Pillow and their parts, installed with [uv](https://github.com/astral-sh/uv). Exact versions: `generator/requirements.txt` | runs the methods | each its own, mostly PSF, BSD, MIT and Apache 2.0; PyTorch for NVIDIA cards brings NVIDIA's CUDA libraries under NVIDIA's terms |
+
+## Used while building the mod
+
+The mod uses Newtonsoft.Json (MIT) and the libraries of the game, from the player's own game folder. They are not in the zip.
 
 ## The game
 
-Meshes, textures and names of Mount & Blade II: Bannerlord belong to TaleWorlds Entertainment. A finished head is built on the game's own head mesh, on the player's computer. **Don't publish finished heads**: they contain parts of the game.
+Meshes, textures and names of Mount & Blade II: Bannerlord belong to TaleWorlds Entertainment. A finished head is built on the game's own head mesh, on the player's computer. **Don't publish finished heads** (`head.tpac` and the files in `AssetPackages`): they contain parts of the game. To give a model to somebody, use **Share this model**: its file holds nothing of the game, see [docs/SHARING.md](docs/SHARING.md).

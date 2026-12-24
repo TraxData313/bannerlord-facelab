@@ -12,8 +12,21 @@ The method preselected in the app. It has the same steps as "Photo skin 3", plus
 | 4 Fine shaping | The middle of the face may bend a little more, softly, so what the library doesn't know can appear. Ears, hairline and throat are left alone. The smile of the photos is taken out again. | Adam, 700 + 350 steps on 40 low-frequency Laplacian modes of the inner face, softly capped at 4 mm. Jaw outline points beside hair or ears are dropped. Expression set to 0 at the end. |
 | 5 Painting the skin | The photos are projected onto the head. Light and shadow are taken out, gaps are filled. | 2048x2048 texture. Light per photo = 9 spherical harmonics, 12 turns. Best photo per pixel (weight^4), hair, ears and closed eyes masked, lips from 1 photo. Reflections toned down. Bumps: the game's normal map without its low frequencies, plus fine noise. |
 | 6 Choosing the look | Hair, beard, eye and skin colour are picked from what the game offers. | Colours measured against the white of the eyes in the same photo. Hair amount above, beside and below the face, compared with every hairstyle of the game. |
-| 7 Packing for the game | Head, skin and brows become 1 file. | `.tpac` with all slider frames, level-of-detail meshes, brow cards, BC1 skin, BC5 bumps, 2 materials, and a race entry. Lid edges about 0.2 mm in front of the eyeball. |
+| 7 Packing for the game | Head, skin and brows become 1 file. | `.tpac` with all slider frames, level-of-detail meshes, brow cards, BC1 skin, BC5 bumps, 2 materials, and a race entry. Lid edges about 0.2 mm in front of the eyeball. Then 4 finishing touches, see below. |
 | 8 The finished head | A picture of the head without hair. | Our own simple renderer, 1 light. The game looks a little different. |
+
+## The 4 finishing touches
+
+They work on the finished file in a few seconds, without a graphics card. Each is 1 file in `generator/lib` and can be taken back.
+
+| what | why | file |
+|---|---|---|
+| Clean lids | the lashes of the photo were painted on the upper lid and showed as grey stripes when the eyes close | `lids.py` |
+| Shine | the skin catches the light like the skin of everybody else in the game, so no edge at the neck. 50% softer on nose, brows and beard. For every method | `shine.py` |
+| Forehead | the hair of the game is stiff and fits the game's own skull. Where it covers the head, a taller forehead goes back under it | `refine.py` |
+| Eyes | the iris slides on the eyeball until it sits in the lid opening as in the front photos | `refine.py` |
+
+Clean lids, forehead and eyes only run for methods that ask for them in `method.json`. So far that is Photo skin 4.
 
 ## What changed from "Photo skin 3" to "Photo skin 4"
 

@@ -16,6 +16,7 @@ Ideas, failed photos and better methods are all welcome. Please don't post photo
 | `tools/deploy.ps1` | copies the mod into the game, and never touches finished heads |
 | `tools/package.ps1` | builds and makes the zip for players, and refuses to pack game files or networks |
 | `tools/game_test.ps1` | runs the game with a list of test steps, muted, with its own faces folder |
+| `tests/ShareTest` | sharing and importing without starting the game, `bad_files.py` makes broken and hostile files for it |
 
 ## Build
 
@@ -30,6 +31,7 @@ If the game isn't found, set `BANNERLORD_GAME_DIR` to its folder.
 
 ## Things that cost us time
 
+- **Don't mute the game while it starts.** `tools/quiet.ps1` did, in the second in which the game sets up its sound, and 2 of about 70 starts crashed right there. It now waits.
 - **Mesh packs are read before any mod code runs.** So a new head needs a restart, and listing a head whose pack wasn't there at the start crashes the game. `Faces.cs` (Installer) takes care of it.
 - **The race number of a hero isn't saved.** `Wear.cs` gives the faces again after loading. While the game saves, everybody has their own look.
 - **Don't measure a folder while uv installs into it.** An open folder can't be renamed on Windows, and the install fails with "Access is denied".

@@ -5,8 +5,8 @@ A method turns photos of 1 person into 1 head for the game. "Photo skin 1" is th
 ## Start
 
 1. Open `Documents\Mount and Blade II Bannerlord\FaceLab\methods` (button "Open my methods").
-2. Copy the folder `Modules\FaceLabClone\methods\photo_skin_v3` into it and give the copy a new name.
-3. Change `"name"` in its `method.json`. Open the Faces page again: your method is in the list, with "(yours)" behind it.
+2. Copy the folder `Modules\FaceLabClone\methods\photo_skin_v4` into it and give the copy a new name.
+3. Change `"name"` in its `method.json`. Open **Photos to 3D** again: your method is in the list, with "(yours)" behind it.
 
 Every build keeps its method, notes, seconds and step pictures, so models made with different methods can be compared side by side.
 
@@ -20,8 +20,10 @@ Every build keeps its method, notes, seconds and step pictures, so models made w
 | `short` | optional: 1 sentence beside the method picker, for example what is different from the other methods |
 | `photos`, `makes`, `time` | short texts for the player |
 | `needs` | ids of downloads from `generator\components.json` that must be there |
+| `lids` | `true`: afterwards the painted lashes are taken off the closed upper lids (`lib\lids.py`) |
+| `refine` | `true`: afterwards the forehead is fitted under the hairstyles of the game, and the iris is put in the middle of the eye (`lib\refine.py`) |
 | `trial` | `true`: players can pick it, but it is not the preselected one |
-| `downloads` | more files your method needs: a list of `{"id", "title", "what", "licence", "path", "size", "sha256", "url"}`. `path` must start with `networks/`, `url` with `https://`. They appear on the Downloads page |
+| `downloads` | more files your method needs: a list of `{"id", "title", "what", "licence", "path", "size", "sha256", "url"}`. `path` must start with `networks/`, `url` with `https://`. They appear in the Downloads tab |
 
 `build.py` has 1 function, `build(job)`. It runs in its own Python 3.12 with PyTorch (CUDA 12.8), NumPy, SciPy, OpenCV, Pillow and MediaPipe. The exact list is `generator\requirements.txt`.
 
@@ -79,6 +81,6 @@ set FACELAB_STATUS=C:\temp\status.json
 ## Rules
 
 - Never ship meshes or textures of the game, or finished heads, which contain them. Read them from the player's own game, as `common.native` does.
-- Say the licence of every network you use. "Photo skin 1", "2" and "3" use Meta Sapiens, which is for non-commercial use only.
+- Say the licence of every network you use. All 4 of ours use Meta Sapiens, which is for non-commercial use only.
 - Photos and faces stay on the player's computer. A method must not send them anywhere.
 - A method is a program with full access to the computer. Only use methods from people you trust.

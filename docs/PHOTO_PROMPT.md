@@ -4,7 +4,7 @@ An optional try, not the normal way: FaceLab works from 5 to 8 real, sharp photo
 
 Newest version first. A change to the prompt gets a new version here, and every try gets a line in its table.
 
-**No version is reliable.** Only version 0 has given a good result, on Woman 1. Some people come out as somebody else in every tool Toni tried, so since 2026-12-23 the guide in the app starts from real photos. It shows version 3 as an example, at the end.
+**No version is reliable.** Only version 0 has given a good result, on 1 person. Some people come out as somebody else in every tool we tried, so since 2026-12-23 the guide in the app starts from real photos. It shows version 3 as an example, at the end.
 
 ## Version 3, 2026-12-23: step by step, from 1 good photo
 
@@ -48,7 +48,7 @@ If the photos don't show something clearly, make your best guess and tell me wha
 
 | Date | Tried on | Tool | Result |
 |---|---|---|---|
-| 2026-12-23 | Man 1 | ChatGPT | Verdict noted. The screenshots were too small, and the tool said it guessed the nose, ears, hairline and moles |
+| 2026-12-23 | Man 1 | ChatGPT | Somebody else. The screenshots were too small, and the tool said it guessed the nose, ears, hairline and moles |
 
 ## Version 1, 2026-12-23: general, explains what the pictures are for
 
@@ -66,20 +66,20 @@ If the photos don't show something clearly, make your best guess and tell me wha
 |---|---|---|---|
 | | nobody yet | | |
 
-## Version 0, 2026-12-23: Toni's own, for 1 character
+## Version 0, 2026-12-23: the first try, for 1 character
 
 ```text
-Can you make me nicely exposed pics, clean face of Woman 1 like that for me to render 3D in bannerlord, they need to be clear, the faces angles need to be seen, the light ok, remove marks like bruises and scratches, make the hair back not hiding the features and make her in good light
+Can you make me nicely exposed pics, clean face of [name] like that for me to render 3D in bannerlord, they need to be clear, the faces angles need to be seen, the light ok, remove marks like bruises and scratches, make the hair back not hiding the features and make her in good light
 ```
 
 | Date | Tried on | Tool | Result |
 |---|---|---|---|
-| 2026-12-23 | Woman 1, 3 film pictures | ChatGPT | 3 pictures of 1254 x 1254: front, three-quarter, profile. Bruises and scratches gone. The tool itself warned that the shape of the face may differ a little. Used for the model "Woman 1 Clean". Verdict noted |
+| 2026-12-23 | Woman 1, 3 film pictures | ChatGPT | Good. 3 pictures of 1254 x 1254: front, three-quarter, profile. Bruises and scratches gone. The tool itself warned that the shape of the face may differ a little |
 
 ## Tries where the prompt is not known
 
 | Date | Tried on | Tool | Result |
 |---|---|---|---|
-| 2026-12-23 | Woman 2 | ChatGPT | Model "Woman 2 Clean". Verdict noted. Also seen: the eyes still come out a bit sometimes, something strange around the nose and mouth, the eye a bit red from the side. The cleaned pictures put a mole on different sides, so the model has 2 |
-| 2026-12-23 | Man 2 | ChatGPT | Model "Man 2 Clean". Toni's verdict: not given yet |
-| 2026-12-23 | Woman 3 | Not known. Toni tried several AI tools | Model "Woman 3 Clean", from 3 cleaned pictures. Verdict noted. The model from her 7 real photos: (note removed) (brown and purple patches from hair and shadow). Verdict noted |
+| 2026-12-23 | Woman 2 | ChatGPT | Good, but the cleaned pictures put a mole on different sides, so the model has 2 |
+| 2026-12-23 | Man 2 | ChatGPT | Good |
+| 2026-12-23 | Woman 3 | Several AI tools | Somebody else. The model from 7 real photos kept the likeness better, with patches in the skin from hair and shadow |

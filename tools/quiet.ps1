@@ -22,6 +22,9 @@ public static class Quiet {
 function Say($s){ $l="$(Get-Date -Format HH:mm:ss)  $s"; if($Log){ Add-Content $Log $l } else { $l } }
 if($GamePid -eq 0){ foreach($g in Get-Process Bannerlord -ErrorAction SilentlyContinue){ if($Unmute){ Say ([Quiet]::Set($g.Id,$false,$false)) }; Say ([Quiet]::Get($g.Id)) }; exit }
 $seen=''; $sl=if($Log){ Join-Path (Split-Path -Parent $Log) 'studio.log' } else { '' }; $open=$false
+# Muting while the game is still setting up its sound may crash it: both crashes at a game start on 2026-12-24 stopped right there, in the second of the mute. So wait until its own log is past that point
+$game="C:\ProgramData\Mount and Blade II Bannerlord\logs\rgl_log_$GamePid.txt"; $limit=(Get-Date).AddSeconds(40)
+while((Get-Process -Id $GamePid -ErrorAction SilentlyContinue) -and (Get-Date) -lt $limit -and -not (Select-String -Path $game -SimpleMatch 'ValidMaterials.xml' -Quiet -ErrorAction SilentlyContinue)){ Start-Sleep -Milliseconds 150 }
 while(Get-Process -Id $GamePid -ErrorAction SilentlyContinue){
   # Windows does not reliably save an unmute made after the game has closed: do it while the game is still alive, as the test quits
   if(-not $open -and $seen -and $sl -and (Test-Path $sl) -and ((Get-Content $sl -Tail 1) -match '  (quit|restart|NO MODEL closing)')){ Say "unmuted before closing: $([Quiet]::Set($GamePid,$false,$false)); now $([Quiet]::Get($GamePid))"; $open=$true }
