@@ -16,6 +16,7 @@ What the player notices, newest on top.
 - 1 build makes 1 model. "Try again as a new model" copies the photos, and "Save as a copy" copies a finished model (2026-12-23)
 - FaceLab button on every person's encyclopedia page: give them or yourself a model, change its final appearance, and take it back at any time (2026-12-23)
 - Fixed: changing the final appearance in a campaign crashed the game when the encyclopedia was opened from the clan screen or another panel (2026-12-24)
+- Fixed: with Windows display scaling (125%, 150%), the game shrank into a corner of the screen when FaceLab showed its first picture (2026-12-24)
 - "Final touches" is now called "Customize final appearance" (2026-12-24)
 - New method "Photo skin 4", preselected: photos in different light give 1 even skin with far fewer stains and patches, cleaner nostrils, and no white notch at the eye corner. Dark beards and drawn eyeliner stay. "Photo skin 3" can still be picked, 1 click to the right (2026-12-24)
 - New method "Photo skin 3": no more red eye corners, eyeballs stay behind the lids, no second ear painted on the cheek, less painted shine. The upper lashes are a little softer. "Photo skin 1" and "2" can still be picked (2026-12-24)

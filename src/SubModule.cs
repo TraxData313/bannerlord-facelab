@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ViewModelCollection.Encyclopedia;
 using TaleWorlds.Core;
@@ -18,11 +19,18 @@ namespace FaceLabClone
 
         protected override void OnSubModuleLoad()
         {
-            base.OnSubModuleLoad(); _auto = Environment.GetEnvironmentVariable("FACELAB_OPEN") == "1"; Environment.SetEnvironmentVariable("FACELAB_OPEN", null); if (_auto) HomeScreen.Person = Environment.GetEnvironmentVariable("FACELAB_PERSON"); Environment.SetEnvironmentVariable("FACELAB_PERSON", null);
+            base.OnSubModuleLoad(); KeepScreenSize(); _auto = Environment.GetEnvironmentVariable("FACELAB_OPEN") == "1"; Environment.SetEnvironmentVariable("FACELAB_OPEN", null); if (_auto) HomeScreen.Person = Environment.GetEnvironmentVariable("FACELAB_PERSON"); Environment.SetEnvironmentVariable("FACELAB_PERSON", null);
             try { Installer.ReadLoaded(); Installer.Sync(); Installer.Starting(); Models.Load(); } catch (Exception e) { Setup.Log("start: " + e); }
             Module.CurrentModule.AddInitialStateOption(new InitialStateOption("FaceLabClone", new TextObject("{=!}FaceLab"), 4000, HomeScreen.Open, () => (false, null)));
             var d = Environment.GetEnvironmentVariable("FACELAB_TEST"); if (!string.IsNullOrEmpty(d) && Directory.Exists(d)) { CampaignTest.Protect(); _test = new Test(d, _auto); }
         }
+
+        // The game doesn't know about the scaling of Windows (125%, 150%), so Windows enlarges it to the full screen. The first picture we load with WPF would tell Windows that this process does
+        // the scaling itself: the enlarging stops and the game shrinks into a corner. Fixing the present mode before that keeps it. If it's already fixed, Windows refuses and nothing changes.
+        [DllImport("shcore.dll")] private static extern int GetProcessDpiAwareness(IntPtr process, out int mode);
+        [DllImport("shcore.dll")] private static extern int SetProcessDpiAwareness(int mode);
+        internal static int ScreenMode() => GetProcessDpiAwareness(IntPtr.Zero, out var m) == 0 ? m : -1;
+        private static void KeepScreenSize() { try { var m = ScreenMode(); if (m >= 0) Setup.Log($"screen mode {m}, kept: 0x{SetProcessDpiAwareness(m):x}"); } catch (Exception e) { Setup.Log("screen mode: " + e.Message); } }
 
         protected override void OnBeforeInitialModuleScreenSetAsRoot() { base.OnBeforeInitialModuleScreenSetAsRoot(); Installer.Started(); GuardExit(); }
 
