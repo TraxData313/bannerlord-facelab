@@ -4,6 +4,7 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
+- New models made with Photo skin 4: the forehead no longer pokes through the hair, and the eyes look straight ahead instead of a little up (2026-12-24)
 - First version: a FaceLab entry in the main menu makes a character from a few photos in 2 to 5 minutes (2026-12-23)
 - 3 tabs: Downloads, Photos to 3D, How it works. A line at the bottom always says what comes next (2026-12-23)
 - Every build shows its 8 steps live, with pictures, explanation, technical details and seconds (2026-12-23)
