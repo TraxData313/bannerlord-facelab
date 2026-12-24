@@ -6,7 +6,7 @@ import os,sys,struct,shutil
 if __name__=='__main__': sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import *
 ON=os.environ.get('FACELAB_SHINE','1')!='0'      # the one switch
-SOFT=float(os.environ.get('FACELAB_SHINE_SOFT','0'))      # 0 = the map of the game as it is; up to 1 = weaker on the nose, the brows and the beard
+SOFT=float(os.environ.get('FACELAB_SHINE_SOFT','0.5'))      # 0 = the map of the game as it is; up to 1 = weaker on the nose, the brows and the beard
 TX=bytes.fromhex('cbcb74c91c5ff6499a322b5b6c92c2e8'); MT=bytes.fromhex('9313b01d0269194f83bab37a39830717'); SLOT=4; BACKUP='head_without_shine.tpac'
 def read(f):
     b=open(f,'rb').read(); assert b[:4]==b'TPAC'; n,size=struct.unpack_from('<II',b,0x18); q=0x24; I=[]
@@ -32,7 +32,7 @@ def gentle(M,skin,s):
     from PIL import Image; import cv2
     A=M.astype(np.float32); n=A.shape[0]; y,x=np.mgrid[:n,:n].astype(np.float32)*512/n; blur=lambda a,r:cv2.GaussianBlur(a,(0,0),r*n/512); sm=lambda t:np.clip(t,0,1)**2*(3-2*np.clip(t,0,1))
     face=sm((1-np.hypot((x-265)/215,(y-280)/165))/.25); nose=sm((1-np.hypot((x-265)/48,(y-290)/75))/.6); L=np.asarray(Image.fromarray(skin).convert('L').resize((n,n),Image.LANCZOS)).astype(np.float32)
-    ref=cv2.medianBlur(cv2.resize(L,(128,128),interpolation=cv2.INTER_AREA).astype(np.uint8),41); ref=cv2.resize(ref.astype(np.float32),(n,n)); hair=blur(sm((ref-L-14)/40),1.5)      # darker than the skin around it: brows, stubble, moles
+    ref=cv2.medianBlur(cv2.resize(L,(128,128),interpolation=cv2.INTER_AREA).astype(np.uint8),41); ref=cv2.resize(ref.astype(np.float32),(n,n)); hair=blur(sm((ref-L-14)/40),1.5)*(1-sm((1-np.hypot((x-257)/75,(y-381)/36))/.35))      # darker than the skin around it: brows, stubble, moles. The lips keep their shine
     for c in(0,1):
         a=A[...,c]; m=np.median(a[face>.9]); low=blur(a,9); a=a-s*np.maximum(low-m,0)*face; A[...,c]=a*(1-.7*s*hair*face)*(1-(.5 if c==0 else .25)*s*nose)
     return np.clip(A+.5,0,255).astype(np.uint8),hair*face
@@ -69,7 +69,7 @@ def add(f,soft=None,keep=False):
     I=sorted(I+[T],key=lambda r:r['guid']); save(f,head,I,keep); return f'shine map of the game ({sex}) added'+(f', {soft:.0%} softer on nose, brows and beard' if soft else '')
 def save(f,head,I,keep):
     t=f+'.new'; write(t,head,I); read(t); b=os.path.join(os.path.dirname(f),BACKUP)
-    if keep and not os.path.exists(b): shutil.copy2(f,b)
+    if keep and not os.path.exists(b): write(b+'.new',*(lambda h,J:(h,strip(J)))(*read(f))); os.replace(b+'.new',b)      # a head built with the shine gets a backup really without it
     os.replace(t,f)
 def after_build(f):
     """for run_method.py: never stops a build. Returns what to write in the log"""
