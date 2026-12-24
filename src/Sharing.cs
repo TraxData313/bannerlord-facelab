@@ -36,10 +36,11 @@ namespace FaceLabClone
         internal class Plan { public SharedModel M; public Face Here; public Twice Do; }
 
         // ---- out
+        /// <summary>A picture of the model alone. Most pictures of the steps also show a photo, and that must not get into a file without the player knowing. "From the front" is the finished head, "From the file" what came with a shared model.</summary>
         internal static string PictureOf(Head h)
         {
             var f = Path.Combine(h.Folder, "in_game_front.png"); if (File.Exists(f)) return f;
-            try { var s = Path.Combine(h.Folder, "stages.json"); return !File.Exists(s) ? null : JArray.Parse(File.ReadAllText(s)).Reverse().SelectMany(x => (x["pictures"] as JArray ?? new JArray()).Reverse()).Select(x => Path.GetFullPath(Path.Combine(h.Folder, (string)x["file"] ?? ""))).FirstOrDefault(x => Paths.Inside(x, h.Folder) && File.Exists(x)); } catch (Exception) { return null; }
+            try { var s = Path.Combine(h.Folder, "stages.json"); return !File.Exists(s) ? null : JArray.Parse(File.ReadAllText(s)).Reverse().SelectMany(x => x["pictures"] as JArray ?? new JArray()).Where(x => ((string)x["caption"] ?? "").StartsWith("From the f", StringComparison.Ordinal)).Select(x => Path.GetFullPath(Path.Combine(h.Folder, (string)x["file"] ?? ""))).FirstOrDefault(x => Paths.Inside(x, h.Folder) && File.Exists(x)); } catch (Exception) { return null; }
         }
         private static ShareFile.Source Of(Face f, bool photos, bool steps, bool backup) { var h = f.Head(); return new ShareFile.Source { Name = f.Name, Female = f.Female, Made = backup ? f.MadeText : "", Head = h?.Folder, Picture = h == null ? null : PictureOf(h), Photos = photos ? f.Photos() : new List<string>(), Steps = steps }; }
         internal static void Share(Face f, string file, bool photos, bool steps, string by, string version, Func<string, float, bool> say) => ShareFile.Write(file, new List<ShareFile.Source> { Of(f, photos, steps, false) }, false, by, version, new GamePack(Game), p => Jpeg(p, 0, 92), Preview, _ => say($"Writing {f.Name}...", .3f));
