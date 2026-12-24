@@ -133,11 +133,11 @@ namespace FaceLabClone
             catch (Exception) { }
             if (_follow && ShowLive) _shot = _shots.Count - 1; else if (was != _shots.Count && !ShowLive) _shot = LastWithPicture; else _shot = old; _shot = Math.Max(0, Math.Min(_shot, _shots.Count - 1)); FillStages();
         }
-        // the last step is not made by the method: it comes from the final touches
+        // the last step is not made by the method: it comes from Customize final appearance
         private static JObject InGame(string folder)
         {
             var p = new JArray(); for (var i = 0; i < Snap.Files.Length; i++) if (File.Exists(Path.Combine(folder, Snap.Files[i]))) p.Add(new JObject { ["file"] = Snap.Files[i], ["caption"] = i == 0 ? "In the game, from the front" : "In the game, turned halfway" });
-            return new JObject { ["title"] = "In the game", ["small"] = p.Count > 0 ? "" : "not yet", ["what"] = p.Count > 0 ? "The character as you last saved it in the final touches, with hair, body and the light of the game. Each Save makes new pictures." : "Open the final touches and press Save. FaceLab then takes a picture of the character in the game, with hair and body, and shows it here.", ["tech"] = "A screenshot of the game's own face screen, always from the same place and with the same size of the head.", ["pictures"] = p };
+            return new JObject { ["title"] = "In the game", ["small"] = p.Count > 0 ? "" : "not yet", ["what"] = p.Count > 0 ? "The character as you last saved it in Customize final appearance, with hair, body and the light of the game. Each Save makes new pictures." : "Press Customize final appearance, then Save. FaceLab then takes a picture of the character in the game, with hair and body, and shows it here.", ["tech"] = "A screenshot of the game's own face screen, always from the same place and with the same size of the head.", ["pictures"] = p };
         }
         private int LastWithPicture => Math.Max(0, _shots.Count == 0 ? 0 : _shots.FindIndex(x => x.Stage == _shots[_shots.Count - 1].Stage));
         private int StageNow => _shots.Count == 0 ? _stages.Count - 1 : _shots[_shot].Stage;
@@ -169,7 +169,7 @@ namespace FaceLabClone
         private List<Face> _waiting = new List<Face>(); private bool _armed; private bool Busy => Building || Setup.Running; private string BusyWith => Building ? Builder.For.Name : "the download";
         private string RestartButton => !Busy ? "Restart the game now" : _armed ? "Don't restart by itself" : "Restart when " + BusyWith + " is finished";
         private void RestartOrWait() { if (!Busy) { Restart.Now(_face?.Folder); return; } _armed = !_armed; Refresh(); }
-        [DataSourceProperty] public bool WaitsForRestart => HasHead && !Head.InGame; [DataSourceProperty] public string RestartText => !WaitsForRestart ? "" : $"{_face.Name} is finished, but the game reads new models only while it starts. " + (!Busy ? "Restart it, and FaceLab opens again right here. Then you can open the final touches." : _armed ? $"The game restarts by itself as soon as {BusyWith} is finished. Stay on this screen until then." : $"A restart now would stop {BusyWith}, so it has to wait for that. Press the button, and the game restarts by itself.") + (_waiting.Count > 1 ? $" 1 restart is enough for all {_waiting.Count} waiting models." : "");
+        [DataSourceProperty] public bool WaitsForRestart => HasHead && !Head.InGame; [DataSourceProperty] public string RestartText => !WaitsForRestart ? "" : $"{_face.Name} is finished, but the game reads new models only while it starts. " + (!Busy ? "Restart it, and FaceLab opens again right here. Then you can customize the final appearance." : _armed ? $"The game restarts by itself as soon as {BusyWith} is finished. Stay on this screen until then." : $"A restart now would stop {BusyWith}, so it has to wait for that. Press the button, and the game restarts by itself.") + (_waiting.Count > 1 ? $" 1 restart is enough for all {_waiting.Count} waiting models." : "");
         [DataSourceProperty] public string RestartLabel => RestartButton; public void ExecuteRestart() => RestartOrWait();
         private bool NoDownloads => NeedsDownload && !Fetching;
         [DataSourceProperty] public string NextText =>
@@ -178,11 +178,11 @@ namespace FaceLabClone
             : _tab == 3 ? "Ready to start? Go to Photos to 3D."
             : Building && LiveHere ? _armed ? $"The game restarts by itself as soon as {_face.Name} is finished. Stay on this screen until then." : _waiting.Count > 0 ? $"{_face.Name} is being built. {(_waiting.Count == 1 ? _waiting[0].Name + " is" : _waiting.Count + " models are")} finished and can be opened after a restart." : $"{_face.Name} is being built. You can close FaceLab and play on. If you exit the game, the build stops."
             : _face == null ? "Press New model to begin."
-            : _head != null ? !_head.InGame ? _armed ? $"The game restarts by itself as soon as {BusyWith} is finished." : $"{_face.Name} needs 1 restart of the game before you can open the final touches." : $"{_face.Name} is ready. Open the final touches, or give the model to somebody in a campaign."
+            : _head != null ? !_head.InGame ? _armed ? $"The game restarts by itself as soon as {BusyWith} is finished." : $"{_face.Name} needs 1 restart of the game before you can customize the final appearance." : $"{_face.Name} is ready. Customize the final appearance, or give the model to somebody in a campaign."
             : _photos.Count == 0 ? $"Add 5 to 8 sharp photos of {_face.Name}. Photo guide shows which ones work." : NeedsDownload ? "The photos are in. Building needs the downloads first." : Building ? "Another model is being built. This one can be built after it." : $"The photos are in. Press {CloneText}.";
-        [DataSourceProperty] public string NextButton => NoDownloads && _tab == 0 ? "" : NoDownloads && _head == null ? "Go to Downloads" : _tab == 0 || _tab == 3 ? "Next: Photos to 3D" : _face == null ? "" : Building && LiveHere ? _waiting.Count > 0 ? RestartButton : "" : _head != null ? _head.InGame ? "Open the final touches" : RestartButton : NeedsDownload ? "Go to Downloads" : "";
+        [DataSourceProperty] public string NextButton => NoDownloads && _tab == 0 ? "" : NoDownloads && _head == null ? "Go to Downloads" : _tab == 0 || _tab == 3 ? "Next: Photos to 3D" : _face == null ? "" : Building && LiveHere ? _waiting.Count > 0 ? RestartButton : "" : _head != null ? _head.InGame ? "Customize final appearance" : RestartButton : NeedsDownload ? "Go to Downloads" : "";
         [DataSourceProperty] public bool HasNext => NextButton != "";
-        public void ExecuteNextStep() { var b = NextButton; if (b == RestartButton) { RestartOrWait(); return; } switch (b) { case "": return; case "Open the final touches": ExecuteSee(); return; case "Go to Downloads": Tab(0); return; default: Tab(1); return; } }
+        public void ExecuteNextStep() { var b = NextButton; if (b == RestartButton) { RestartOrWait(); return; } switch (b) { case "": return; case "Customize final appearance": ExecuteSee(); return; case "Go to Downloads": Tab(0); return; default: Tab(1); return; } }
 
         // ---- left: the people
         private bool? Who => _tab == 1 ? _female : (bool?)null; [DataSourceProperty] public string Accent => Tint.Accent(Who); [DataSourceProperty] public string Light => Tint.Light(Who); [DataSourceProperty] public string Deep => Tint.Deep(Who);
@@ -206,7 +206,7 @@ namespace FaceLabClone
         [DataSourceProperty] public string InputsText => $"Inputs ({_photos.Count})"; [DataSourceProperty] public string OutputsText => _shots.Count > 0 && _outputs ? $"Outputs ({_shots.Count})" : "Outputs";
         private string Raw => _outputs ? (_shots.Count == 0 || _stageOnly >= 0 ? "" : _shots[_shot].File) : _photos.Count == 0 ? "" : Thumbs.Of(_photos[_photo]);
         [DataSourceProperty] public string Picture => Raw == "?" ? "" : Raw; [DataSourceProperty] public bool HasPicture => Picture != "";
-        [DataSourceProperty] public string Empty => HasPicture || _face == null ? "" : _outputs ? _stageOnly >= 0 ? (string)St?["small"] == "not yet" ? "The picture comes when you press Save in the final touches." : "This step has no picture." : Building && LiveHere ? "The first picture comes in a few seconds." : _head == null ? "Nothing is built yet." : "This model has no step pictures." : _photos.Count == 0 ? "Add photos of " + _face.Name + ".\n\n" + Tips : Raw == "?" ? "This picture can't be shown." : "Loading the picture...";
+        [DataSourceProperty] public string Empty => HasPicture || _face == null ? "" : _outputs ? _stageOnly >= 0 ? (string)St?["small"] == "not yet" ? "The picture comes when you press Save in Customize final appearance." : "This step has no picture." : Building && LiveHere ? "The first picture comes in a few seconds." : _head == null ? "Nothing is built yet." : "This model has no step pictures." : _photos.Count == 0 ? "Add photos of " + _face.Name + ".\n\n" + Tips : Raw == "?" ? "This picture can't be shown." : "Loading the picture...";
         [DataSourceProperty] public string Caption => _outputs ? (_shots.Count == 0 || _stageOnly >= 0 ? "" : $"{_shot + 1} of {_shots.Count}:  {_shots[_shot].Caption}") : _photos.Count == 0 ? "" : $"{_photo + 1} of {_photos.Count}:  {Path.GetFileName(_photos[_photo])}";
         [DataSourceProperty] public bool CanTurn => (_outputs ? _shots.Count : _photos.Count) > 1;
         private void Turn(int d) { if (_outputs) { if (_shots.Count == 0) return; _stageOnly = -1; _shot = (_shot + d + _shots.Count) % _shots.Count; _follow = ShowLive && _shot == _shots.Count - 1; FillStages(); } else if (_photos.Count > 0) _photo = (_photo + d + _photos.Count) % _photos.Count; Refresh(); }
@@ -214,7 +214,7 @@ namespace FaceLabClone
 
         // ---- the steps
         [DataSourceProperty] public MBBindingList<RowVM> Stages { get; } = new MBBindingList<RowVM>(); private JToken St => StageShown >= 0 && StageShown < _stages.Count ? _stages[StageShown] : null; [DataSourceProperty] public bool HasStage => _outputs && St != null;
-        [DataSourceProperty] public string StageTitle => St == null ? "" : $"Step {StageShown + 1}: {St["title"]}"; [DataSourceProperty] public string StageWhat => ((string)St?["what"] ?? "").Replace(" Restart the game to see it in 3D with hair, or to give it to a character.", CanSee && !ShowLive ? " Final touches shows it in 3D with hair." : " After a restart you can see it in 3D with hair."); [DataSourceProperty] public string StageTech => (string)St?["tech"] ?? "";
+        [DataSourceProperty] public string StageTitle => St == null ? "" : $"Step {StageShown + 1}: {St["title"]}"; [DataSourceProperty] public string StageWhat => ((string)St?["what"] ?? "").Replace(" Restart the game to see it in 3D with hair, or to give it to a character.", CanSee && !ShowLive ? " Customize final appearance shows it in 3D with hair." : " After a restart you can see it in 3D with hair."); [DataSourceProperty] public string StageTech => (string)St?["tech"] ?? "";
         [DataSourceProperty] public string StageValues => St?["values"] is JArray v && v.Count > 0 ? string.Join("\n", v.Select(x => (string)x)) : "";
         [DataSourceProperty] public bool HasValues => StageValues != "";
 
@@ -258,7 +258,7 @@ namespace FaceLabClone
         internal void Delete(Face f) { var e = Manage.ToBin(f.Folder, Paths.Faces); Installer.Sync(); Models.Load(); Load(); Outputs(_head != null); Say(e ?? f.Name + " is in the Recycle Bin."); }
 
         [DataSourceProperty] public bool IsPhotosFace => IsPhotos && HasFace && !IsGuide; [DataSourceProperty] public bool ShowNobody => IsModels && NoFace && !IsGuide;
-        [DataSourceProperty] public string TouchState => !CanSee ? "" : File.Exists(Path.Combine(_head.Folder, "look.xml")) ? "Your final touches are saved in this model." : "This model still looks the way it came out of the photos.";
+        [DataSourceProperty] public string TouchState => !CanSee ? "" : File.Exists(Path.Combine(_head.Folder, "look.xml")) ? "Your final appearance is saved in this model." : "This model still looks the way it came out of the photos.";
         public void ExecuteOpenFace() { if (_face != null) Paths.Show(_face.Folder); } public void ExecuteOpenMethods() => Paths.Show(M?.Folder ?? Paths.Module);
         [DataSourceProperty] public string Said => _said;
 

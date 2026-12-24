@@ -13,7 +13,7 @@ using Path = System.IO.Path;
 
 namespace FaceLabClone
 {
-    /// <summary>The last step of a model: 2 pictures of the character the way the game shows it. They are taken with each Save of the final touches, always from the same place and with the same size of the head, so models can be compared.</summary>
+    /// <summary>The last step of a model: 2 pictures of the character the way the game shows it. They are taken with each Save of the final appearance, always from the same place and with the same size of the head, so models can be compared.</summary>
     internal static class Snap
     {
         private const BindingFlags F = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic; private const float Half = .5f, Side = .5f /* metres of the picture */; private const double Limit = 8;

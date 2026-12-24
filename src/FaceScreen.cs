@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using SandBox.GauntletUI.Map;
 using TaleWorlds.Core;
+using TaleWorlds.Engine;
 using TaleWorlds.Engine.GauntletUI;
 using TaleWorlds.InputSystem;
 using TaleWorlds.Library;
@@ -15,7 +17,7 @@ using TaleWorlds.ScreenSystem;
 
 namespace FaceLabClone
 {
-    /// <summary>Final touches: the game's own face screen with our tabs and photos around it. From the main menu it runs on top of Custom Battle (no campaign, no save) and leaves back to FaceLab. In a campaign it opens over the map.
+    /// <summary>Customize final appearance: the game's own face screen with our tabs and photos around it. From the main menu it runs on top of Custom Battle (no campaign, no save) and leaves back to FaceLab. In a campaign it opens over the map.
     /// Its Done button is called Save here and writes into the model.</summary>
     internal static class FaceScreen
     {
@@ -28,14 +30,26 @@ namespace FaceLabClone
         internal static BodyProperties Current(object v) { var g = v.GetType().GetProperty("BodyGen", F).GetValue(v); return (BodyProperties)g.GetType().GetField("CurrentBodyProperties", F).GetValue(g); }
         internal static bool Changed { get { var v = View; return v != null && _ready == v && (_changed || Current(v).ToString() != _opened); } }
 
-        /// <summary>Opens a model from the main menu. fresh: with the look the method made, without the final touches.</summary>
+        /// <summary>Opens a model from the main menu. fresh: with the look the method made, without what was changed here.</summary>
         internal static void Show(Model m, bool fresh = false) { if (m == null) return; _want = m; _fresh = fresh; _session = true; _map = false; if (Game.Current == null) MBGameManager.StartNewGame(new CustomGameManager()); }
 
         /// <summary>Opens a model for somebody in a campaign, over the map. give: what else happens with a saved look; after: when the screen is closed.</summary>
         internal static void ShowFor(string whom, BasicCharacterObject c, Model m, BodyProperties p, Action<BodyProperties> give, Action after)
         {
-            if (Open) return; Shown = m; Whom = whom; _give = give; _after = after; _map = true; _changed = false; ScreenManager.PushScreen(ViewCreator.CreateMBFaceGeneratorScreen(Models.Character(m, c, Models.Grown(p), Pressed)));
+            if (Open) return; if (!Sleep()) { InformationManager.DisplayMessage(new InformationMessage("Please open the encyclopedia from the map for this.")); after?.Invoke(); return; }
+            try { var s = ViewCreator.CreateMBFaceGeneratorScreen(Models.Character(m, c, Models.Grown(p), Pressed)); Shown = m; Whom = whom; _give = give; _after = after; _map = true; _changed = false; ScreenManager.PushScreen(s); } catch (Exception) { Wake(); throw; }
         }
+
+        // The bar at the bottom of the map listens for its own keys (clan, party, inventory...) on whatever screen is on top while one of those panels is open below. The face screen doesn't know these keys, and the game crashes.
+        // So the bar gets no panels to look after while the face screen is open: it then sleeps, the same way as when the face screen is opened from the map
+        private static readonly FieldInfo Panels = typeof(GauntletMapBarGlobalLayer).GetField("_mapNavigationHandler", F); private static object _bar, _panels;
+        private static bool Sleep()
+        {
+            Wake(); var all = typeof(ScreenManager).GetField("_globalLayers", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null) as System.Collections.IEnumerable; _bar = all?.OfType<GauntletMapBarGlobalLayer>().FirstOrDefault();
+            if (_bar == null || Panels == null) { _bar = null; return ScreenManager.TopScreen is SandBox.View.Map.MapScreen; }
+            _panels = Panels.GetValue(_bar); Panels.SetValue(_bar, null); return true;
+        }
+        private static void Wake() { if (_bar != null && Panels.GetValue(_bar) == null) Panels.SetValue(_bar, _panels); _bar = _panels = null; }
 
         // the game calls this when Save (its Done button) is pressed. Right after it, it throws the character away and closes the screen. The character is kept for the pictures, and the screen closes after them
         private static void Pressed(BodyProperties p) { if (!Snap.Running) Write(p); Hide(); }
@@ -52,7 +66,7 @@ namespace FaceLabClone
         internal static void Ask(Action go)
         {
             if (Snap.Running) return; if (!Changed) { go(); return; }
-            InformationManager.ShowInquiry(new InquiryData("Save the final touches?", $"You changed {Shown.Label}. Without saving, the changes are lost.", true, true, "Save", "Don't save", () => { SaveNow(); Snap.Start(View, Shown.Folder, go); }, go));
+            InformationManager.ShowInquiry(new InquiryData("Save this appearance?", $"You changed {Shown.Label}. Without saving, the changes are lost.", true, true, "Save", "Don't save", () => { SaveNow(); Snap.Start(View, Shown.Folder, go); }, go));
         }
         // The arrow and the Escape key. The game throws the character away right after this, also the one it is just redrawing after a slider was moved, and crashes if the screen then stays open.
         // So while the question is open, all of that is hidden from it for this 1 moment and put back in the next frame
@@ -74,8 +88,8 @@ namespace FaceLabClone
 
         internal static void Tick()
         {
-            if (Game.Current == null) return; PutBack(); Snap.Tick();
-            if (_map) { if (Open) Prepare(); else { _map = false; _ready = null; var a = _after; _after = null; a?.Invoke(); } return; }
+            if (Game.Current == null) { Wake(); return; } PutBack(); Snap.Tick();
+            if (_map) { if (Open) Prepare(); else { _map = false; _ready = null; Wake(); if (!(ScreenManager.TopScreen is SandBox.View.Map.MapScreen)) LoadingWindow.DisableGlobalLoadingWindow(); /* the inventory would keep the loading picture forever */ var a = _after; _after = null; a?.Invoke(); } return; }
             if (!_session) return;
             if (Open) { if (_want != null) { ScreenManager.PopScreen(); return; } Prepare(); return; }
             if (!(ScreenManager.TopScreen is CustomBattleScreen)) return;
@@ -117,7 +131,7 @@ namespace FaceLabClone
         [DataSourceProperty] public string Accent => Tint.Accent(Now.Female); [DataSourceProperty] public string Light => Tint.Light(Now.Female);
         private static Model Now => FaceScreen.Shown;
         [DataSourceProperty] public bool HasTabs => !FaceScreen.InCampaign;
-        [DataSourceProperty] public string Title => FaceScreen.InCampaign ? "Final touches for " + FaceScreen.Whom : "Final touches";
+        [DataSourceProperty] public string Title => FaceScreen.InCampaign ? "Final appearance of " + FaceScreen.Whom : "Customize final appearance";
         [DataSourceProperty] public string Current => Now.Label + (HasTabs ? IsOpen ? "   ^" : "   v" : "");
         [DataSourceProperty] public bool IsOpen { get => _open; set { if (value != _open) { _open = value; OnPropertyChangedWithValue(value, "IsOpen"); OnPropertyChanged("Current"); } } }
         [DataSourceProperty] public string Hint => "Hair, beard, body, height, age, voice and face, all with the controls on the right. " + (FaceScreen.InCampaign ? $"Save keeps it in the model {Now.Label} and on {FaceScreen.Whom}." : "Save keeps everything in this model.");
@@ -133,7 +147,7 @@ namespace FaceLabClone
         public void ExecutePrevious() => Turn(-1); public void ExecuteNext() => Turn(1);
         internal void Go(Model m) { IsOpen = false; if (m.Id != Now.Id) FaceScreen.Ask(() => FaceScreen.Show(Models.Find(m.Id))); }
         [DataSourceProperty] public string BackText => "<   Back to " + Now.Label; public void ExecuteBack() => FaceScreen.Leave();
-        public void ExecuteFresh() => InformationManager.ShowInquiry(new InquiryData("Remove all final touches?", $"{Now.Label} is shown again the way it came out of the photos. It is only kept when you press Save.", true, true, "Show it", "Cancel", () => FaceScreen.Show(Now, true), null));
+        public void ExecuteFresh() => InformationManager.ShowInquiry(new InquiryData("Go back to the first appearance?", $"{Now.Label} is shown again the way it came out of the photos. It is only kept when you press Save.", true, true, "Show it", "Cancel", () => FaceScreen.Show(Now, true), null));
         public void ExecuteCopy() => InformationManager.ShowTextInquiry(new TextInquiryData("Save as a copy", $"A new model with the same photos, the same head and what you see now. {Now.Label} stays as it was last saved.", true, true, "Save the copy", "Cancel", Copy, null, false, s => Tuple.Create(Face.NameProblem(s, Now.Female) == null, Face.NameProblem(s, Now.Female) ?? ""), "", Now.Face.NextName()));
         internal void Copy(string s)
         {

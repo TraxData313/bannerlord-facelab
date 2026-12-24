@@ -2,7 +2,7 @@
 
 Turn photos of a person into a head in Mount & Blade II: Bannerlord, without leaving the game.
 
-You add a few photos, press one button, and watch 8 steps turn them into a head with its own shape and its own skin. Then you give the hair and the body your final touches, and hand the whole character to any lord, lady or companion in your campaign, or to yourself.
+You add a few photos, press one button, and watch 8 steps turn them into a head with its own shape and its own skin. Then you customize the final appearance, hair and body included, and hand the whole character to any lord, lady or companion in your campaign, or to yourself.
 
 ![The 8 steps, from the photos to the finished head](docs/steps.jpg)
 
@@ -29,8 +29,8 @@ The line at the bottom always says what comes next.
 1. **Downloads.** Press **Download everything**.
 2. **Photos to 3D.** Press **New model**, give it a name, add photos of 1 person and press **Clone her** or **Clone him**. It takes 2 to 5 minutes, more photos take longer. Under **Outputs** every step appears as soon as it is done.
    Not happy? **Try again as a new model** copies the photos, so you can change them and build another one beside it.
-3. **Restart, then Final touches.** The game reads new models only while it starts, so press **Restart the game now**. If another model is still being built, the button lets the game restart by itself at the end. FaceLab opens again on your model, and there **Final touches** opens the character screen of the game for hair, beard, body, height, age, voice and face. The clothes button switches to simple clothes that show the neck and the shape of the body. **Save** keeps all of it in the model, and **Back to** your model closes the screen.
-4. **In a campaign**, open anybody in the encyclopedia and press **FaceLab** to give them the model. The final touches open there too. **Back to the own look** undoes it.
+3. **Restart, then Customize final appearance.** The game reads new models only while it starts, so press **Restart the game now**. If another model is still being built, the button lets the game restart by itself at the end. FaceLab opens again on your model, and there **Customize final appearance** opens the character screen of the game for hair, beard, body, height, age, voice and face. The clothes button switches to simple clothes that show the neck and the shape of the body. **Save** keeps all of it in the model, and **Back to** your model closes the screen.
+4. **In a campaign**, open anybody in the encyclopedia and press **FaceLab** to give them the model. **Customize final appearance** is there too. **Back to the own look** undoes it.
 
 ### Which photos work best
 
@@ -70,7 +70,7 @@ Good places to start if you want to make the method better:
 - **An edge on the chest**, where the head of the model meets the body of the game.
 - **The nostrils**: the painted ones can land beside the real openings.
 - **Hair in the skin.** Hair over the forehead or the brows can get painted in, as a scar or a dark smear.
-- **Hair, beard, eye and skin colour are guesses.** Red hair can come out brown. Change them in the final touches.
+- **Hair, beard, eye and skin colour are guesses.** Red hair can come out brown. Change them in Customize final appearance.
 
 And in the app:
 

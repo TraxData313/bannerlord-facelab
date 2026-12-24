@@ -9,11 +9,11 @@ using TaleWorlds.Core;
 
 namespace FaceLabClone
 {
-    /// <summary>A finished model the running game knows = the whole character: head and skin from the photos, and the final touches (hair, beard, body, height, age, voice, face sliders).</summary>
+    /// <summary>A finished model the running game knows = the whole character: head and skin from the photos, and the final appearance (hair, beard, body, height, age, voice, face sliders).</summary>
     public class Model
     {
         public Face Face; public Head Head; public string Id => Face.Folder; public string Label => Face.Name; public string Race => Head.Race; public bool Female => Face.Female; public string Folder => Head.Folder;
-        /// <summary>The final touches, or null while there are none.</summary>
+        /// <summary>The final appearance, or null while there is none.</summary>
         public BodyProperties? Look;
     }
 
@@ -28,20 +28,20 @@ namespace FaceLabClone
         // below this age the game swaps in its own child heads
         internal static BodyProperties Grown(BodyProperties p) { var y = p.DynamicProperties; return y.Age >= MinAge ? p : new BodyProperties(new DynamicBodyProperties(MinAge, y.Weight, y.Build), p.StaticProperties); }
 
-        /// <summary>Saves the final touches into the model. The look before stays beside it as look.xml.before.</summary>
+        /// <summary>Saves the final appearance into the model. The look before stays beside it as look.xml.before.</summary>
         public static void SaveLook(string folder, BodyProperties p)
         {
             var f = Path.Combine(folder, LookFile); new XElement("Look", XElement.Parse(Grown(p).ToString())).Save(f + ".new"); if (File.Exists(f)) File.Replace(f + ".new", f, f + ".before"); else File.Move(f + ".new", f); Load();
         }
 
-        /// <summary>The whole look of a model: the saved final touches, or what the method chose.</summary>
+        /// <summary>The whole look of a model: the saved final appearance, or what the method chose.</summary>
         public static bool Values(Model m, out BodyProperties p, bool generated = false)
         {
             p = default; if (m == null) return false; if (m.Look != null && !generated) { p = m.Look.Value; return true; }
             try { var j = JObject.Parse(File.ReadAllText(Path.Combine(m.Folder, "version.json"))); return BodyProperties.FromString(new XElement("BodyProperties", new XAttribute("version", "4"), new XAttribute("age", (string)j["age"]), new XAttribute("weight", (string)j["weight"]), new XAttribute("build", (string)j["build"]), new XAttribute("key", (string)j["key"])).ToString(), out p); } catch (Exception) { return false; }
         }
 
-        /// <summary>A copy of a finished model under a new name, with its own final touches. Both use the same head.</summary>
+        /// <summary>A copy of a finished model under a new name, with its own final appearance. Both use the same head.</summary>
         public static Face Copy(Model m, string name, BodyProperties p)
         {
             var f = Face.Create(name, m.Female); var to = Path.Combine(f.Versions, Path.GetFileName(m.Folder)); foreach (var x in m.Face.Photos()) File.Copy(x, Path.Combine(f.Inputs, Path.GetFileName(x)));

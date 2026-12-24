@@ -56,7 +56,7 @@ namespace FaceLabClone
         public void ExecuteClose() { _open = false; Refresh(); }
         public void ExecuteGive() { if (!CanGive) return; _said = WearBehavior.Now?.Give(_h, At) ?? ""; if (_said == "") WearScreen.Reload(_h); else Refresh(); }
         public void ExecuteGiveBack() { _said = WearBehavior.Now?.GiveBack(_h) ?? ""; if (_said == "") WearScreen.Reload(_h); else Refresh(); }
-        /// <summary>The final touches, here in the campaign: starts from what this person looks like now when they wear the model, else from the model.</summary>
+        /// <summary>The final appearance, here in the campaign: starts from what this person looks like now when they wear the model, else from the model.</summary>
         public void ExecuteTouch()
         {
             var m = At; var h = _h; if (!CanGive || !Models.Values(m, out var p)) return; if (Worn(m) && WearBehavior.Now?.Missing(h) != true) p = h.BodyProperties;

@@ -42,12 +42,19 @@ namespace FaceLabClone
                 case "c.wait": t.Log("on the map"); return;
                 case "c.who": t.Log(Show(Who(a[1]))); return;
                 case "c.page": Campaign.Current.EncyclopediaManager.GoToLink(Who(a[1]).EncyclopediaLink); t._need = 3; return;
+                case "c.panel":      // the panels of the bottom bar: a page of the encyclopedia can be opened on top of each of them
+                {
+                    var n = MapScreen.Instance.NavigationHandler; switch (a[1]) { case "clan": n.OpenClan(); break; case "party": n.OpenParty(); break; case "inventory": n.OpenInventory(); break; case "character": n.OpenCharacterDeveloper(); break; case "quests": n.OpenQuests(); break; case "kingdom": n.OpenKingdom(); break; }
+                    t._need = 3; return;
+                }
+                case "c.top": t.Log("on top: " + TaleWorlds.ScreenSystem.ScreenManager.TopScreen?.GetType().Name + ", state " + GameStateManager.Current.ActiveState?.GetType().Name + ", loading " + TaleWorlds.Engine.LoadingWindow.IsLoadingWindowActive + ", page " + MapScreen.Instance.EncyclopediaScreenManager.IsEncyclopediaOpen); return;
+                case "c.poppanel": Game.Current.GameStateManager.PopState(); t._need = 3; return;
                 case "c.closepage": MapScreen.Instance.EncyclopediaScreenManager.CloseEncyclopedia(); return;
                 case "c.open": if (WearScreen.Vm == null) { t.Log("NO BUTTON"); return; } WearScreen.Vm.ExecuteOpen(); t.Log("open: " + string.Join("; ", WearScreen.Vm.Rows.Select(x => x.Text + " " + x.Small)) + " | " + WearScreen.Vm.Hint); t._need = 1.5f; return;
                 case "c.pick": WearScreen.Vm.Pick(int.Parse(a[1])); t._need = 1; return;
                 case "c.give": { var h = Who(a[1]); WearScreen.Vm.ExecuteGive(); t.Log("give: " + WearScreen.Vm?.Said + " " + Show(h)); t._need = 4; return; }
                 case "c.back": { var h = Who(a[1]); WearScreen.Vm.ExecuteGiveBack(); t.Log("back: " + WearScreen.Vm?.Said + " " + Show(h)); t._need = 4; return; }
-                case "c.touch": WearScreen.Vm.ExecuteTouch(); t.Log("final touches"); t._need = 5; return;
+                case "c.touch": WearScreen.Vm.ExecuteTouch(); t.Log("final appearance"); t._need = 5; return;
                 case "c.save": if (!a[1].StartsWith(Only)) return; Campaign.Current.SaveHandler.SaveAs(a[1]); t.Log("save " + a[1]); t._need = 12; return;
                 case "c.saved": t.Log("file there: " + new FileDriver().IsSaveGameFileExists(a[1]) + " saving: " + Campaign.Current.SaveHandler.IsSaving); return;
                 case "c.party": { var p = Hero.MainHero.PartyBelongedTo; MapScreen.Instance.FastMoveCameraToMainParty(); t.Log("camera to the party of " + p?.Name); t._need = 4; return; }
