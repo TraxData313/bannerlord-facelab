@@ -31,3 +31,11 @@ def load_vanilla(name,ty=MESH):
     with open(os.path.join(NATIVE_PACK,'core_game.tpac'),'rb') as f:
         for e in r['ents']: f.seek(e['off']); s=e['stored']=f.read(e['st']); e['blob']=bytes(tpac.lz4_decompress(s,e['raw'])) if e['st']<e['raw'] else s
     return r
+def game_picture(name,again=False):
+    """a texture of the player's own game as an RGB array, kept as PNG in the prepared folder. It is made there when it is missing, so older installations get new ones by themselves"""
+    from PIL import Image; p=os.path.join(PREP,'tex',name+'.png')
+    if again or not os.path.exists(p):
+        r=load_vanilla(name,'cbcb74c91c5ff6499a322b5b6c92c2e8'); t=tpac.parse_tex_record(r['rec']+bytes(16),0); t=t[0] if isinstance(t,tuple) else t; pix=r['ents'][0]['blob']; k=0
+        while sum(tpac.mip_bytes(max(1,t['w']>>j),max(1,t['h']>>j),t['format']) for j in range(k,t['mips']))>len(pix): k+=1
+        w,h=t['w']>>k,t['h']>>k; os.makedirs(os.path.dirname(p),exist_ok=True); q=p+f'.{os.getpid()}.png'; Image.fromarray(np.asarray(tpac.decode_blocks(pix[:tpac.mip_bytes(w,h,t['format'])],w,h,t['format'])).astype(np.uint8)).convert('RGB').save(q); os.replace(q,p)
+    return np.array(Image.open(p).convert('RGB'))

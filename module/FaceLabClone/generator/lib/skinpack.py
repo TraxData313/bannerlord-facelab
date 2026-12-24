@@ -11,3 +11,6 @@ def texture(name,img,fmt,usage):
 def material(name,src,tex):
     """vanilla material `src` with slots replaced; tex: slot -> texture guid"""
     r=native(src,HX(MT)); m,_=tpac.parse_mtl(r['rec']+bytes(16),0); m['tex']=[(s,tex.get(s,g)) for s,g in m['tex']]; rec=tpac.pack_mtl(m); L=struct.unpack_from('<Q',rec,0)[0]; g=G(name+'/mtl'); return (g,name,0,MT,rec[:8+L],[])
+def shine(name,sex):
+    """the game's own shine map of the head as a texture of ours, for slot 4 of both materials: the game doesn't load a borrowed one, and the skin has no shine then"""
+    return texture(name+'_skin_s',game_picture(f'head_{sex}_a_s'),'bc1','specularmap')

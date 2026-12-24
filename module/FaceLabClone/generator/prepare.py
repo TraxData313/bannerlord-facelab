@@ -14,12 +14,9 @@ if __name__=='__main__':
         h=f.read(0x24); n,size=struct.unpack_from('<II',h,0x18); b=h+f.read(size)
     q=0x24; I=[]
     for _ in range(n): r=parse_table(b,q); I.append(dict(name=r['name'],type=HX(r['type']),start=q,end=r['end'])); q=r['end']
-    json.dump(I,open(INDEX,'w')); TX='cbcb74c91c5ff6499a322b5b6c92c2e8'
+    json.dump(I,open(INDEX,'w'))
     for s in('head_female_a','head_male_a'):
-        for k in'dn':
-            r=load_vanilla(f'{s}_{k}',TX); t=tpac.parse_tex_record(r['rec']+bytes(16),0); t=t[0] if isinstance(t,tuple) else t; pix=r['ents'][0]['blob']; k0=0
-            while sum(tpac.mip_bytes(max(1,t['w']>>j),max(1,t['h']>>j),t['format']) for j in range(k0,t['mips']))>len(pix): k0+=1
-            w,hh=t['w']>>k0,t['h']>>k0; Image.fromarray(np.asarray(tpac.decode_blocks(pix[:tpac.mip_bytes(w,hh,t['format'])],w,hh,t['format'])).astype(np.uint8)).convert('RGB').save(f'{PREP}/tex/{s}_{k}.png')
+        for k in'dns': game_picture(f'{s}_{k}',True)
     say('Matching the face shapes to the heads'); run('embict')
     import fl,hashlib
     for s in('female','male'):      # where the 478 face points sit on the head, measured on pictures from the game. Only if the game's head ever changes, they are measured again on our own pictures
