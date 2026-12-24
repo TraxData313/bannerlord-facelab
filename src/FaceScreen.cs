@@ -79,7 +79,7 @@ namespace FaceLabClone
         internal static void Ask(Action go)
         {
             if (Snap.Running) return; if (!Changed) { go(); return; }
-            InformationManager.ShowInquiry(new InquiryData("Save this appearance?", $"You changed {Shown.Label}. Without saving, the changes are lost.", true, true, "Save", "Don't save", () => { SaveNow(); Snap.Start(View, Shown.Folder, go); }, go));
+            if (InformationManager.IsAnyInquiryActive()) return; InformationManager.ShowInquiry(new InquiryData("Save this appearance?", $"You changed {Shown.Label}. Without saving, the changes are lost.", true, true, "Save", "Don't save", () => { SaveNow(); Snap.Start(View, Shown.Folder, go); }, go));
         }
         // The arrow and the Escape key. The game throws the character away right after this, also the one it is just redrawing after a slider was moved, and crashes if the screen then stays open.
         // So while the question is open, all of that is hidden from it for this 1 moment and put back in the next frame
