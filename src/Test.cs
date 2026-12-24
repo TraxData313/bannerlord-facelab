@@ -118,6 +118,11 @@ namespace FaceLabClone
                 case "h.again": h.Again(Face.All().First(x => x.Name == h.FaceName), rest); Log("again: " + h.FaceName + " " + h.Said); _need = 1; return;
                 case "h.rename": h.Rename(Face.All().First(x => x.Name == h.FaceName), rest); Log("rename: " + h.FaceName + " " + h.Said); _need = 1; return;
                 case "h.delete": h.Delete(Face.All().First(x => x.Name == h.FaceName)); Log("delete: " + h.Said); _need = 1; return;
+                case "h.share": h.ShareTo(rest); _need = 1; return;
+                case "h.backup": h.BackupTo(rest); _need = 1; return;
+                case "h.import": h.OpenFile(rest); _need = 1; return;
+                case "h.tick": h.Ticks[int.Parse(a[1])].ExecuteDo(); _need = 1; return;
+                case "h.work": if (h.IsWorking) { var q = _s.ToArray(); _s.Clear(); _s.Enqueue("h.work"); foreach (var x in q) _s.Enqueue(x); _need = .3f; } else Log("sheet: " + h.SheetTitle + " | " + h.SheetText.Replace("\n", " / ") + " | " + string.Join("; ", h.Ticks.Select(x => x.Text + "=" + x.Small)) + " | " + h.SheetYes + " | " + h.SheetOther + " | " + h.SheetNote); return;
                 case "h.stage": h.Stages[int.Parse(a[1])].ExecuteDo(); _need = 1; return;
                 case "h.finish": if (h.IsBuilding || h.IsDownloading) { var q = _s.ToArray(); _s.Clear(); _s.Enqueue(string.Join(" ", a)); foreach (var x in q) _s.Enqueue(x); _need = 1; if (_n++ % 10 == 0) { Log("... " + h.NowTitle + " " + h.NowTime + " " + h.NowProgress + " " + (h.IsDownloading ? h.DownloadState : "")); if (_n % 20 == 1) Shot("working"); } } else { _n = 0; Log("finished: " + h.Said + " " + h.DownloadState); } return;
                 case "h.remove": h.Remove(h.Store.First(x => x.Title == rest)); Log("remove: " + h.DownloadState); _need = 1; return;

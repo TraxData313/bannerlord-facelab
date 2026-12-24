@@ -40,6 +40,9 @@ namespace FaceLabClone
         /// <summary>The photo guide opens by itself with the first new model, until the player has closed it once.</summary>
         public static bool GuideSeen { get { try { return (bool?)Settings()["guide_seen"] == true; } catch (Exception) { return false; } } set { try { Set("guide_seen", value); } catch (Exception) { } } }
 
+        /// <summary>The name the player gave for the models they share, or "".</summary>
+        public static string Author { get { try { return (string)Settings()["author"] ?? ""; } catch (Exception) { return ""; } } set { try { Set("author", value); } catch (Exception) { } } }
+
         /// <summary>True when p is really inside root, not root itself. Checked before anything is deleted.</summary>
         public static bool Inside(string p, string root) => Path.GetFullPath(p).TrimEnd('\\').StartsWith(Path.GetFullPath(root).TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
         public static long Size(string p)

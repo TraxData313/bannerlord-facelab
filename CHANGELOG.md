@@ -4,6 +4,9 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
+- Share this model: puts a finished model into 1 file of about 1 MB. The photos and step pictures only go in if you tick them, without place and date (2026-12-24)
+- Import a model: shows the model, how it was made and by whom, then builds it from your own game in about 2 seconds. It needs no graphics card and no downloads, only 1 restart. If you already have it, you choose: keep both, or replace yours (2026-12-24)
+- Back up all: all models with their photos in 1 file. Import brings them back with their dates, and people in your campaigns keep their faces (2026-12-24)
 - New models made with Photo skin 4: the forehead no longer pokes through the hair, and the eyes look straight ahead instead of a little up (2026-12-24)
 - First version: a FaceLab entry in the main menu makes a character from a few photos in 2 to 5 minutes (2026-12-23)
 - 3 tabs: Downloads, Photos to 3D, How it works. A line at the bottom always says what comes next (2026-12-23)

@@ -41,10 +41,10 @@ namespace FaceLabClone
         }
         public string NextVersion() { var n = 1; while (Directory.Exists(Path.Combine(Versions, "version " + n))) n++; return "version " + n; }
 
-        /// <summary>Goes into the race of the head, which other mods show: letters and digits of the name, and 4 characters that make it unique.</summary>
+        /// <summary>Goes into the race of the head, which other mods show: letters and digits of the name, and 8 characters that make it unique.</summary>
         public string Key()
         {
-            var s = new string(Name.ToLowerInvariant().Select(c => c < 128 && char.IsLetterOrDigit(c) ? c : '_').ToArray()); while (s.Contains("__")) s = s.Replace("__", "_"); s = s.Trim('_'); if (s.Length > 20) s = s.Substring(0, 20).Trim('_'); return (s == "" ? "face" : s) + "_" + Guid.NewGuid().ToString("N").Substring(0, 4);
+            var s = new string(Name.ToLowerInvariant().Select(c => c < 128 && char.IsLetterOrDigit(c) ? c : '_').ToArray()); while (s.Contains("__")) s = s.Replace("__", "_"); s = s.Trim('_'); if (s.Length > 20) s = s.Substring(0, 20).Trim('_'); return (s == "" ? "face" : s) + "_" + Guid.NewGuid().ToString("N").Substring(0, 8);
         }
         /// <summary>A free name for another try: Alba, Alba v2, Alba v3.</summary>
         public string NextName() { var m = System.Text.RegularExpressions.Regex.Match(Name, @"^(.*?)(?: v(\d{1,4}))?$"); var n = m.Groups[2].Success ? int.Parse(m.Groups[2].Value) + 1 : 2; while (NameProblem($"{m.Groups[1].Value} v{n}", Female) == "This name is already there.") n++; return $"{m.Groups[1].Value} v{n}"; }
@@ -71,13 +71,13 @@ namespace FaceLabClone
     {
         /// <summary>The heads the running game knows: the packs that lay in the module when it started. The game reads the packs before our code runs, and the list of races (skins.xml) after it. So a race may only be listed when its pack was already there, or the game crashes at the start.</summary>
         public static HashSet<string> Loaded { get; private set; } = new HashSet<string>();
-        private static string Mark => Data("starting.txt"); private static string _paused;
+        private static HashSet<string> _known = new HashSet<string>(); private static string Mark => Data("starting.txt"); private static string _paused;
         public static string Problem { get; private set; }
         private static string Data(string f) => Path.Combine(Paths.Module, "ModuleData", f);
         internal static string Packs => Path.Combine(Paths.Module, "AssetPackages");
         public static void ReadLoaded()
         {
-            try { Loaded = new HashSet<string>(Directory.GetFiles(Packs, "facelab_*.tpac").Select(Path.GetFileNameWithoutExtension)); } catch (Exception) { Loaded = new HashSet<string>(); }
+            try { Loaded = new HashSet<string>(Directory.GetFiles(Packs, "facelab_*.tpac").Select(Path.GetFileNameWithoutExtension)); } catch (Exception) { Loaded = new HashSet<string>(); } _known = new HashSet<string>(Loaded);
             // the last start never reached the main menu: leave the faces out once, so that a broken one can't lock the player out of the game
             try { if (File.Exists(Mark)) { File.Delete(Mark); Loaded.Clear(); _paused = "The last start of the game didn't finish, so the faces were left out this time. Restart to use them again. If the game then closes by itself, delete the newest model first."; } } catch (Exception) { }
         }
@@ -85,9 +85,10 @@ namespace FaceLabClone
         internal static void Started() { try { File.Delete(Mark); } catch (Exception) { } }
         public static List<Head> Built() { var seen = new HashSet<string>(); return Face.All().OrderBy(x => x.Folder, StringComparer.OrdinalIgnoreCase).Select(x => x.Head()).Where(x => x != null && seen.Add(x.Race)).ToList(); }
         /// <summary>New heads the game will only know after a restart.</summary>
-        public static int Waiting { get; private set; }
+        public static int Waiting { get; private set; } private static bool _ran;
 
-        public static void Sync()
+        /// <param name="last">the game is closing: now packs it has read may be replaced too</param>
+        public static void Sync(bool last = false)
         {
             Problem = _paused; var all = new List<Head>();
             try
@@ -98,7 +99,10 @@ namespace FaceLabClone
                     try
                     {
                         var race = XElement.Load(Path.Combine(h.Folder, "race.xml")); var m = XElement.Load(Path.Combine(h.Folder, "monsters.xml")).Elements().ToList(); if ((string)race.Attribute("id") != h.Race || m.Count == 0) continue;
-                        var s = new FileInfo(Path.Combine(h.Folder, "head.tpac")); var t = new FileInfo(Path.Combine(Packs, h.Race + ".tpac")); if (!t.Exists || t.Length != s.Length || t.LastWriteTimeUtc != s.LastWriteTimeUtc) { File.Copy(s.FullName, t.FullName + ".new", true); if (t.Exists) t.Delete(); File.Move(t.FullName + ".new", t.FullName); }
+                        var s = new FileInfo(Path.Combine(h.Folder, "head.tpac")); var t = new FileInfo(Path.Combine(Packs, h.Race + ".tpac")); var other = !t.Exists || t.Length != s.Length || t.LastWriteTimeUtc != s.LastWriteTimeUtc;
+                        // another head under an id the game has read (a model came back from a file): the running game would mix up both, so it counts as new and comes with the next start
+                        if (other && _known.Contains(h.Race)) Loaded.Remove(h.Race); if (other && t.Exists && _known.Contains(h.Race) && _ran && !last) { keep.Add(t.Name); all.Add(h); continue; }
+                        if (other) { File.Copy(s.FullName, t.FullName + ".new", true); if (t.Exists) t.Delete(); File.Move(t.FullName + ".new", t.FullName); }
                         keep.Add(t.Name); all.Add(h); if (h.InGame) { skins.Add(race); mons.Add(m); npc.Add(Npc(h)); }
                     }
                     catch (Exception e) { Problem = h.Of.Name + ": " + e.Message; }
@@ -108,7 +112,7 @@ namespace FaceLabClone
             }
             catch (UnauthorizedAccessException) { Problem = "Windows doesn't let the game write into its own folder. Start the game once as administrator, or move it out of a protected folder."; }
             catch (Exception e) { Problem = e.Message; }
-            Waiting = all.Count(x => !x.InGame);
+            Waiting = all.Count(x => !x.InGame); _ran = true;
         }
         private static void Write(string f, XElement e) { var t = new XDocument(new XDeclaration("1.0", "utf-8", null), e); var n = t.Declaration + "\r\n" + e + "\r\n"; if (File.Exists(f) && File.ReadAllText(f) == n) return; File.WriteAllText(f, n, new UTF8Encoding(false)); }
         private static XElement Npc(Head h)
