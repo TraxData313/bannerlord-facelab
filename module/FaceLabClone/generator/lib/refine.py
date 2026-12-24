@@ -134,9 +134,9 @@ def start(f):
     return h,I,r,r,False
 def put(f,h,I,old,new): t=f+'.new'; S.write(t,h,[new if r is old else r for r in I]); S.read(t); os.replace(t,f)
 def add(f,what,files=None,keep=True):
-    import shutil; assert what and set(what)<={'forehead','eyes'}; d=os.path.dirname(f); h,I,cur,src,ours=start(f); v=os.path.join(d,'version.json'); ver=json.load(open(v,encoding='utf-8')) if os.path.exists(v) else {}
+    assert what and set(what)<={'forehead','eyes'}; d=os.path.dirname(f); h,I,cur,src,ours=start(f); v=os.path.join(d,'version.json'); ver=json.load(open(v,encoding='utf-8')) if os.path.exists(v) else {}
     files=sorted(glob.glob(os.path.join(glob.escape(os.path.dirname(os.path.dirname(d))),'inputs','*'))) if files is None else files; new,say=change(src,what,ver,files)
-    if not ours and keep: shutil.copy2(f,os.path.join(d,BACKUP+'.new')); os.replace(os.path.join(d,BACKUP+'.new'),os.path.join(d,BACKUP))
+    if not ours and keep: S.write(os.path.join(d,BACKUP+'.new'),h,[src]); os.replace(os.path.join(d,BACKUP+'.new'),os.path.join(d,BACKUP))
     put(f,h,I,cur,new)
     if keep: json.dump(dict(what=sorted(what),mesh=mark(new),done=say),open(os.path.join(d,NOTE),'w'),indent=1)
     return say
@@ -147,7 +147,7 @@ def remove(f):
 def after_build(f,files,ver=None):
     """for run_method.py: never stops a build"""
     if not ON: return 'forehead and eye corrections switched off'
-    try: return add(f,ON,files,keep=False)
+    try: return add(f,ON,files)
     except Exception as e:
         if os.path.exists(f+'.new'): os.remove(f+'.new')
         return f'no correction, the head is as the method made it ({type(e).__name__}: {e})'
