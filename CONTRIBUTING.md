@@ -31,7 +31,7 @@ If the game isn't found, set `BANNERLORD_GAME_DIR` to its folder.
 
 ## Things that cost us time
 
-- **Don't mute the game while it starts.** `tools/quiet.ps1` did, in the second in which the game sets up its sound, and 2 of about 70 starts crashed right there. It now waits.
+- **2 of 69 test starts crashed while the game set up its sound**, before any code of FaceLab runs. Cause unknown. `tools/quiet.ps1` muted the game in that second and now waits, but 60 more starts with the early mute, without FaceLab, went fine.
 - **Mesh packs are read before any mod code runs.** So a new head needs a restart, and listing a head whose pack wasn't there at the start crashes the game. `Faces.cs` (Installer) takes care of it.
 - **The race number of a hero isn't saved.** `Wear.cs` gives the faces again after loading. While the game saves, everybody has their own look.
 - **Don't measure a folder while uv installs into it.** An open folder can't be renamed on Windows, and the install fails with "Access is denied".
