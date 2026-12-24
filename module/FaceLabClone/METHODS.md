@@ -1,6 +1,6 @@
 # Adding a method
 
-A method turns photos of 1 person into 1 head for the game. "Photo skin 1" is the first, "Photo skin 3" is preselected, and "Photo skin 4" is the newest, still on trial. If you know a better way for any step, copy it, change that step, and compare.
+A method turns photos of 1 person into 1 head for the game. "Photo skin 1" is the first, and "Photo skin 4" is the newest and the preselected one. If you know a better way for any step, copy it, change that step, and compare.
 
 ## Start
 
@@ -58,7 +58,7 @@ And what you call, so that people can watch:
 | `monsters.xml` | the `<Monster>` entries of that race |
 | `version.json` | `age`, `weight`, `build`, `voice`, `key` (the 128 digits of the game's face code) and `photos` |
 
-The easiest way is to keep steps 7 and 8 of "Photo skin 3" and hand them your own head shape (5 parts of the game's head mesh, same vertex order) and your own skin picture.
+The easiest way is to keep steps 7 and 8 of "Photo skin 4" and hand them your own head shape (5 parts of the game's head mesh, same vertex order) and your own skin picture.
 
 ## Helpers in `generator\lib`
 

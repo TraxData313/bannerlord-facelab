@@ -1,6 +1,6 @@
-# How "Photo skin 3" works
+# How "Photo skin 4" works
 
-The method preselected in the app. "Photo skin 4" is newer and still on trial: the same steps, plus the changes listed in `module/FaceLabClone/methods/photo_skin_v4/NOTES.md`. Each step below is what you see live on the Outputs page, with its pictures and seconds. The numbers are the settings in `module/FaceLabClone/methods/photo_skin_v3`.
+The method preselected in the app. It has the same steps as "Photo skin 3", plus the changes listed in `module/FaceLabClone/methods/photo_skin_v4/NOTES.md`. Each step below is what you see live on the Outputs page, with its pictures and seconds. The numbers are the settings in `module/FaceLabClone/methods/photo_skin_v4`.
 
 ![The 8 steps](steps.jpg)
 
@@ -15,7 +15,13 @@ The method preselected in the app. "Photo skin 4" is newer and still on trial: t
 | 7 Packing for the game | Head, skin and brows become 1 file. | `.tpac` with all slider frames, level-of-detail meshes, brow cards, BC1 skin, BC5 bumps, 2 materials, and a race entry. Lid edges about 0.2 mm in front of the eyeball. |
 | 8 The finished head | A picture of the head without hair. | Our own simple renderer, 1 light. The game looks a little different. |
 
-## What changed since "Photo skin 2"
+## What changed from "Photo skin 3" to "Photo skin 4"
+
+The shape is the same. Mostly step 5 changed: when the photos disagree in colour, they vote on every spot, so hair strands, shadows and shine of a single photo mostly drop out. Nostrils are 1 clean hole per side, the seam of the mirrored cheek is hidden, dark beards and drawn eyeliner stay, and a lid point that sticks out is smoothed.
+
+Why it is preselected: filmed in the game beside Photo skin 3, none of 9 people was worse, and the player who judges our faces picked it, for original and for cleaned photos.
+
+## What changed from "Photo skin 2" to "Photo skin 3"
 
 The shape is the same. The eyes, the skin and the packing changed:
 

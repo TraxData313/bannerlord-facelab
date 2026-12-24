@@ -1,6 +1,6 @@
 # Photo skin 4: notes
 
-The same head shape as Photo skin 3 (same `fit.py`). It adds 8 switches (`NEW` in `switches.py`); without them it gives Photo skin 3 again. Made for real photos taken in different light, where Photo skin 3 leaves patches and stains. `"trial": true` in `method.json` keeps Photo skin 3 preselected.
+The same head shape as Photo skin 3 (same `fit.py`). It adds 8 switches (`NEW` in `switches.py`); without them it gives Photo skin 3 again. Made for real photos taken in different light, where Photo skin 3 leaves patches and stains. It is the preselected method since 2026-12-24.
 
 | switch | what it does | acts on |
 |---|---|---|
