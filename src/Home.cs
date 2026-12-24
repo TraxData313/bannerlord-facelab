@@ -91,7 +91,7 @@ namespace FaceLabClone
 
         internal HomeVM()
         {
-            _methods = Method.All(); _all = Face.All(); try { _gpu = TaleWorlds.Engine.Utilities.GetGPUMemoryMB(); } catch (Exception) { }
+            _methods = Method.All(); _method = Math.Max(0, _methods.FindIndex(x => !x.Trial)); _all = Face.All(); try { _gpu = TaleWorlds.Engine.Utilities.GetGPUMemoryMB(); } catch (Exception) { }
             var f = Builder.Running && HomeScreen.OpenTab == null ? Builder.For?.Folder : HomeScreen.Person; _face = _all.FirstOrDefault(x => x.Folder == f) ?? _all.FirstOrDefault(); if (_face != null) _female = _face.Female; Load(); if (HomeScreen.OpenTab != null) { _tab = int.Parse(HomeScreen.OpenTab); HomeScreen.OpenTab = null; } else _tab = NeedsDownload && !Builder.Running ? 0 : 1; _said = HomeScreen.Say ?? Installer.Problem ?? ""; HomeScreen.Say = null;
             if (LiveHere || _head != null) Outputs(true); FillStore(); Refresh();
         }
@@ -226,7 +226,7 @@ namespace FaceLabClone
         private void TurnPrompt(int d) { var n = _guided.Prompts.Count; if (n == 0) return; _prompt = (_prompt + d + n) % n; _prompted = ""; Refresh(); } public void ExecutePromptBack() => TurnPrompt(-1); public void ExecutePromptNext() => TurnPrompt(1);
         public void ExecuteGuide() { _guide = true; _prompted = ""; Refresh(); } public void ExecuteGuideClose() { _guide = false; Paths.GuideSeen = true; Refresh(); }
         public void ExecuteCopyPrompt() { try { Input.SetClipboardText(PromptText.Replace("\n", "\r\n")); _prompted = "Copied. Paste it into the chat with Ctrl + V."; } catch (Exception e) { _prompted = "Not copied: " + e.Message; } Refresh(); }
-        private Method M => _methods.Count == 0 ? null : _methods[Math.Min(_method, _methods.Count - 1)]; [DataSourceProperty] public string MethodName => M == null ? "No method found" : M.Name + (M.Mine ? " (yours)" : ""); [DataSourceProperty] public string MethodText => M == null ? "" : M.Text("description"); [DataSourceProperty] public string MethodFacts => M == null ? "" : (M.Text("short") == "" ? "" : M.Text("short") + " ") + $"By {M.Text("author")}. Takes {M.Text("time")}. Photos: {M.Text("photos")}."; [DataSourceProperty] public bool CanSwitchMethod => _methods.Count > 1;
+        private Method M => _methods.Count == 0 ? null : _methods[Math.Min(_method, _methods.Count - 1)]; [DataSourceProperty] public string MethodName => M == null ? "No method found" : M.Name + (M.Mine ? " (yours)" : M.Trial ? " (new, to try)" : ""); [DataSourceProperty] public string MethodText => M == null ? "" : M.Text("description"); [DataSourceProperty] public string MethodFacts => M == null ? "" : (M.Text("short") == "" ? "" : M.Text("short") + " ") + $"By {M.Text("author")}. Takes {M.Text("time")}. Photos: {M.Text("photos")}."; [DataSourceProperty] public bool CanSwitchMethod => _methods.Count > 1;
         public void ExecuteMethodBack() { _method = (_method + _methods.Count - 1) % _methods.Count; Refresh(); } public void ExecuteMethodNext() { _method = (_method + 1) % _methods.Count; Refresh(); }
         public void ExecuteAdd() { var f = _face; if (f != null) Pick.Photos(x => Added(x, f)); }
         internal void Added(string[] x, Face f) { var bad = Pick.Copy(x, f); if (f.Folder == _face?.Folder) { Load(); _photo = Math.Max(0, _photos.Count - 1); Outputs(false); } Say(bad.Count > 0 ? "Could not be read as a picture: " + string.Join(", ", bad) : $"{x.Length} photo{(x.Length == 1 ? "" : "s")} added."); }

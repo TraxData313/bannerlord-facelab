@@ -1,6 +1,6 @@
 # How "Photo skin 3" works
 
-The newest method, preselected in the app. Each step below is what you see live on the Outputs page, with its pictures and seconds. The numbers are the settings in `module/FaceLabClone/methods/photo_skin_v3`.
+The method preselected in the app. "Photo skin 4" is newer and still on trial: the same steps, plus the changes listed in `module/FaceLabClone/methods/photo_skin_v4/NOTES.md`. Each step below is what you see live on the Outputs page, with its pictures and seconds. The numbers are the settings in `module/FaceLabClone/methods/photo_skin_v3`.
 
 ![The 8 steps](steps.jpg)
 

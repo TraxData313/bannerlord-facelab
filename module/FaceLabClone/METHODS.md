@@ -1,6 +1,6 @@
 # Adding a method
 
-A method turns photos of 1 person into 1 head for the game. "Photo skin 1" is the first, "Photo skin 3" the newest. If you know a better way for any step, copy it, change that step, and compare.
+A method turns photos of 1 person into 1 head for the game. "Photo skin 1" is the first, "Photo skin 3" is preselected, and "Photo skin 4" is the newest, still on trial. If you know a better way for any step, copy it, change that step, and compare.
 
 ## Start
 
@@ -20,6 +20,7 @@ Every build keeps its method, notes, seconds and step pictures, so models made w
 | `short` | optional: 1 sentence beside the method picker, for example what is different from the other methods |
 | `photos`, `makes`, `time` | short texts for the player |
 | `needs` | ids of downloads from `generator\components.json` that must be there |
+| `trial` | `true`: players can pick it, but it is not the preselected one |
 | `downloads` | more files your method needs: a list of `{"id", "title", "what", "licence", "path", "size", "sha256", "url"}`. `path` must start with `networks/`, `url` with `https://`. They appear on the Downloads page |
 
 `build.py` has 1 function, `build(job)`. It runs in its own Python 3.12 with PyTorch (CUDA 12.8), NumPy, SciPy, OpenCV, Pillow and MediaPipe. The exact list is `generator\requirements.txt`.

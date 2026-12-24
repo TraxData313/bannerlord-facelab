@@ -60,8 +60,10 @@ namespace FaceLabClone
     {
         public string Id, Folder; public JObject Info; public bool Mine; public string Text(string k) => (string)Info[k] ?? ""; public string Name => Text("name") == "" ? Id : Text("name");
         public List<string> Needs => (Info["needs"] as JArray)?.Select(x => (string)x).ToList() ?? new List<string>();
+        /// <summary>"trial": true in method.json: can be picked, but isn't preselected.</summary>
+        public bool Trial => (bool?)Info["trial"] ?? false;
         private static int Number(string folder) => int.TryParse(System.Text.RegularExpressions.Regex.Match(folder, @"\d+$").Value, out var n) ? n : 0;
-        /// <summary>The app's own methods, the newest first because the first one is preselected, then the player's.</summary>
+        /// <summary>The app's own methods, the newest first, then the player's. The first one that isn't a trial is preselected.</summary>
         public static List<Method> All()
         {
             var r = new List<Method>();
