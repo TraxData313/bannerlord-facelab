@@ -8,6 +8,7 @@
  "makes": "a head of its own shape, skin colour and bumps, eyebrows, an automatic look",
  "time": "3 to 7 minutes, more photos take longer",
  "refine": true,
+ "lids": true,
  "needs": [
   "face_landmarker",
   "selfie_multiclass",
