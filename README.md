@@ -50,6 +50,14 @@ Optional: an AI picture tool such as ChatGPT can make clean pictures from your p
 
 ![The FaceLab screen in the main menu](docs/screen.jpg)
 
+## Share a model
+
+- **Share this model** puts a finished model into 1 file of about 1 MB. Your photos only go in if you tick them.
+- **Import a model** adds such a file. It needs no graphics card and none of the downloads, only 1 restart of the game.
+- **Back up all** puts all your models with their photos into 1 file. Import a model reads that one too, also on another computer.
+
+The file holds nothing of the game, and nothing in it is ever run: [what is inside](docs/SHARING.md). Share only the face of somebody who agrees, and only for free.
+
 ## Where things are
 
 | | |
