@@ -24,8 +24,10 @@ namespace FaceLabClone
         internal void Shot(string n) { Utilities.TakeScreenshotAsPng(Path.Combine(_d, $"{_shot++:000}_{n.Replace("/", "-")}.png")); }
         private static string Key(object v) { var g = v.GetType().GetProperty("BodyGen", F).GetValue(v); return g.GetType().GetField("CurrentBodyProperties", F).GetValue(g).ToString(); }
 
+        private float _still = -1; private static TaleWorlds.MountAndBlade.View.AgentVisuals Who(object v) => v?.GetType().GetField("_visualToShow", F).GetValue(v) as TaleWorlds.MountAndBlade.View.AgentVisuals;
         internal void Tick(float dt)
         {
+            if (_still >= 0 && FaceScreen.Open) { var k = Who(FaceScreen.View)?.GetVisuals()?.GetSkeleton(); if (k != null) for (var i = 0; i < 2; i++) k.SetAnimationParameterAtChannel(i, _still); }
             if (_fpsLog > 0) { _fpsN++; _fpsT += dt; if (dt > _slow) _slow = dt; if (_fpsT >= _fpsLog) { Log($"FPS {_tag} {_fpsN / _fpsT:0.0} slowest frame {_slow * 1000:0} ms gpu {Utilities.GetCurrentEstimatedGPUMemoryCostMB()} of {Utilities.GetGPUMemoryMB()} MB"); _fpsLog = 0; } }
             _t += dt; _all += dt; if (_all > 1500) { Log("time limit"); _all = -1e9f; Utilities.QuitGame(); return; }
             if (_t < _need || _s.Count == 0) return;
@@ -56,6 +58,11 @@ namespace FaceLabClone
                 case "shown": _key0 = Key(v); Log("shown " + FaceScreen.Shown.Label + " | " + string.Join(" | ", FaceScreen.Picker.Items.Select(x => x.Text)) + " | " + _key0); return;
                 case "same": Log((Key(v) == _key0 ? "SAME " : "DIFFERENT ") + FaceScreen.Shown.Label + " " + Key(v)); return;
                 case "shot": Shot(a[1]); return;
+                case "hide": foreach (var l in new[] { FaceScreen.Layer, v.GetType().GetProperty("GauntletLayer", F).GetValue(v) as TaleWorlds.Engine.GauntletUI.GauntletLayer }) if (l != null) l.UIContext.ContextAlpha = 0; _need = .1f; return;
+                case "still": _still = float.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture); _need = 1; return;      // the pose stays at this part of the idle movement, -1 = moves again
+                case "snap": Snap.Frame(Who(v), v); Log($"SNAP {_shot:000}_{a[1]} {Snap.Eye.x:0.0} {Snap.Eye.y:0.0} {Snap.Eye.z:0.0}"); Shot(a[1]); _need = .3f; return;
+                case "burst": { var n = int.Parse(a[2]); Snap.Frame(Who(v), v); Log($"SNAP {_shot:000}_{a[1]} {Snap.Eye.x:0.0} {Snap.Eye.y:0.0} {Snap.Eye.z:0.0}"); Shot(a[1]); _need = .04f; if (n > 1) { var q = _s.ToArray(); _s.Clear(); _s.Enqueue($"burst {a[1]} {n - 1}"); foreach (var x in q) _s.Enqueue(x); } return; }
+                case "face": TaleWorlds.MountAndBlade.MBSkeletonExtensions.SetFacialAnimation(Who(v).GetEntity().Skeleton, 0, a[1], true, a.Length > 2); _need = .05f; return;
                 case "cam": v.GetType().GetField("_cameraCurrentDistanceAdder", F).SetValue(v, float.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture)); _need = 1.5f; return;
                 case "turn": v.GetType().GetField("_characterTargetRotation", F).SetValue(v, float.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture)); _need = 2f; return;
                 case "tab": vm.Tab = int.Parse(a[1]); return;

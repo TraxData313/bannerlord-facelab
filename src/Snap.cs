@@ -57,10 +57,11 @@ namespace FaceLabClone
         private static void End(string problem) { var then = _then; _then = null; _view = null; if (problem != null) HomeScreen.Say = (HomeScreen.Say + " " + problem).Trim(); then?.Invoke(); }
 
         // the square around the head on the screen, in pixels
-        private static Int32Rect Frame(AgentVisuals who)
+        internal static Vec3 Eye;      // of the last Frame: x and y of the eyes in pixels, pixels per metre there
+        internal static Int32Rect Frame(AgentVisuals who, object view = null)
         {
-            var cam = (Camera)_view.GetType().GetField("_camera", F).GetValue(_view); var k = who.GetScale(); var eye = who.GetGlobalStableEyePoint(true); var up = eye + new Vec3(0, 0, .1f); var a = cam.WorldPointToViewPortPoint(ref eye); var b = cam.WorldPointToViewPortPoint(ref up);
-            var w = Screen.RealScreenResolutionWidth; var h = Screen.RealScreenResolutionHeight; if (b.y > a.y) { a.y = 1 - a.y; b.y = 1 - b.y; } var m = (a.y - b.y) * h / .1f; if (!(m > 1)) throw new Exception("the head is not in view"); var s = Math.Min(Math.Min(w, h), m * Side * k); var x = a.x * w - s / 2; var y = a.y * h + m * .05f * k - s / 2;
+            var cam = (Camera)(view ?? _view).GetType().GetField("_camera", F).GetValue(view ?? _view); var k = who.GetScale(); var eye = who.GetGlobalStableEyePoint(true); var up = eye + new Vec3(0, 0, .1f); var a = cam.WorldPointToViewPortPoint(ref eye); var b = cam.WorldPointToViewPortPoint(ref up);
+            var w = Screen.RealScreenResolutionWidth; var h = Screen.RealScreenResolutionHeight; if (b.y > a.y) { a.y = 1 - a.y; b.y = 1 - b.y; } var m = (a.y - b.y) * h / .1f; if (!(m > 1)) throw new Exception("the head is not in view"); Eye = new Vec3(a.x * w, a.y * h, m); var s = Math.Min(Math.Min(w, h), m * Side * k); var x = a.x * w - s / 2; var y = a.y * h + m * .05f * k - s / 2;
             x = Math.Max(0, Math.Min(w - s, x)); y = Math.Max(0, Math.Min(h - s, y)); return new Int32Rect((int)x, (int)y, (int)s, (int)s);
         }
 
