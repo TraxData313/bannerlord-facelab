@@ -35,18 +35,18 @@ def lid_edge(m,Pn,out):
         up=np.sign(line[i][:,2]-line[:,2].mean()); dn,j=cKDTree(X).query(Pn[b],k=3,workers=-1); w=1/(dn+1e-5); w/=w.sum(1,keepdims=True); nz=(N[j,2]*w).sum(1)*-up      # the band looks into the opening
         k=f(nz,.25,.6)*(1-f(d,.0025,.0045)); k=np.maximum(k,1-f(d,.0003,.0010)); tone=np.log(np.where(up[:,None]>0,[[.42,.28,.27]],[[.60,.40,.38]])); ii=T(b,torch.long); out[ii]=out[ii]+T(tone*k[:,None])
     return out
-def flecks(m,Pn,out,person):
+def flecks(m,Pn,out,person,beard=0.,liner=0.):
     """photos that disagree leave torn bits: dark crumbs of lashes on the skin around the eyes, and foreign colour at the corners of the mouth. Close to the lid edge everything stays; further out a bit much darker than the skin around it is lifted to that skin; beside the mouth the hue follows the cheek. Only for people whose photos really disagree"""
     if person<=0: return out
     from scipy.spatial import cKDTree
     f=lambda x,a_,b_:np.clip((x-a_)/(b_-a_),0,1); out=out.clone()
     ring=lambda q:np.concatenate([m.lb[q]*(1-t)+m.lb[np.roll(q,-1)]*t for t in np.linspace(0,1,9)[:-1]])
     for q in (EYES[:16],EYES[16:]):
-        q=np.array(q); e=cKDTree(ring(q)).query(Pn,distance_upper_bound=.016,workers=-1)[0]; br=cKDTree(m.lb[BROW]).query(Pn,distance_upper_bound=.02,workers=-1)[0]; b=np.where((e<.0155)&(br>.0045))[0]; p=Pn[b]; o=out[T(b,torch.long)].cpu().numpy(); lu=o.mean(1); g=np.arange(0,len(b),max(1,len(b)//9000)); dd,j=cKDTree(p[g]).query(p,k=260,workers=-1); L=lu[g][j]; near=dd<.0045; w=np.exp(-(dd/.0028)**2)*near+1e-9; q_=np.quantile(np.where(near,L,np.nan),.5,axis=1,keepdims=True) if near.all() else np.nanquantile(np.where(near,L,np.nan),.5,axis=1,keepdims=True); w*=(L>=q_)+1e-6; w/=w.sum(1,keepdims=True); own=(o[g][j]*w[...,None]).sum(1); dv=own.mean(1)-lu; cap=.28+1.6*(1-f(e[b],.0014,.0040)); k=np.where(dv>cap,1-cap/np.maximum(dv,1e-6),0)*(1-f(e[b],.0125,.0155))*f(br[b],.0045,.0065)*person; out[T(b,torch.long)]=T((o*(1-k[:,None])+own*k[:,None]).astype(np.float32))
+        q=np.array(q); e=cKDTree(ring(q)).query(Pn,distance_upper_bound=.016,workers=-1)[0]; br=cKDTree(m.lb[BROW]).query(Pn,distance_upper_bound=.02,workers=-1)[0]; b=np.where((e<.0155)&(br>.0045))[0]; p=Pn[b]; o=out[T(b,torch.long)].cpu().numpy(); lu=o.mean(1); g=np.arange(0,len(b),max(1,len(b)//9000)); dd,j=cKDTree(p[g]).query(p,k=260,workers=-1); L=lu[g][j]; near=dd<.0045; w=np.exp(-(dd/.0028)**2)*near+1e-9; q_=np.quantile(np.where(near,L,np.nan),.5,axis=1,keepdims=True) if near.all() else np.nanquantile(np.where(near,L,np.nan),.5,axis=1,keepdims=True); w*=(L>=q_)+1e-6; w/=w.sum(1,keepdims=True); own=(o[g][j]*w[...,None]).sum(1); dv=own.mean(1)-lu; cap=.28+1.6*(1-f(e[b],.0014,.0040)); k=np.where(dv>cap,1-cap/np.maximum(dv,1e-6),0)*(1-f(e[b],.0125,.0155))*f(br[b],.0045,.0065)*person*(1-liner); out[T(b,torch.long)]=T((o*(1-k[:,None])+own*k[:,None]).astype(np.float32))
     for c in (61,291):
         c=m.lb[c]; r=np.linalg.norm(Pn-c,axis=1); dl=cKDTree(m.lb[LIPS]).query(Pn,distance_upper_bound=.03,workers=-1)[0]; b=np.where(r<.016)[0]; a=np.where((r>.014)&(r<.026)&(dl>.009))[0]
         if len(b)<50 or len(a)<200: continue
-        o=out[T(b,torch.long)].cpu().numpy(); h=out[T(a,torch.long)].cpu().numpy(); top=np.median(h.mean(1)); hue=np.median(h-h.mean(1,keepdims=True),0); lu=o.mean(1,keepdims=True); mine=o-lu; green=mine[:,1:2]-hue[1]; k=f(green,-.02,.07)*(1-f(r[b],.010,.016))[:,None]*person; q=Pn[b][::3]; dd,j=cKDTree(q).query(Pn[b],k=120,workers=-1); w=np.exp(-(dd/.0009)**2)+1e-9; k=((k[::3,0][j]*w).sum(1)/w.sum(1))[:,None]; dk=np.clip(top-lu,0,None); new=lu*(1-k)+(top-dk*.55)*k+mine*(1-k)+(hue+np.minimum(dk,1.)*np.array([.30,-.05,-.25]))*k; out[T(b,torch.long)]=T(new.astype(np.float32))
+        o=out[T(b,torch.long)].cpu().numpy(); h=out[T(a,torch.long)].cpu().numpy(); top=np.median(h.mean(1)); hue=np.median(h-h.mean(1,keepdims=True),0); lu=o.mean(1,keepdims=True); mine=o-lu; green=mine[:,1:2]-hue[1]; k=f(green,-.02,.07)*(1-f(r[b],.010,.016))[:,None]*person*(1-beard); q=Pn[b][::3]; dd,j=cKDTree(q).query(Pn[b],k=120,workers=-1); w=np.exp(-(dd/.0009)**2)+1e-9; k=((k[::3,0][j]*w).sum(1)/w.sum(1))[:,None]; dk=np.clip(top-lu,0,None); new=lu*(1-k)+(top-dk*.55)*k+mine*(1-k)+(hue+np.minimum(dk,1.)*np.array([.30,-.05,-.25]))*k; out[T(b,torch.long)]=T(new.astype(np.float32))
     return out
 def one_nostril(m,Pn,out,V,shift):
     """1 dark hole per side, on the opening the head really has: the game's own picture says where. Its edge is soft and even, its colour is the person's own skin in deep shade. Hard dark bits of the photos beside it become the skin around it, their soft shade stays"""
@@ -118,7 +118,7 @@ def colour(who,tag,use=None,S=2048):
     if on('rim'): out=lid_edge(m,Pn,out)
     if on('flecks'):
         import even as EV
-        out=flecks(m,Pn,out,EV.PERSON[0])
+        out=flecks(m,Pn,out,EV.PERSON[0],0. if EV.BEARD[0] is None else float(EV.BEARD[0].max()),EV.WING[0])
     if on('nostril'): out=one_nostril(m,Pn,out,V,md-V[P[:,2]<1.555].median(0).values.cpu().numpy())
     im=np.zeros((S,S,3),np.float32); im[tuple(yx.cpu().numpy().T)]=torch.exp(out).cpu().numpy(); kn=np.zeros((S,S),np.uint8); kn[tuple(yx.cpu().numpy().T)]=1; im=pad(im,kn); nk=(P[:,2]<1.555)
     if on('neck'):

@@ -1,5 +1,5 @@
 """1 even skin out of photos in different light. Broad tone: put together from the DIFFERENCES between neighbouring spots inside each photo, so the border between 2 photos can't show; photos that disagree (strand, cast shadow, shine) are outvoted. Fine detail: from the sharpest photo that agrees."""
-from fit import *; import cv2; from scipy.spatial import cKDTree; import scipy.sparse as sp, scipy.sparse.linalg as sl
+from fit import *; from switches import on; import cv2; from scipy.spatial import cKDTree; import scipy.sparse as sp, scipy.sparse.linalg as sl
 def flipped(ph):
     """pairs of photos that are the same picture turned round: they are 1 witness, not 2"""
     g=[cv2.resize(p['rgb'],(96,96),interpolation=cv2.INTER_AREA).astype(float).mean(-1) for p in ph]; c=lambda a,b:np.corrcoef(a.ravel(),b.ravel())[0,1]; return {(i,j) for i in range(len(g)) for j in range(i+1,len(g)) if max(c(g[i],g[j]),c(g[i],g[j][:,::-1]))>.93}
@@ -12,6 +12,46 @@ def different_light(m,obs,P):
         k=(d>0)&(W_.cpu().numpy()[::5]>.15)
         if k.sum()>300: x=np.median(np.log(c_.cpu().numpy()[::5][k]),0); t.append(x-x.mean())
     return float((np.max(t,0)-np.min(t,0)).max()) if len(t)>1 else 0.
+BEARD=[None]; WING=[0.]
+def wing(m,obs,Pn,log):
+    """0..1: does the person wear eyeliner drawn out past the outer corner of the eye? A very dark line 6 mm outside the corner in EVERY photo that shows the spot, at least 2 looks. Lashes and folds reach that far in 1 photo, not in all: the lightest look is at most 1.7 darker than the skin there, a drawn wing 5"""
+    UP=int(np.argmax(np.abs(m.lb[152]-m.lb[168]))); up=1 if m.lb[168][UP]>m.lb[152][UP] else -1; gx,gy=np.meshgrid(np.arange(.0,.0145,.0005),np.arange(-.010,.0125,.0005)); see=[]
+    for c_,W_,N,i in obs:
+        x=torch.log(c_).cpu().numpy().mean(1); w=W_.cpu().numpy()
+        for cn in(33,263):
+            c0=m.lb[cn]; a=(Pn[:,0]-c0[0])*np.sign(c0[0]); u=(Pn[:,UP]-c0[UP])*up; k=np.where((a>-.001)&(a<.016)&(np.abs(u)<.016)&(np.linalg.norm(Pn-c0,axis=1)<.025))[0]
+            if len(k)<50: continue
+            j=cKDTree(np.c_[a[k],u[k]]).query(np.c_[gx.ravel(),gy.ravel()],k=4)[1]; v=x[k][j].mean(1).reshape(gx.shape); v=np.where(w[k][j].mean(1).reshape(gx.shape)>.02,v,np.nan)
+            if np.isfinite(v[8:36]).mean()<.6 or not np.isfinite(v[12:36,12:14]).any(): continue
+            see.append(float(np.nanmin(v[12:36,12:14])-np.nanmedian(v[:,14:])))
+    r=float(ramp_(-max(see),2.,3.5)) if len(see)>1 else 0.; log('eyeliner wing: darkness 6 mm outside the eye corner',np.round(see,2).tolist(),'-> %.2f'%r); return r
+def side_light(c_,W_,g_,dL,i,log):
+    """how much of the photo's light has to be taken out of the mouth: the share (0.2 to 1) that leaves the skin right around the lips evenly bright and evenly coloured. A mouth half in shadow needs all of it; where the light was guessed too strong at the edge of the face, little"""
+    w=W_.cpu().numpy(); q=np.where((dL>.0055)&(dL<.016)&(w>.06))[0][::3]
+    if len(q)<200: return .2*np.eye(3)
+    y=torch.log(c_).cpu().numpy()[q]; g=g_[q]; ww=w[q][:,None]; ww=ww/ww.sum(); f=lambda v:v-(v*ww).sum(0); yl,gl=f(y.mean(1,keepdims=True)),f(g.mean(1,keepdims=True)); yc,gc=f(y-y.mean(1,keepdims=True)),f(g-g.mean(1,keepdims=True))
+    al=float((ww*yl*gl).sum()/((ww*gl**2).sum()+1e-4)); ac=float((ww*yc*gc).sum()/((ww*gc**2).sum()+1e-4)); log('photo',i+1,'light on the mouth: brightness %.2f, colour %.2f'%(al,ac)); al,ac=np.clip([al,ac],.2,1); M=np.full((3,3),1/3); return al*M+ac*(np.eye(3)-M)
+def beard(m,LY,Pn,log):
+    """where the person has a beard or moustache (0..1): the skin around the mouth is much darker than the cheeks in EVERY photo that shows it. A cast shadow or a stain is in 1 photo, a beard is in all of them. In plain faces the lightest photo is at most 0.2 darker there, in a short dark beard 0.6 to 1.3"""
+    UP=int(np.argmax(np.abs(m.lb[152]-m.lb[168]))); h=Pn[:,UP]; lb=m.lb; nose=lb[2][UP]; eye=lb[EYES][:,UP].min(); lip=lb[LIPS][:,UP]; chin=lb[152][UP]; wd=np.abs(Pn[:,0]); dz=lambda r:cKDTree(lb[r]).query(Pn,workers=-1)[0]; dL,dE=dz(LIPS),dz(EYES)
+    cheek=(dE>.013)&(h<eye-.012)&(h>nose)&(wd>.022)&(wd<.052); low=(h<nose+.004)&(dL>.0045); zone={'chin':(dL>.007)&(h<lip.min()-.008)&(h>chin)&(wd<.022),'moustache':(dL>.0055)&(h<nose-.002)&(h>lip.max()-.004)&(wd<np.abs(lb[LIPS][:,0]).max())&(np.linalg.norm(Pn-lb[[98,327,2,94]].mean(0),axis=1)>.010)}
+    ds=[]; at={k:[] for k in zone}
+    for x,w,r,mi in LY[::2]:
+        ck=cheek&(w>.08)
+        if ck.sum()<300: continue
+        y=x.mean(1)-np.median(x[ck].mean(1)); ds.append((y,w))
+        for k,z in zone.items():
+            q=z&(w>.08)
+            if q.sum()>200: at[k].append(float(np.median(y[q])))
+    dark={k:(max(v) if v else 0.) for k,v in at.items()}; who=float(max(ramp_(-dark['chin'],.35,.55),ramp_(-dark['moustache'],.45,.65))); log('beard: lightest photo of the chin %.2f, moustache %.2f against the cheeks -> %.2f'%(dark['chin'],dark['moustache'],who))
+    if who<=0 or not ds: return np.zeros(len(Pn))
+    top=np.full(len(Pn),-9.); seen=np.zeros(len(Pn)); g=.0015*np.round(Pn/.0015); _,iv=np.unique(np.round(Pn/.0015).astype(int),axis=0,return_inverse=True); iv=iv.ravel(); n=iv.max()+1; C=np.stack([np.bincount(iv,Pn[:,k],n) for k in range(3)],1)/np.bincount(iv,minlength=n)[:,None]
+    B=np.zeros(n)-9.; S=np.zeros(n)
+    for y,w in ds: v=np.bincount(iv,w,n); a=np.bincount(iv,w*y,n)/(v+1e-9); ok=v/np.bincount(iv,minlength=n)>.06; B=np.where(ok,np.maximum(B,a),B); S=np.maximum(S,ok)
+    b=ramp_(-B,.22,.45)*S; lowc=np.bincount(iv,low.astype(float),n)/np.bincount(iv,minlength=n); b=b*lowc; k=S*lowc>.5
+    if k.sum()<50: return np.zeros(len(Pn))
+    d,j=cKDTree(C).query(C,k=120,workers=-1); w=np.exp(-(d/.006)**2)*(k[j]+1e-6); b=(b[j]*w).sum(1)/w.sum(1); b=ramp_(b,.15,.5)      # closed and soft: hairs with skin between them are 1 beard
+    d,j=cKDTree(C).query(Pn,k=6,workers=-1); w=np.exp(-(d/.0015)**2)+1e-9; b=(b[j]*w).sum(1)/w.sum(1); mouth=np.clip((.013-dL)/.004,0,1); return who*np.maximum(b,mouth)      # the mouth inside a beard stays with it
 def calm_grain(Pn,LY,k,free,dB,name,log):
     """film grain of 1 photo, measured on plain skin: spots smaller than half a millimetre are smoothed where they are no stronger than the grain; lashes, brow hairs and moles are stronger and stay"""
     x,w,r,_=LY[k]; b=np.where(w>.01)[0]; pl=b[free[b]>.004]
@@ -32,7 +72,8 @@ def even(m,ph,obs,La,P,sh,col0,cov0,log=print):
         if a in ids and b in ids: lone[ids.index(b)]=.5; lone[ids.index(a)]=.5; log('photos',a+1,'and',b+1,'are the same picture, counted once')
     GR=[]; LY=[]      # (log colour without the photo's light, weight, sharpness, mirrored)
     for (c_,W_,N,i),l,s in zip(obs,La,lone):
-        g_=(sh(N)@l).cpu().numpy(); lz=np.clip((.0085-dL)/.003,0,1); g_=g_ if lz.max()<=0 else g_-.8*lz[:,None]*(g_-(g_*lz[:,None]).sum(0)/lz.sum()); x=torch.log(c_).cpu().numpy()-g_; w=W_.cpu().numpy()*s; r=min(1.,1/ph[i]['scale'])**1.5; LY+=[(x,w,r,False),(x[tw],w[tw]*tw_ok*.45,r,True)]
+        g_=(sh(N)@l).cpu().numpy(); lz=np.clip((.0085-dL)/.003,0,1); g_=g_ if lz.max()<=0 else g_-lz[:,None]*((g_-(g_*lz[:,None]).sum(0)/lz.sum())@(np.eye(3)-side_light(c_,W_,g_,dL,i,log) if on('mouth') else .8*np.eye(3))); x=torch.log(c_).cpu().numpy()-g_; w=W_.cpu().numpy()*s; r=min(1.,1/ph[i]['scale'])**1.5; LY+=[(x,w,r,False),(x[tw],w[tw]*tw_ok*.45,r,True)]
+    BEARD[0]=Bd=beard(m,LY,Pn,log) if on('beard') else np.zeros(len(Pn))
     LY=[calm_grain(Pn,LY,k,free,dB,ids[k//2]+1,log) if k%2==0 else None for k in range(len(LY))] if True else LY
     for k in range(0,len(LY),2): x,w,r,_,gr=LY[k]; LY[k]=(x,w,r,False); LY[k+1]=(x[tw],w[tw]*tw_ok*.45,r,True); GR.append(gr)
     A=sp.csr_matrix((g.ravel(),(ii.ravel(),np.repeat(np.arange(len(Pn)),6))),shape=(n,len(Pn))); tot=np.asarray(A.sum(1)).ravel()+1e-9; L=[];WN=[]
@@ -97,6 +138,6 @@ def even(m,ph,obs,La,P,sh,col0,cov0,log=print):
         for k in range(0,nl,2):
             q_=own&(LY[k][1]>.06)&(w0>.06)
             if q_.sum()>.4*own.sum(): cr.append(float(np.corrcoef(LY[k][0][q_].mean(1),y[q_])[0,1]))
-        gf=float(ramp_(1-max(cr),.06,.11)) if cr else 1.; log('   ',nm,'standard painting is like its nearest photo: %s -> new one counts %.2f'%('%.2f'%max(cr) if cr else 'no photo shows it whole',gf)); Gf+=z*gf; zz+=z
-    Gf/=zz; ft=np.clip(zz,0,1); G_=Gs*(1-ft)+Gf*ft; G_=np.maximum(G_,1-ramp(w0,.01,.06)); G_=G_*person; base_=c0+Sc*ft[:,None]*(1-0); out=base_*(1-G_[:,None])+new*G_[:,None]; seen=w0*(1-G_)+np.maximum(seen,w0)*G_; log('changed skin: %.0f%% of what the photos show'%(100*G_[w0>.1].mean()))
+        gf=float(ramp_(1-max(cr),.06,.11)) if cr else 1.; gf=1. if nm=='lips' and on('mouth') else gf; log('   ',nm,'standard painting is like its nearest photo: %s -> new one counts %.2f'%('%.2f'%max(cr) if cr else 'no photo shows it whole',gf)); Gf+=z*gf; zz+=z
+    Gf/=zz; ft=np.clip(zz,0,1); G_=Gs*(1-ft)+Gf*ft; G_=np.maximum(G_,1-ramp(w0,.01,.06)); WING[0]=wing(m,obs,Pn,log) if on('liner') else 0.; keep=(1-Bd)*(1-WING[0]*np.clip((.020-dE)/.006,0,1)); G_=G_*person*keep; base_=c0+Sc*(ft*keep)[:,None]; sn=np.maximum(seen,w0); Gc=np.where(keep<1,G_*sn/(G_*sn+(1-G_)*w0+1e-6),G_); out=base_*(1-Gc[:,None])+new*Gc[:,None]; seen=w0*(1-G_)+np.maximum(seen,w0)*G_; log('changed skin: %.0f%% of what the photos show'%(100*G_[w0>.1].mean()))
     log('even skin: nodes',n,'rounds',it+1,'layers',len(LY)); return T(out.astype(np.float32)),T(seen.astype(np.float32))
