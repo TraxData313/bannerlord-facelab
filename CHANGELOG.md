@@ -17,6 +17,7 @@ What the player notices, newest on top.
 - FaceLab button on every person's encyclopedia page: give them or yourself a model, change its final appearance, and take it back at any time (2026-12-23)
 - Fixed: changing the final appearance in a campaign crashed the game when the encyclopedia was opened from the clan screen or another panel (2026-12-24)
 - Fixed: with Windows display scaling (125%, 150%), the game shrank into a corner of the screen when FaceLab showed its first picture (2026-12-24)
+- The skin catches the light like the skin of other characters, so the edge at the neck is gone. New models get it by themselves (2026-12-24)
 - Step 9 shows the finished character live in 3D, with hair and clothes: drag to turn it, roll the wheel to come closer. The pictures of the last Save are beside it (2026-12-24)
 - "Final touches" is now called "Customize final appearance" (2026-12-24)
 - New method "Photo skin 4", preselected: photos in different light give 1 even skin with far fewer stains and patches, cleaner nostrils, and no white notch at the eye corner. Dark beards and drawn eyeliner stay. "Photo skin 3" can still be picked, 1 click to the right (2026-12-24)

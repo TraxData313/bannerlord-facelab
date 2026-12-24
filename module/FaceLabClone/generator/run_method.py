@@ -39,6 +39,8 @@ def main(mdir,person,version,key):
         sys.path.insert(0,mdir); sp=importlib.util.spec_from_file_location('build',os.path.join(mdir,'build.py')); m=importlib.util.module_from_spec(sp); sp.loader.exec_module(m); m.build(j)
         miss=[f for f in('head.tpac','race.xml','monsters.xml','version.json') if not os.path.exists(os.path.join(j.out,f))]
         if miss: raise Tell('The method did not make '+', '.join(miss)+'.')
+        import shine
+        j.value(shine.after_build(j.out+'/head.tpac'))
         v=os.path.join(j.person,'versions',version)
         if os.path.exists(v): raise Tell(f'"{version}" exists already.')
         os.makedirs(os.path.dirname(v),exist_ok=True)
