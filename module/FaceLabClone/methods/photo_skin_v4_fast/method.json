@@ -1,0 +1,22 @@
+{
+ "name": "Photo skin 4 fast",
+ "version": "1",
+ "author": "Toni and Claude",
+ "description": "Like Photo skin 4, with the same skin, but a network says the shape of the head in a few seconds. Photo skin 4 works it out step by step, which takes minutes. The network was trained only on random heads, never on real people.",
+ "short": "Same skin as Photo skin 4. A network finds the shape, in seconds.",
+ "photos": "1 photo or more, best 5 to 8 from different angles and in different light, hair away from the face",
+ "makes": "a head of its own shape, skin colour and bumps, eyebrows, an automatic look",
+ "time": "about 1 to 3 minutes",
+ "refine": true,
+ "lids": true,
+ "needs": [
+  "face_landmarker",
+  "selfie_multiclass",
+  "yunet",
+  "sface",
+  "sapiens_normal_1b",
+  "face_shapes"
+ ],
+ "trial": true,
+ "only_with": "networks/fast_shape.pt"
+}

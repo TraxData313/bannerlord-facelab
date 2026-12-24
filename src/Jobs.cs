@@ -62,13 +62,15 @@ namespace FaceLabClone
         public List<string> Needs => (Info["needs"] as JArray)?.Select(x => (string)x).ToList() ?? new List<string>();
         /// <summary>"trial": true in method.json: can be picked, but isn't preselected.</summary>
         public bool Trial => (bool?)Info["trial"] ?? false;
+        /// <summary>"only_with": a file in the downloads folder that FaceLab can't download (yet). Without it the method isn't listed.</summary>
+        private bool There => Text("only_with") == "" || File.Exists(Path.Combine(Paths.Downloads, Text("only_with").Replace('/', '\\')));
         private static int Number(string folder) => int.TryParse(System.Text.RegularExpressions.Regex.Match(folder, @"\d+$").Value, out var n) ? n : 0;
         /// <summary>The app's own methods, the newest first, then the player's. The first one that isn't a trial is preselected.</summary>
         public static List<Method> All()
         {
             var r = new List<Method>();
             foreach (var (d, mine) in new[] { (Path.Combine(Paths.Module, "methods"), false), (Paths.MyMethods, true) })
-                if (Directory.Exists(d)) foreach (var m in Directory.GetDirectories(d).OrderBy(x => mine ? 0 : -Number(x)).ThenBy(x => x, StringComparer.OrdinalIgnoreCase)) try { if (File.Exists(Path.Combine(m, "build.py"))) r.Add(new Method { Id = Path.GetFileName(m), Folder = m, Mine = mine, Info = JObject.Parse(File.ReadAllText(Path.Combine(m, "method.json"))) }); } catch (Exception) { }
+                if (Directory.Exists(d)) foreach (var m in Directory.GetDirectories(d).OrderBy(x => mine ? 0 : -Number(x)).ThenBy(x => x, StringComparer.OrdinalIgnoreCase)) try { if (!File.Exists(Path.Combine(m, "build.py"))) continue; var x = new Method { Id = Path.GetFileName(m), Folder = m, Mine = mine, Info = JObject.Parse(File.ReadAllText(Path.Combine(m, "method.json"))) }; if (x.There) r.Add(x); } catch (Exception) { }
             return r;
         }
     }

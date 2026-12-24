@@ -23,6 +23,7 @@ Every build keeps its method, notes, seconds and step pictures, so models made w
 | `lids` | `true`: afterwards the painted lashes are taken off the closed upper lids (`lib\lids.py`) |
 | `refine` | `true`: afterwards the forehead is fitted under the hairstyles of the game, and the iris is put in the middle of the eye (`lib\refine.py`) |
 | `trial` | `true`: players can pick it, but it is not the preselected one |
+| `only_with` | a file in the downloads folder, for example `networks/my_network.pt`. The method is only listed when it is there. For networks that have no download yet |
 | `downloads` | more files your method needs: a list of `{"id", "title", "what", "licence", "path", "size", "sha256", "url"}`. `path` must start with `networks/`, `url` with `https://`. They appear in the Downloads tab |
 
 `build.py` has 1 function, `build(job)`. It runs in its own Python 3.12 with PyTorch (CUDA 12.8), NumPy, SciPy, OpenCV, Pillow and MediaPipe. The exact list is `generator\requirements.txt`.
