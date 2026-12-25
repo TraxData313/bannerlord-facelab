@@ -4,6 +4,7 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Settlements.Locations;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
 
@@ -35,13 +36,23 @@ namespace FaceLabClone
             if (h == Hero.MainHero) h.CharacterObject.UpdatePlayerCharacterBodyProperties(p, race, h.IsFemale); else { h.StaticBodyProperties = p.StaticProperties; h.Weight = p.Weight; h.Build = p.Build; h.CharacterObject.Race = race; }
             var party = h.PartyBelongedTo; if (party?.LeaderHero == h) party.Party.SetVisualAsDirty();
         }
+        /// <summary>Who is in the same town or castle as the player was placed there with a copy of the look. That copy gets the new one, or the person walks around with the old face until the player comes again.</summary>
+        private static void Here(Hero h)
+        {
+            var all = LocationComplex.Current?.GetListOfCharacters(); if (all == null) return; var race = h.CharacterObject.Race;
+            foreach (var d in all.Where(x => x?.AgentData != null && x.AgentData.AgentCharacter == h.CharacterObject).Select(x => x.AgentData))
+            {
+                var id = d.AgentMonster?.StringId ?? ""; var old = RaceName(d.AgentRace); var m = id.StartsWith(old) ? FaceGen.GetMonsterWithSuffix(race, id.Substring(old.Length)) : null;
+                if (m != null) d.Monster(m); d.Race(race).IsFemale(h.IsFemale).BodyProperties(h.BodyProperties); if (d.AgeOverriden) d.Age((int)h.Age);
+            }
+        }
 
         /// <summary>Gives everybody the face they wear. A face that is not in the game right now is skipped and tried again next time.</summary>
         private void PutOn()
         {
             _off = false; foreach (var x in _worn.ToList())
             {
-                var w = x.Value; if (w.On) continue; var h = Find(x.Key); if (Index(w.Race) < 0) w.Race = Models.All.FirstOrDefault(m => m.Head.Text("shared_race") == w.Race)?.Race ?? w.Race; /* the same model, back from a file */ var i = Index(w.Race); if (h == null || i < 0 || !BodyProperties.FromString(w.Look, out var p)) continue; Set(h, p, i); Age(h, w); w.On = true;
+                var w = x.Value; if (w.On) continue; var h = Find(x.Key); if (Index(w.Race) < 0) w.Race = Models.All.FirstOrDefault(m => m.Head.Text("shared_race") == w.Race)?.Race ?? w.Race; /* the same model, back from a file */ var i = Index(w.Race); if (h == null || i < 0 || !BodyProperties.FromString(w.Look, out var p)) continue; Set(h, p, i); Age(h, w); w.On = true; Here(h);
             }
         }
         /// <summary>Gives everybody their own look back for the moment of saving. What was changed on a photo face since then (hair, beard) is kept with it.</summary>
@@ -56,7 +67,7 @@ namespace FaceLabClone
         }
         // the model's age: the birthday moves by a fixed number of years, so the person still grows older with the game. The save keeps the own birthday
         private static void Age(Hero h, Worn w) { w.Birth = h.BirthDay; if (w.Younger != 0) h.SetBirthDay(CampaignTime.Years((float)(h.BirthDay.ToYears + w.Younger))); }
-        private static void Own(Hero h, Worn w) { if (w.On && w.Younger != 0) h.SetBirthDay(w.Birth); w.On = false; var r = Index(w.OwnRace); if (BodyProperties.FromString(w.Own, out var p)) Set(h, p, r < 0 ? 0 : r); }
+        private static void Own(Hero h, Worn w) { if (w.On && w.Younger != 0) h.SetBirthDay(w.Birth); w.On = false; var r = Index(w.OwnRace); if (BodyProperties.FromString(w.Own, out var p)) Set(h, p, r < 0 ? 0 : r); Here(h); }
 
         internal string Wearing(Hero h) => h != null && _worn.TryGetValue(h.StringId, out var w) ? w.Race : null;
         /// <summary>Models can share a head (Save as a copy), so then the id decides, and in older saves the name.</summary>
@@ -68,7 +79,7 @@ namespace FaceLabClone
         {
             var e = Problem(h); if (e != null) return e; if (m.Female != h.IsFemale) return "This model doesn't fit."; var i = Index(m.Race); if (i < 0) return "The game has to be restarted to know this model."; if (!Models.Values(m, out var p)) return "This model can't be read."; if (look != null) p = look.Value; p = Models.Grown(p);
             if (!_worn.TryGetValue(h.StringId, out var w) || !w.On) _worn[h.StringId] = w = new Worn { Own = h.BodyProperties.ToString(), OwnRace = RaceName(h.CharacterObject.Race) };
-            if (w.On && w.Younger != 0) h.SetBirthDay(w.Birth); w.Race = m.Race; w.Model = m.Label; try { w.Id = m.Face.NeedId(); } catch (Exception) { w.Id = null; } w.Look = p.ToString(); w.Younger = h.Age - p.Age; Set(h, p, i); Age(h, w); w.On = true; return null;
+            if (w.On && w.Younger != 0) h.SetBirthDay(w.Birth); w.Race = m.Race; w.Model = m.Label; try { w.Id = m.Face.NeedId(); } catch (Exception) { w.Id = null; } w.Look = p.ToString(); w.Younger = h.Age - p.Age; Set(h, p, i); Age(h, w); w.On = true; Here(h); return null;
         }
         internal string GiveBack(Hero h) { if (h == null || !_worn.TryGetValue(h.StringId, out var w)) return "This is already the own look."; Own(h, w); _worn.Remove(h.StringId); return null; }
     }

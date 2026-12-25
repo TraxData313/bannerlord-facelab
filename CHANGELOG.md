@@ -4,6 +4,7 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
+- A person in the same town or castle as you wears a new face at once when you walk there. Before, companions walked around with their old face until you left and came back (2026-12-26)
 - The network for the shape of the head comes with the mod now, so a fresh install can build models right after the download (2026-12-25)
 - 1 simple screen without tabs. Small buttons open your characters folder, the downloaded models and the How it works page (2026-12-25)
 - The first time, a Download button on that screen gets what method v5 needs, with a progress bar. If something is deleted later, the button comes back (2026-12-25)
