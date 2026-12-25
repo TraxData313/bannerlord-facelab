@@ -10,12 +10,12 @@ namespace FaceLabClone
     public partial class HomeVM
     {
         private string _sheet = "", _sheetTitle = "", _sheetText = "", _sheetNote = "", _sheetPicture = "", _yes = "", _other = "", _file = ""; private Action _doYes, _doOther; private Face _shared; private bool _withPhotos, _withSteps, _replace; private List<Sharing.Plan> _plans; private bool _isBackup;
-        [DataSourceProperty] public bool IsSheet => _sheet != "" && _tab == 1; [DataSourceProperty] public string SheetTitle => _sheetTitle; [DataSourceProperty] public string SheetText => _sheetText; [DataSourceProperty] public string SheetNote => _sheetNote; [DataSourceProperty] public bool HasSheetNote => _sheetNote != "";
+        [DataSourceProperty] public bool IsSheet => _sheet != ""; [DataSourceProperty] public string SheetTitle => _sheetTitle; [DataSourceProperty] public string SheetText => _sheetText; [DataSourceProperty] public string SheetNote => _sheetNote; [DataSourceProperty] public bool HasSheetNote => _sheetNote != "";
         [DataSourceProperty] public string SheetPicture => _sheetPicture; [DataSourceProperty] public bool HasSheetPicture => _sheetPicture != ""; [DataSourceProperty] public string SheetYes => _yes; [DataSourceProperty] public bool HasSheetYes => _yes != ""; [DataSourceProperty] public string SheetOther => _other; [DataSourceProperty] public bool HasSheetOther => _other != "";
         [DataSourceProperty] public string SheetClose => IsWorking ? "Stop" : _sheet == "done" ? "Close" : "Cancel"; [DataSourceProperty] public bool IsWorking => _sheet == "work"; [DataSourceProperty] public string WorkText => IsWorking ? Work.Text : ""; [DataSourceProperty] public float WorkBar => IsWorking ? 8 + 692 * Math.Min(1, Work.Part) : 0;
         [DataSourceProperty] public MBBindingList<RowVM> Ticks { get; } = new MBBindingList<RowVM>(); [DataSourceProperty] public bool CanShare => HasHead && !Work.Running;
 
-        private void Sheet(string kind, string title, string text, string note = "", string yes = "", Action doYes = null, string other = "", Action doOther = null, string picture = "") { _guide = false; _sheet = kind; _sheetTitle = title; _sheetText = text; _sheetNote = note; _yes = yes; _doYes = doYes; _other = other; _doOther = doOther; _sheetPicture = picture ?? ""; Ticks.Clear(); _tab = 1; }
+        private void Sheet(string kind, string title, string text, string note = "", string yes = "", Action doYes = null, string other = "", Action doOther = null, string picture = "") { _guide = false; _sheet = kind; _sheetTitle = title; _sheetText = text; _sheetNote = note; _yes = yes; _doYes = doYes; _other = other; _doOther = doOther; _sheetPicture = picture ?? ""; Ticks.Clear(); }
         private void CloseSheet() { if (_sheet == "" || IsWorking) return; _sheet = ""; Ticks.Clear(); }
         private void Tick(string text, bool on, Action<bool> set) { RowVM r = null; r = new RowVM(text, on ? "Yes" : "No", on, () => { r.IsOn = !r.IsOn; r.Small = r.IsOn ? "Yes" : "No"; set(r.IsOn); }, Who); Ticks.Add(r); }
         public void ExecuteSheetYes() { if (IsSheet && HasSheetYes) _doYes?.Invoke(); } public void ExecuteSheetOther() { if (IsSheet && HasSheetOther) _doOther?.Invoke(); }
@@ -72,7 +72,7 @@ namespace FaceLabClone
         }
         private void Imported(List<string> added, List<string> bad)
         {
-            Installer.Sync(); Models.Load(); var f = Face.All().FirstOrDefault(x => x.Folder == added.LastOrDefault()); if (f != null) { _face = f; _female = f.Female; _photo = 0; } _said = ""; _follow = true; Load(); _outputs = _head != null; LoadShots(); var wait = _waiting.Count > 0; var one = added.Count == 1 && bad.Count == 0;
+            Installer.Sync(); Models.Load(); var f = Face.All().FirstOrDefault(x => x.Folder == added.LastOrDefault()); if (f != null) { _face = f; _female = f.Female; _photo = 0; } _said = ""; _follow = true; Load(); _page = Best(); LoadShots(); var wait = _waiting.Count > 0; var one = added.Count == 1 && bad.Count == 0;
             var t = (added.Count == 0 ? "No model was added." : one ? $"{f?.Name} is in your list now." : Count(added.Count, "model") + (added.Count == 1 ? " is" : " are") + " in your list now.") + (wait ? " The game reads new models only while it starts, so 1 restart is needed." : "") + (Installer.Problem != null ? "\n\n" + Installer.Problem : "") + (bad.Count > 0 ? "\n\nNot added:\n" + string.Join("\n", bad.Take(12)) : "");
             Sheet("done", added.Count == 0 ? "Nothing was added" : "Done", t, "", wait ? RestartButton : "", () => { RestartOrWait(); _yes = RestartButton; Refresh(); }, "Import another one", ExecuteImport); Refresh();
         }

@@ -116,7 +116,7 @@ namespace FaceLabClone
                         switch (c.Kind) { case "python": Python(c); break; case "shapes": Shapes(c); break; case "prepared": Prepare("-"); break; default: Fetch(c.Url, c.FullPath, c.Bytes, c.Sha); break; }
                         if (!c.Ready) throw new IOException(c.Title + " is still not complete.");
                     }
-                    Text = "Everything is here.";
+                    Describe(); Text = "Everything is here.";
                 }
                 catch (Stopped) { Text = "Stopped. Finished parts are kept, so you can go on later."; }
                 catch (WebException e) { Text = ""; Error = "The download stopped: " + e.Message + " Check the internet connection and press the button again, it goes on where it was."; }
@@ -132,6 +132,18 @@ namespace FaceLabClone
             _seen.Enqueue(new KeyValuePair<DateTime, long>(now, got)); while ((now - _seen.Peek().Key).TotalSeconds > 15) _seen.Dequeue();
             var s = (now - _seen.Peek().Key).TotalSeconds; var v = s < 4 ? 0 : (got - _seen.Peek().Value) / s; if (v < 1000) return "";
             var left = (of - got) / v; return (v < 1e6 ? $"{v / 1e3:0} KB" : v < 1e7 ? $"{v / 1e6:0.0} MB" : $"{v / 1e6:0} MB") + " per second, " + (left < 60 ? "less than 1 min left" : left < 5400 ? $"about {left / 60:0} min left" : $"about {left / 3600:0.0} hours left");
+        }
+        /// <summary>A text file beside the downloads that says what is what, and what can be deleted.</summary>
+        public static void Describe()
+        {
+            try
+            {
+                Directory.CreateDirectory(Paths.Downloads); var all = All(); string line(string n, string what) => n.PadRight(20) + what + "\r\n";
+                File.WriteAllText(Path.Combine(Paths.Downloads, "What is in here.txt"), "What FaceLab has downloaded or made to build new models.\r\n\r\nYou can delete everything in here to free the space, while the game is closed.\r\nYour characters are not in here, and finished ones keep working.\r\nTo build new ones, FaceLab shows its download button again.\r\n\r\n"
+                    + string.Join("", all.Where(x => !x.Rel.StartsWith("networks/")).Select(x => line(x.Rel, x.What + (x.Licence == "" ? "" : " Licence: " + x.Licence + ".")))) + line("networks", "The neural networks:") + string.Join("", all.Where(x => x.Rel.StartsWith("networks/")).Select(x => $"    {Path.GetFileName(x.Rel)}, {Paths.Mb(x.Bytes)}\r\n        {x.Title}. {x.What} Licence: {x.Licence}.\r\n")) + "    shape_small.pt, 54 MB\r\n        Our own network for the shape of the head.\r\n"
+                    + line("gpu_cache", "What the driver translated for your graphics card. Makes building faster, comes back by itself.") + line("logs", "What the last builds and downloads said. Useful when you report a problem.") + line("work", "Only used while something is built."));
+            }
+            catch (Exception e) { Log("describe: " + e.Message); }
         }
         public static void Stop() { _stop = true; _proc?.Stop(); }
         private static void Check() { if (_stop) throw new Stopped(); }
@@ -227,8 +239,6 @@ namespace FaceLabClone
         /// <summary>How many there are in this round, and which of them is being built.</summary>
         internal static int Total => _ended + (Running ? 1 : 0) + Queue.Count; internal static int Number => _ended + 1;
         internal static int PlaceOf(Face f) { var i = Queue.FindIndex(x => x.Face.Folder == f.Folder); return i < 0 ? 0 : _ended + (Running ? 1 : 0) + i + 1; }
-        /// <summary>The empty places will be used up before it is this model's turn, so it only shows after a restart.</summary>
-        internal static bool NoPlace(Face f) { var i = Queue.FindIndex(x => x.Face.Folder == f.Folder); return i >= 0 && Queue.Take(i + 1).Count(x => x.Face.Female == f.Female) > Places.Left(f.Female); }
         internal static void Add(Face f, Method m) { if (PlaceOf(f) > 0 || Running && For.Folder == f.Folder) return; if (!Running && Queue.Count == 0) _ended = 0; Failed.Remove(f.Folder); Queue.Add(new Waiting { Face = f, Method = m }); Count++; }
         internal static void Remove(Face f) { if (Queue.RemoveAll(x => x.Face.Folder == f.Folder) > 0) Count++; }
         private static void Next()
@@ -239,7 +249,7 @@ namespace FaceLabClone
 
         private static void Start(Face f, Method m)
         {
-            if (Running || Setup.Running) return; var key = Places.Take(f.Female) ?? f.Key(); _key = key; Tidy(); For = f; Version = f.NextVersion(); _stop = false; _work = Path.Combine(Paths.Work, key); Directory.CreateDirectory(_work); _file = Path.Combine(_work, "status.json"); Status = null; Log = Path.Combine(Paths.Logs, $"{DateTime.Now:yyyy-MM-dd_HHmmss}_{key}.log");
+            if (Running || Setup.Running) return; var key = f.Key(); _key = key; Tidy(); For = f; Version = f.NextVersion(); _stop = false; _work = Path.Combine(Paths.Work, key); Directory.CreateDirectory(_work); _file = Path.Combine(_work, "status.json"); Status = null; Log = Path.Combine(Paths.Logs, $"{DateTime.Now:yyyy-MM-dd_HHmmss}_{key}.log");
             _asked = null; if (HelperFor(m)) try { Ask(m, key); Count++; return; } catch (Exception x) { Setup.Log("helper: " + x.Message); } StopHelper(); Run(m, key); Count++;
         }
         private static void Run(Method m, string key)
@@ -281,7 +291,7 @@ namespace FaceLabClone
             if (!done) return news;
             _p.Wait(); var last = _p.Last; _p.Dispose(); _p = null; if (_asked != null && !_stop && !File.Exists(_file)) { Setup.Log("the helper ended before the build: " + last); var m = _asked; _asked = null; Run(m, _key); return true; } if (Status == null) Status = new JObject(); if (_stop) { Status["state"] = "stopped"; Status["error"] = "Stopped."; } else if ((string)Status["state"] == "working" || Status["state"] == null) { Status["state"] = "error"; Status["error"] = "The method ended unexpectedly: " + last; }
             var part = Path.Combine(For.Versions, Version + ".part"); try { if (Directory.Exists(part)) Directory.Delete(part, true); } catch (Exception) { }
-            if ((string)Status["state"] == "done") { Installer.Sync(); Models.Load(); Tidy(); } else { Places.GiveBack(_key); if (!_stop) { Failed[For.Folder] = (string)Status["error"]; Setup.Log(For.Name + ": " + Failed[For.Folder]); } } _ended++; Count++; return true;
+            if ((string)Status["state"] == "done") { Installer.Sync(); Models.Load(); Tidy(); } else { if (!_stop) { Failed[For.Folder] = (string)Status["error"]; Setup.Log(For.Name + ": " + Failed[For.Folder]); } } _ended++; Count++; return true;
         }
     }
 }

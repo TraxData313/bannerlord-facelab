@@ -19,11 +19,6 @@ namespace FaceLabClone
             var t = Stopwatch.StartNew(); var g = new GamePack(a[0] == "make" && a.Length > 3 ? a[3] : @"C:\Program Files (x86)\Steam\steamapps\common\Mount & Blade II Bannerlord");
             try
             {
-                if (a[0] == "place")      // place [folder of 1 finished head]: would this head fit an empty place?
-                {
-                    var j = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(a[1], "version.json"))); var race = (string)j["race"]; var mine = Places.Open(Tpac.Read(Path.Combine(a[1], "head.tpac"), true)); var woman = mine.Any(x => x.Name.EndsWith("_head_f")); var d = Path.Combine(Path.GetTempPath(), "FaceLab", "placetest"); Directory.CreateDirectory(d);
-                    ShareFile.Plain(woman, race, g, d); var made = t.ElapsedMilliseconds; bool Eq(string f) => Places.Same(System.Xml.Linq.XElement.Load(Path.Combine(d, f)), System.Xml.Linq.XElement.Load(Path.Combine(a[1], f))); Console.WriteLine($"{race} {(string)j["method"]}: {Places.Differs(Places.Open(Tpac.Read(Path.Combine(d, "head.tpac"), true)), mine) ?? "fits"} | race.xml {(Eq("race.xml") ? "same" : "DIFFERENT")} monsters.xml {(Eq("monsters.xml") ? "same" : "DIFFERENT")} | {made} ms"); return 0;
-                }
                 if (a[0] == "take") { var j = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(a[1], "version.json"))); var woman = Tpac.Read(Path.Combine(a[1], "head.tpac"), false).Any(x => x.Name.EndsWith("_head_f")); ShareFile.Write(a[2], new List<ShareFile.Source> { new ShareFile.Source { Name = "Test", Made = "", Head = a[1], Female = woman } }, false, "Tester", "test", g, null, null, _ => true); Console.WriteLine($"taken apart in {t.ElapsedMilliseconds} ms, {new FileInfo(a[2]).Length / 1000} KB"); }
                 else if (new[] { "share", "backup", "import", "list" }.Contains(a[0]))
                 {

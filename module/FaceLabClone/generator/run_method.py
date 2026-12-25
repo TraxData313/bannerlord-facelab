@@ -19,12 +19,12 @@ class Job:
             except PermissionError: time.sleep(.02)
     def _close(s):
         if s.stages and s.stages[-1]['seconds'] is None: s.stages[-1]['seconds']=round(time.time()-s.t1,1)
-    def stage(s,step,steps,title,what,tech):
-        """a new step begins. title: a few words; what: 1 or 2 sentences for a player; tech: what an engineer wants to know (networks, sizes, settings)"""
-        s._close(); s.t1=time.time(); s.stages.append(dict(title=title,what=what,tech=tech,values=[],pictures=[],seconds=None)); s.st.update(step=step,steps=steps,stage_started=s.t1,progress=''); s._w(); print(f'== {step}/{steps} {title} ({s.st["seconds"]} s)',flush=True)
-    def show(s,caption,image):
-        """a picture of what this step made (uint8 RGB array). The window can show it at once, also while the next step runs"""
-        import numpy as np; from PIL import Image; k=s.stages[-1]; f=f'{len(s.stages):02d}_{len(k["pictures"])+1:02d}.png'; im=Image.fromarray(np.asarray(image)); im.save(os.path.join(s.pics,f),compress_level=1); k['pictures'].append(dict(file='stages/'+f,caption=caption)); s._w()
+    def stage(s,step,steps,title,what,tech,how=''):
+        """a new step begins. title: a few words; what: 1 or 2 sentences for a player; tech: networks, sizes, settings, kept in stages.json; how: the names somebody can look up on the internet, shown in brackets beside the title"""
+        s._close(); s.t1=time.time(); s.stages.append(dict(title=title,what=what,tech=tech,how=how,values=[],pictures=[],seconds=None)); s.st.update(step=step,steps=steps,stage_started=s.t1,progress=''); s._w(); print(f'== {step}/{steps} {title} ({s.st["seconds"]} s)',flush=True)
+    def show(s,caption,image,how=''):
+        """a picture of what this step made (uint8 RGB array). The window can show it at once, also while the next step runs. how: the name of the technique, when it is another one than that of the whole step"""
+        import numpy as np; from PIL import Image; k=s.stages[-1]; f=f'{len(s.stages):02d}_{len(k["pictures"])+1:02d}.png'; im=Image.fromarray(np.asarray(image)); im.save(os.path.join(s.pics,f),compress_level=1); k['pictures'].append(dict(file='stages/'+f,caption=caption,**({'how':how} if how else {}))); s._w()
     def value(s,text): s.stages[-1]['values'].append(text); s._w(); print('  ',text,flush=True)      # a measured result of this step
     def progress(s,text):
         s.st['progress']=text

@@ -127,7 +127,7 @@ namespace FaceLabClone
             var m = _want; _want = null; BasicCharacterObject c = null;
             if (m != null && Models.Values(m, out var p, _fresh)) { c = Models.Character(m, Game.Current.ObjectManager.GetObject<BasicCharacterObject>("model_" + m.Race), Models.Grown(p), Pressed); if (c == null) HomeScreen.Say = m.Label + " can't be shown. Restart the game and try again."; }
             if (c != null) { Shown = m; Whom = null; _changed = _fresh && m.Look != null; HomeScreen.Person = m.Id; ScreenManager.PushScreen(ViewCreator.CreateMBFaceGeneratorScreen(c)); }
-            else { if (_auto) { _auto = false; HomeScreen.Person = _back; HomeScreen.Say = (_took.Count == 1 ? _took[0] + " is" : $"{_took.Count} models are") + " finished, with pictures from the game."; } HomeScreen.OpenTab = "1"; ScreenManager.PushScreen(new HomeScreen()); LoadingWindow.DisableGlobalLoadingWindow(); /* Custom Battle would only do it once it is on top for a while */ }
+            else { if (_auto) { _auto = false; HomeScreen.Person = _back; HomeScreen.Say = (_took.Count == 1 ? _took[0] + " is" : $"{_took.Count} models are") + " finished, with pictures from the game."; } ScreenManager.PushScreen(new HomeScreen()); LoadingWindow.DisableGlobalLoadingWindow(); /* Custom Battle would only do it once it is on top for a while */ }
         }
 
         // real people: always clothed here, without weapons and helmet (it would hide the hair), never younger than MinAge (below that the game swaps in its own child heads)

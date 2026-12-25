@@ -42,9 +42,6 @@ namespace FaceLabClone
         /// <summary>The photo guide opens by itself with the first new model, until the player has closed it once.</summary>
         public static bool GuideSeen { get { try { return (bool?)Settings()["guide_seen"] == true; } catch (Exception) { return false; } } set { try { Set("guide_seen", value); } catch (Exception) { } } }
 
-        /// <summary>How many empty places the player wants for new women, and as many for new men. -1: not chosen.</summary>
-        public static int Places { get { try { return (int?)Settings()["places"] ?? -1; } catch (Exception) { return -1; } } set { try { Set("places", value); } catch (Exception) { } } }
-
         /// <summary>The name the player gave for the models they share, or "".</summary>
         public static string Author { get { try { return (string)Settings()["author"] ?? ""; } catch (Exception) { return ""; } } set { try { Set("author", value); } catch (Exception) { } } }
 
@@ -59,7 +56,10 @@ namespace FaceLabClone
         }
         public static string Mb(long b) => b >= 1000000000 ? (b / 1e9).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " GB" : b >= 1000000 ? (b / 1e6).ToString("0") + " MB" : b > 0 ? Math.Max(1, b / 1000) + " KB" : "0 MB";
         public static long Free(string p) { try { return new DriveInfo(Path.GetPathRoot(Path.GetFullPath(p))).AvailableFreeSpace; } catch (Exception) { return long.MaxValue; } }
-        public static void Show(string p) { try { while (!Directory.Exists(p) && !File.Exists(p)) p = Path.GetDirectoryName(p); Process.Start("explorer.exe", File.Exists(p) ? "/select,\"" + p + "\"" : "\"" + p + "\""); } catch (Exception) { } }
+        public static void Show(string p) { if (Testing) { Setup.Log("folder " + p); return; } try { while (!Directory.Exists(p) && !File.Exists(p)) p = Path.GetDirectoryName(p); Process.Start("explorer.exe", File.Exists(p) ? "/select,\"" + p + "\"" : "\"" + p + "\""); } catch (Exception) { } }
+        private static bool Testing => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FACELAB_TEST"));
+        /// <summary>Opens a page in the player's browser. In tests nothing opens, it is only written down.</summary>
+        public static void Web(string url) { Setup.Log("page " + url); if (Testing) return; try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch (Exception e) { Setup.Log(e.Message); } }
         public static string GameVersion()
         {
             try { return System.Xml.Linq.XElement.Load(Path.Combine(Game, "bin", "Win64_Shipping_Client", "Version.xml")).Element("Singleplayer").Attribute("Value").Value + " " + new FileInfo(Path.Combine(Game, "Modules", "Native", "AssetPackages", "core_game.tpac")).Length; } catch (Exception) { return "unknown"; }

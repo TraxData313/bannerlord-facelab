@@ -4,9 +4,9 @@ A method turns photos of 1 person into 1 head for the game. FaceLab comes with 1
 
 ## Start
 
-1. Open `Documents\Mount and Blade II Bannerlord\FaceLab\methods` (button "Open my methods").
+1. Open `Documents\Mount and Blade II Bannerlord\FaceLab\methods`.
 2. Copy the folder `Modules\FaceLabClone\methods\pipe` into it and give the copy a new name.
-3. Change `"name"` in its `method.json`. Open **Photos to 3D** again: with more than 1 method there, arrows appear to pick one, and yours has "(yours)" behind it. In your copy, take `"preselect"` out, or it competes with the original.
+3. Change `"name"` in its `method.json`. Open **FaceLab** again: with more than 1 method there, arrows appear to pick one, and yours has "(yours)" behind it. In your copy, take `"preselect"` out, or it competes with the original.
 
 Every build keeps its method, notes, seconds and step pictures, so models made with different methods can be compared side by side.
 
@@ -27,7 +27,7 @@ Every build keeps its method, notes, seconds and step pictures, so models made w
 | `hidden` | `true`: not offered for new models. Models made with it keep working and keep its name. Take the line out to bring it back |
 | `only_with` | a file in the downloads folder, for example `networks/my_network.pt`. The method is only listed when it is there. For networks that have no download yet |
 | `must_have` | like `only_with`, but the method stays listed and the app says which file is missing |
-| `downloads` | more files your method needs: a list of `{"id", "title", "what", "licence", "path", "size", "sha256", "url"}`. `path` must start with `networks/`, `url` with `https://`. They appear in the Downloads tab |
+| `downloads` | more files your method needs: a list of `{"id", "title", "what", "licence", "path", "size", "sha256", "url"}`. `path` must start with `networks/`, `url` with `https://`. The Download button gets them when your method is picked |
 
 `build.py` has 1 function, `build(job)`. It runs in its own Python 3.12 with PyTorch (CUDA 12.8), NumPy, SciPy, OpenCV, Pillow and MediaPipe. The exact list is `generator\requirements.txt`.
 
@@ -48,8 +48,8 @@ And what you call, so that people can watch:
 
 | | |
 |---|---|
-| `job.stage(step, steps, title, what, tech)` | a step begins. `what`: 1 or 2 sentences for a player. `tech`: networks, sizes and settings, for engineers |
-| `job.show(caption, image)` | a picture of what the step made (uint8 RGB array). It appears at once, also while the next step runs |
+| `job.stage(step, steps, title, what, tech, how)` | a step begins. `what`: 1 or 2 sentences for a player. `tech`: networks, sizes and settings, kept in `stages.json`. `how`: the name of the technique in a few words, so that people can search for it. It stands in brackets below the progress bar and under the pictures |
+| `job.show(caption, image, how)` | a picture of what the step made (uint8 RGB array). It appears at once, also while the next step runs. `how` is optional, for a picture made in another way than its step says |
 | `job.value(text)` | something measured, for example an error |
 | `job.progress(text)` | a line that changes while a long step runs |
 | `job.note(text)` | something the player should know, for example that a photo was too blurry |

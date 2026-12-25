@@ -12,7 +12,9 @@ namespace FaceLabClone
     public class Head
     {
         public Face Of; public string Folder, Race; public JObject Info;
-        public bool InGame => Installer.Loaded.Contains(Race);
+        public bool InGame => Installer.Loaded.Contains(Race) && Trouble == "";
+        /// <summary>Why the game doesn't get this head, or "".</summary>
+        public string Trouble => Installer.Bad.TryGetValue(Folder, out var w) ? w : "";
         public string Text(string k) => (string)Info[k] ?? "";
     }
 
@@ -51,16 +53,33 @@ namespace FaceLabClone
         public string MadeWith(Head h, int photos) { string n(string c) => c + (c == "1" ? " photo" : " photos"); if (h == null) return photos == 0 ? "no photos yet" : "not built yet, " + n(photos.ToString()); var m = h.Text("method"); var c1 = h.Text("photos"); return (m == "" ? "method unknown" : m) + (c1 == "" ? "" : ", " + n(c1)); }
         /// <summary>The finished head, or null. One build makes one model; for another try there is a new model.</summary>
         public Head Head() => Heads().LastOrDefault();
-        private List<Head> Heads()
+        /// <summary>What is wrong with a folder that was put here by hand, in plain words, or "".</summary>
+        public string Trouble()
         {
-            var r = new List<Head>(); if (!Directory.Exists(Versions)) return r;
+            try
+            {
+                if (Heads(out var why).LastOrDefault() is Head h) return h.Trouble; if (why != "") return $"The finished head of {Name} can't be read: {why} Copy the whole folder again, or build it again from the photos.";
+                if (Photos().Count == 0 && !Directory.Exists(Versions) && Directory.GetDirectories(Folder).FirstOrDefault(x => Directory.Exists(Path.Combine(x, "versions")) || Directory.Exists(Path.Combine(x, "inputs")) && Path.GetFileName(x) != "inputs") is string d) return $"The character is 1 folder too deep. Move \"{Path.GetFileName(d)}\" out of \"{Path.GetFileName(Folder)}\", right into \"{(Female ? "female" : "male")}\".";
+            }
+            catch (Exception e) { return $"The folder of {Name} can't be read: {e.Message}"; }
+            return "";
+        }
+        /// <summary>Folders that lie beside female and male, where FaceLab can't know who it is.</summary>
+        public static List<string> Astray() { try { return Directory.Exists(Paths.Faces) ? Directory.GetDirectories(Paths.Faces).Select(Path.GetFileName).Where(x => !x.Equals("female", StringComparison.OrdinalIgnoreCase) && !x.Equals("male", StringComparison.OrdinalIgnoreCase)).ToList() : new List<string>(); } catch (Exception) { return new List<string>(); } }
+        /// <summary>A copied folder brings the id of the first one along. A campaign tells models apart by it, so the newer folder gives it up.</summary>
+        internal static void Twins() { foreach (var g in All().Where(x => x.Id != "").GroupBy(x => x.Id).Where(x => x.Count() > 1)) foreach (var f in g.OrderBy(x => x.Exactly).Skip(1)) try { f.Write(("id", null)); } catch (Exception) { } }
+        private DateTime Exactly { get { try { return Directory.GetCreationTimeUtc(Folder); } catch (Exception) { return DateTime.MaxValue; } } }
+        private List<Head> Heads() => Heads(out _);
+        private List<Head> Heads(out string why)
+        {
+            why = ""; var r = new List<Head>(); if (!Directory.Exists(Versions)) return r;
             foreach (var d in Directory.GetDirectories(Versions).OrderBy(x => x.Length).ThenBy(x => x, StringComparer.OrdinalIgnoreCase))
                 try
                 {
-                    if (d.EndsWith(".part") || new[] { "head.tpac", "race.xml", "monsters.xml", "version.json" }.Any(x => !File.Exists(Path.Combine(d, x)))) continue;
-                    var j = JObject.Parse(File.ReadAllText(Path.Combine(d, "version.json"))); var race = (string)j["race"]; if (race == null || !race.All(c => c == '_' || c < 128 && char.IsLetterOrDigit(c)) || j["key"] == null) continue; r.Add(new Head { Of = this, Folder = d, Race = race, Info = j });
+                    if (d.EndsWith(".part")) continue; if (new[] { "head.tpac", "race.xml", "monsters.xml", "version.json" }.FirstOrDefault(x => !File.Exists(Path.Combine(d, x))) is string gone) { why = gone + " is missing."; continue; }
+                    var j = JObject.Parse(File.ReadAllText(Path.Combine(d, "version.json"))); var race = (string)j["race"]; if (race == null || !race.All(c => c == '_' || c < 128 && char.IsLetterOrDigit(c)) || j["key"] == null) { why = "version.json is damaged."; continue; } r.Add(new Head { Of = this, Folder = d, Race = race, Info = j });
                 }
-                catch (Exception) { }
+                catch (Exception e) { why = e is Newtonsoft.Json.JsonException ? "version.json is damaged." : e.Message; }
             return r;
         }
         public string NextVersion() { var n = 1; while (Directory.Exists(Path.Combine(Versions, "version " + n))) n++; return "version " + n; }
@@ -109,7 +128,26 @@ namespace FaceLabClone
         }
         internal static void Starting() { try { if (Loaded.Count > 0) File.WriteAllText(Mark, "The game is starting with these faces: " + string.Join(", ", Loaded)); } catch (Exception) { } }
         internal static void Started() { try { File.Delete(Mark); } catch (Exception) { } }
-        public static List<Head> Built() { var seen = new HashSet<string>(); return Face.All().OrderBy(x => x.Folder, StringComparer.OrdinalIgnoreCase).Select(x => x.Head()).Where(x => x != null && seen.Add(x.Race)).ToList(); }
+        /// <summary>Heads that are here but can't go into the game: the folder of the head, and why.</summary>
+        internal static readonly Dictionary<string, string> Bad = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); private static readonly object _lock = new object();
+        /// <summary>1 head for every id. A folder that was copied has the same one twice, which is fine. Of 2 different heads with 1 id, the one the game already has stays.</summary>
+        private static List<Head> Built()
+        {
+            var r = new List<Head>(); foreach (var g in Face.All().OrderBy(x => x.Folder, StringComparer.OrdinalIgnoreCase).Select(x => x.Head()).Where(x => x != null).GroupBy(x => x.Race))
+            {
+                var pack = new FileInfo(Path.Combine(Packs, g.Key + ".tpac")); FileInfo f(Head h) => new FileInfo(Path.Combine(h.Folder, "head.tpac")); var one = g.FirstOrDefault(h => pack.Exists && Same(f(h), pack)) ?? g.First(); r.Add(one);
+                foreach (var h in g) if (h != one && f(h).Length != f(one).Length) Bad[h.Folder] = $"{h.Of.Name} has the same id as {one.Of.Name}, but another head. The game can only have 1 of them. Move the folder of 1 of them somewhere else, or press Try again as a new model.";
+            }
+            return r;
+        }
+        private static bool Same(FileInfo a, FileInfo b) => a.Length == b.Length && a.LastWriteTimeUtc == b.LastWriteTimeUtc;
+        /// <summary>A broken file must never reach the game, which would close at the start. Null = it can be used.</summary>
+        private static string Wrong(Head h, XElement race, bool read)
+        {
+            string mesh(string g) => (string)race.Elements("skin").FirstOrDefault(x => (string)x.Attribute("gender") == g)?.Attribute("face_meta_mesh") ?? ""; bool ours(string x) => x.StartsWith("facelab"); var mine = mesh(h.Of.Female ? "1" : "0"); var name = h.Of.Name;
+            if (!ours(mine)) return ours(mesh(h.Of.Female ? "0" : "1")) ? $"{name} is a {(h.Of.Female ? "man" : "woman")}. Move the folder into \"{(h.Of.Female ? "male" : "female")}\"." : $"race.xml of {name} doesn't belong to this head. Copy the whole folder again."; if (!read) return null;
+            try { if (Tpac.Read(Path.Combine(h.Folder, "head.tpac"), true).Any(x => x.Name == mine)) return null; return $"head.tpac of {name} is another head than its race.xml says. Copy the whole folder again."; } catch (Exception) { return $"The finished head of {name} is damaged (head.tpac). Copy the whole folder again, or build it again from the photos."; }
+        }
         /// <summary>New heads the game will only know after a restart.</summary>
         public static int Waiting { get; private set; } private static bool _ran;
 
@@ -117,16 +155,15 @@ namespace FaceLabClone
         public static void Sync(bool last = false)
         {
             Problem = _paused; var all = new List<Head>();
-            lock (Places.Lock) try
+            lock (_lock) try
             {
-                Directory.CreateDirectory(Packs); Directory.CreateDirectory(Path.Combine(Paths.Module, "ModuleData")); var skins = new XElement("skins"); var mons = new XElement("Monsters"); var npc = new XElement("NPCCharacters"); var keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                Bad.Clear(); if (!last) Face.Twins(); Directory.CreateDirectory(Packs); Directory.CreateDirectory(Path.Combine(Paths.Module, "ModuleData")); var skins = new XElement("skins"); var mons = new XElement("Monsters"); var npc = new XElement("NPCCharacters"); var keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var h in Built())
                 {
                     try
                     {
-                        var race = XElement.Load(Path.Combine(h.Folder, "race.xml")); var m = XElement.Load(Path.Combine(h.Folder, "monsters.xml")).Elements().ToList(); if ((string)race.Attribute("id") != h.Race || m.Count == 0) continue;
-                        var s = new FileInfo(Path.Combine(h.Folder, "head.tpac")); var t = new FileInfo(Path.Combine(Packs, h.Race + ".tpac")); var other = !t.Exists || t.Length != s.Length || t.LastWriteTimeUtc != s.LastWriteTimeUtc; if (other && t.Exists && Places.Holds(h.Race, s)) other = false;
-                        if (other && _ran && !last && h.InGame && Places.Fill(h.Race, h.Folder)) other = false;      // a new model in an empty place shows at once
+                        XElement race; List<XElement> m; try { race = XElement.Load(Path.Combine(h.Folder, "race.xml")); m = XElement.Load(Path.Combine(h.Folder, "monsters.xml")).Elements().ToList(); if ((string)race.Attribute("id") != h.Race || m.Count == 0) throw new System.Xml.XmlException(); } catch (System.Xml.XmlException) { Bad[h.Folder] = $"race.xml or monsters.xml of {h.Of.Name} is damaged. Copy the whole folder again, or build it again from the photos."; continue; }
+                        var s = new FileInfo(Path.Combine(h.Folder, "head.tpac")); var t = new FileInfo(Path.Combine(Packs, h.Race + ".tpac")); var other = !t.Exists || !Same(s, t); if (Wrong(h, race, other) is string w) { Bad[h.Folder] = w; continue; }
                         // another head under an id the game has read (a model came back from a file): the running game would mix up both, so it counts as new and comes with the next start
                         if (other && _known.Contains(h.Race)) Loaded.Remove(h.Race); if (other && t.Exists && _known.Contains(h.Race) && _ran && !last) { keep.Add(t.Name); all.Add(h); continue; }
                         if (other) { File.Copy(s.FullName, t.FullName + ".new", true); if (t.Exists) t.Delete(); File.Move(t.FullName + ".new", t.FullName); }
@@ -134,22 +171,17 @@ namespace FaceLabClone
                     }
                     catch (Exception e) { Problem = h.Of.Name + ": " + e.Message; }
                 }
-                Places.Tidy(all.Select(x => x.Race).ToList());
-                foreach (var p in Places.Free())
-                {
-                    keep.Add(p.Race + ".tpac"); if (!Loaded.Contains(p.Race)) continue; skins.Add(XElement.Load(Places.Lists(p.Race, "race"))); mons.Add(XElement.Load(Places.Lists(p.Race, "monsters")).Elements()); npc.Add(Npc(p.Race, "FaceLab", p.Female, new JObject { ["key"] = new string('0', 128) }));
-                }
                 Write(Data("skins.xml"), skins); Write(Data("monsters.xml"), mons); Write(Data("facelab_models.xml"), npc);
-                foreach (var f in Directory.GetFiles(Packs, "facelab_*.tpac")) if (!keep.Contains(Path.GetFileName(f))) try { File.Delete(f); } catch (Exception) { }      // still in use: next time
+                foreach (var f in Directory.GetFiles(Packs, "facelab_*.tpac").Concat(Directory.GetFiles(Packs, "facelab_*.tpac.new"))) if (!keep.Contains(Path.GetFileName(f))) try { File.Delete(f); } catch (Exception) { }      // still in use: next time
             }
             catch (UnauthorizedAccessException) { Problem = "Windows doesn't let the game write into its own folder. Start the game once as administrator, or move it out of a protected folder."; }
             catch (Exception e) { Problem = e.Message; }
             Waiting = all.Count(x => !x.InGame); _ran = true;
         }
         private static void Write(string f, XElement e) { var t = new XDocument(new XDeclaration("1.0", "utf-8", null), e); var n = t.Declaration + "\r\n" + e + "\r\n"; if (File.Exists(f) && File.ReadAllText(f) == n) return; File.WriteAllText(f, n, new UTF8Encoding(false)); }
-        private static XElement Npc(Head h) => Npc(h.Race, h.Of.Name, h.Of.Female, h.Info);
-        private static XElement Npc(string race, string name, bool female, JObject i)
+        private static XElement Npc(Head h)
         {
+            string race = h.Race, name = h.Of.Name; var female = h.Of.Female; var i = h.Info;
             string v(string k, string d) => (string)i[k] ?? d;
             var c = new XElement("NPCCharacter", new XAttribute("id", "model_" + race), new XAttribute("name", "{=!}" + name.Replace("{", "").Replace("}", "")), new XAttribute("default_group", "Infantry"), new XAttribute("age", v("age", "30")), new XAttribute("race", race), new XAttribute("culture", "Culture.empire"), new XAttribute("occupation", "Lord"), new XAttribute("skill_template", "SkillSet.custombattle_commander_1_template_skills"), new XAttribute("is_hero", "true"), new XAttribute("voice", v("voice", "earnest")));
             if (female) c.Add(new XAttribute("is_female", "true"));

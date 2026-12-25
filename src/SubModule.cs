@@ -20,7 +20,7 @@ namespace FaceLabClone
         protected override void OnSubModuleLoad()
         {
             base.OnSubModuleLoad(); KeepScreenSize(); _auto = Environment.GetEnvironmentVariable("FACELAB_OPEN") == "1"; Environment.SetEnvironmentVariable("FACELAB_OPEN", null); if (_auto) HomeScreen.Person = Environment.GetEnvironmentVariable("FACELAB_PERSON"); Environment.SetEnvironmentVariable("FACELAB_PERSON", null);
-            try { Places.Version = Paths.GameVersion(); Installer.ReadLoaded(); Places.Trim(); Installer.Sync(); Installer.Starting(); Models.Load(); } catch (Exception e) { Setup.Log("start: " + e); }
+            try { Installer.ReadLoaded(); Installer.Sync(); Installer.Starting(); Models.Load(); } catch (Exception e) { Setup.Log("start: " + e); }
             Module.CurrentModule.AddInitialStateOption(new InitialStateOption("FaceLabClone", new TextObject("{=!}FaceLab"), 4000, HomeScreen.Open, () => (false, null)));
             var d = Environment.GetEnvironmentVariable("FACELAB_TEST"); if (!string.IsNullOrEmpty(d) && Directory.Exists(d)) { CampaignTest.Protect(); _test = new Test(d, _auto); }
         }
@@ -32,7 +32,7 @@ namespace FaceLabClone
         internal static int ScreenMode() => GetProcessDpiAwareness(IntPtr.Zero, out var m) == 0 ? m : -1;
         private static void KeepScreenSize() { try { var m = ScreenMode(); if (m >= 0) Setup.Log($"screen mode {m}, kept: 0x{SetProcessDpiAwareness(m):x}"); } catch (Exception e) { Setup.Log("screen mode: " + e.Message); } }
 
-        protected override void OnBeforeInitialModuleScreenSetAsRoot() { base.OnBeforeInitialModuleScreenSetAsRoot(); Installer.Started(); Places.TopUp(); GuardExit(); }
+        protected override void OnBeforeInitialModuleScreenSetAsRoot() { base.OnBeforeInitialModuleScreenSetAsRoot(); Installer.Started(); GuardExit(); }
 
         // the Exit entry of the main menu asks first while something is being built or downloaded, because both end with the game
         private bool _guarded;
@@ -58,7 +58,7 @@ namespace FaceLabClone
         {
             base.OnApplicationTick(dt); if (Builder.Running && ScreenManager.TopScreen is HomeScreen) System.Threading.Thread.Sleep(28);      // about 30 pictures a second in our menu leave the graphics card to the build
             var menu = Game.Current == null && GameStateManager.Current?.ActiveState is InitialState;
-            if (_auto && menu && (_wait += dt) > 1.5f) { HomeScreen.OpenTab = "1"; _auto = false; _wait = 0; HomeScreen.Open(); }
+            if (_auto && menu && (_wait += dt) > 1.5f) { _auto = false; _wait = 0; HomeScreen.Open(); }
             if (!(ScreenManager.TopScreen is HomeScreen)) { Builder.Tick(); if (!FaceScreen.FromMenu) Builder.StopHelper(); }
             FaceScreen.Tick(); if (FaceScreen.Open) FaceScreen.Picker?.Tick(); _test?.Tick(dt);
         }

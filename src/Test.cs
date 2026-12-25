@@ -116,7 +116,7 @@ namespace FaceLabClone
             var rest = string.Join(" ", a.Skip(1));
             switch (a[0])
             {
-                case "h.state": Log("screen mode " + SubModule.ScreenMode()); foreach (var p in typeof(HomeVM).GetProperties().Where(x => x.DeclaringType == typeof(HomeVM) && !typeof(IMBBindingList).IsAssignableFrom(x.PropertyType))) { var x = Convert.ToString(p.GetValue(h)).Replace("\n", " / "); if (x != "" && x != "False") Log("  " + p.Name + " = " + x); } Log("  people " + string.Join("; ", h.Faces.Select(x => x.Text + "," + x.Small + "," + x.IsOn)) + "  steps " + string.Join("; ", h.Stages.Select(x => x.Text + "," + x.Small))); foreach (var s in h.Store) Log($"  store {s.Title} | {s.State} | {s.Size} | {s.CanRemove} | {s.PathText}"); return;
+                case "h.state": Log("screen mode " + SubModule.ScreenMode()); foreach (var p in typeof(HomeVM).GetProperties().Where(x => x.DeclaringType == typeof(HomeVM) && !typeof(IMBBindingList).IsAssignableFrom(x.PropertyType))) { var x = Convert.ToString(p.GetValue(h)).Replace("\n", " / "); if (x != "" && x != "False") Log("  " + p.Name + " = " + x); } Log("  people " + string.Join("; ", h.Faces.Select(x => x.Text + "," + x.Small + "," + x.IsOn)) + "  pages " + string.Join("; ", h.Pages.Select(x => x.Text + "," + x.Small + "," + x.IsOn))); return;
                 case "h.method": for (var i = 0; i < 20 && !h.MethodName.StartsWith(rest); i++) h.ExecuteMethodNext(); Log("method " + h.MethodName); return;
                 case "h.rename": { var o = h.FaceName; h.Rename(Face.All().First(x => x.Folder == HomeScreen.Person), rest); Log("rename " + o + " to " + h.FaceName + ", folder " + Path.GetFileName(HomeScreen.Person) + ": " + h.Said); return; }
                 case "h.list": Log("list: " + string.Join("; ", Face.All().Select(x => $"{x.Name} [{Path.GetFileName(x.Folder)}] id {x.Id} race {x.Head()?.Race}"))); return;
@@ -136,10 +136,9 @@ namespace FaceLabClone
                 case "h.import": h.OpenFile(rest); _need = 1; return;
                 case "h.tick": h.Ticks[int.Parse(a[1])].ExecuteDo(); _need = 1; return;
                 case "h.work": if (h.IsWorking) { var q = _s.ToArray(); _s.Clear(); _s.Enqueue("h.work"); foreach (var x in q) _s.Enqueue(x); _need = .3f; } else Log("sheet: " + h.SheetTitle + " | " + h.SheetText.Replace("\n", " / ") + " | " + string.Join("; ", h.Ticks.Select(x => x.Text + "=" + x.Small)) + " | " + h.SheetYes + " | " + h.SheetOther + " | " + h.SheetNote); return;
-                case "h.stage": h.Stages[int.Parse(a[1])].ExecuteDo(); _need = 1; return;
-                case "h.finish": if (h.IsBuilding || h.IsDownloading) { var q = _s.ToArray(); _s.Clear(); _s.Enqueue(string.Join(" ", a)); foreach (var x in q) _s.Enqueue(x); _need = 1; if (_n++ % 10 == 0) { Log("... " + h.NowTitle + " " + h.NowTime + " " + h.NowProgress + " " + (h.IsDownloading ? h.DownloadState : "")); if (_n % 20 == 1) Shot("working"); } } else { _n = 0; Log("finished: " + h.Said + " " + h.DownloadState); } return;
-                case "h.remove": h.Remove(h.Store.First(x => x.Title == rest)); Log("remove: " + h.DownloadState); _need = 1; return;
-                case "h.download": Setup.Start(Setup.Missing(null)); _need = 1; return;
+                case "h.page": h.Pages[int.Parse(a[1])].ExecuteDo(); _need = 1; return;
+                case "h.finish": if (h.IsBuilding || h.IsDownloading) { var q = _s.ToArray(); _s.Clear(); _s.Enqueue(string.Join(" ", a)); foreach (var x in q) _s.Enqueue(x); _need = 1; if (_n++ % 10 == 0) { Log("... " + h.NowTitle + " | " + h.NowLine + " " + h.NowHow + " | " + h.NowTime + " " + (h.IsDownloading ? h.DownloadState : "")); if (_n % 20 == 1) Shot("working"); } } else { _n = 0; Log("finished: " + h.Said + " " + h.DownloadState); } return;
+                case "h.download": Setup.Start(Setup.Missing(Method.All()[Method.Preselected(Method.All())])); _need = 1; return;
                 case "h.fps": _fpsN = 0; _fpsT = 0; _slow = 0; _fpsLog = float.Parse(a[1]); _need = _fpsLog + .5f; _tag = "home"; return;
             }
             Log("UNKNOWN " + a[0]);
