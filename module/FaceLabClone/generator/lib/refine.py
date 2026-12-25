@@ -98,19 +98,26 @@ class View:
             y,x=np.where(r<.07); cx,cy=x.mean(),y.mean(); xs=np.where(v.sum(0)>8)[0]; t=(cx-xs.min())/np.ptp(xs); z=np.where(v[:,int(cx)-3:int(cx)+4].mean(1)>.5)[0]
             o.append((t if sg>0 else 1-t,(z.max()-cy)/(np.ptp(z)+1),np.ptp(xs)*STEP*1000,(np.ptp(z)+1)*STEP*1000))
         return o
-def slide(X,E,uv0,mv):
-    """picture places of the eyeball with the iris moved. mv: per eye (x>0 first) mm to +x and mm lower. uv0: as the game has them"""
-    u=uv0-.5; Y=X[E['V']['pi'].astype(int)]*1000; o=u.copy()
-    for sg,(dx,dn) in zip((1,-1),mv): k=Y[:,0]*sg>0; q=np.linalg.norm(u[k],axis=1)<.2; J=np.linalg.lstsq(np.c_[Y[k][q][:,[0,2]],np.ones(q.sum())],u[k][q],rcond=None)[0]; o[k]=u[k]-dx*J[0]+dn*J[1]
-    r=np.linalg.norm(o,axis=1); return .5+o*(np.where(r>KNEE,KNEE+(r-KNEE)*SOFT,r)/np.maximum(r,1e-9))[:,None]
+IRIS=.155                       # edge of the iris on the eye picture
+class Paint:
+    """lays the eye picture flat on the front of both balls, the same size on both. The ball has only a few points inside the iris. Moving the picture along its own bent places pulled the pupil off the middle of the iris,
+    in each eye differently. On a straight map every triangle shows the picture undistorted, so pupil and iris stay round and in one middle wherever they go"""
+    def __init__(s,X,E,uv0,V):
+        s.Y=X[E['V']['pi'].astype(int)]*1000; s.F=E['F'].astype(int); u=uv0-.5; q=np.linalg.norm(u,axis=1); s.k=[s.Y[:,0]*sg>0 for sg in(1,-1)]; J=[np.linalg.lstsq(np.c_[s.Y[k&(q<.2)][:,[0,2]],np.ones((k&(q<.2)).sum())],u[k&(q<.2)],rcond=None)[0] for k in s.k]
+        s.mid=[np.linalg.solve(j[:2].T,-j[2]) for j in J]; s.sign=np.sign([J[0][0,0],J[0][1,1]]); s.size=float(np.mean([np.sqrt(abs(np.linalg.det(j[:2]))) for j in J])); n=lambda uv:sum((r<IRIS).sum() for r,_ in V.see(uv)); s.size*=float(np.sqrt(n(s.at(np.zeros((2,2))))/n(uv0)))      # the iris keeps its size
+    def at(s,mv):
+        """mv: per eye (x>0 first) mm to +x and mm lower"""
+        o=np.zeros((len(s.Y),2))
+        for k,m,(dx,dn) in zip(s.k,s.mid,mv): o[k]=(s.Y[k][:,[0,2]]-m-[dx,-dn])*s.sign*s.size
+        r=np.linalg.norm(o,axis=1); t=np.linalg.norm(o[s.F],axis=2).min(1)<IRIS+.015; iris=np.zeros(len(o),bool); iris[s.F[t].ravel()]=True; return .5+o*(np.where((r>KNEE)&~iris,KNEE+(r-KNEE)*SOFT,np.minimum(r,.34))/np.maximum(r,1e-9))[:,None]
 def eyes(Ee,Eb,sex,ver,files):
     """new picture places of the eyeball, and what was done in words. Each iris goes to the same place in its own lid opening: the height from the photos, and across the middle between both eyes.
     Every ball is seated in its own lids, so 1 iris can sit high and the other low, and the eyes seem to look different ways. That is why each eye has its own way to go"""
-    h=head(sex); w=weights(h,ver); X,B=shown(Ee,w),shown(Eb,w); uv0=[p['E'] for p in h.parts.values() if p['tags']==['face_eye_mesh']][0]['V']['uv0'].astype(float); V=View(X,Ee,B,Eb); was=V.place(Ee['V']['uv0'].astype(float)); goal,n=photo_height(files); mv=np.zeros((2,2)); at=V.place(uv0)
+    h=head(sex); w=weights(h,ver); X,B=shown(Ee,w),shown(Eb,w); uv0=[p['E'] for p in h.parts.values() if p['tags']==['face_eye_mesh']][0]['V']['uv0'].astype(float); V=View(X,Ee,B,Eb); was=V.place(Ee['V']['uv0'].astype(float)); goal,n=photo_height(files); mv=np.zeros((2,2)); paint=Paint(X,Ee,uv0,V); at=V.place(paint.at(mv))
     side=float(np.mean([p[0] for p in at]))
     for _ in range(12):
         for j,(sg,p) in enumerate(zip((1,-1),at)): mv[j]+=.9*np.array([sg*(side-p[0])*p[2],(p[1]-goal)*p[3]])
-        mv[:,0]=np.clip(mv[:,0],-SIDE,SIDE); mv[:,1]=np.clip(mv[:,1],-2,8); uv=slide(X,Ee,uv0,mv); at=V.place(uv)
+        mv[:,0]=np.clip(mv[:,0],-SIDE,SIDE); mv[:,1]=np.clip(mv[:,1],-2,8); uv=paint.at(mv); at=V.place(uv)
     red=max(r[v].max() for r,v in V.see(uv)); f=lambda o:' and '.join(f'{p[1]:.0%}' for p in o)
     return uv,f'iris, right and left eye: {mv[0,1]:.1f} and {mv[1,1]:.1f} mm lower, from {f(was)} to {f(at)} of the opening, goal {goal:.0%} from {n} front photo(s), {mv[0,0]:+.1f} and {mv[1,0]:+.1f} mm sideways, picture edge {red:.2f}'
 # ---------- the file
