@@ -18,7 +18,9 @@ BROW=[70,63,105,66,107,55,65,52,53,46,300,293,334,296,336,285,295,282,283,276]; 
 LIPS=[61,146,91,181,84,17,314,405,321,375,291,185,40,39,37,0,267,269,270,409,78,95,88,178,87,14,317,402,318,324,308,191,80,81,82,13,312,311,310,415]
 EYES=[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246,263,249,390,373,374,380,381,382,362,398,384,385,386,387,388,466]
 class Model:
+    made={}
     def __init__(s,sex):
+        if sex in Model.made: s.__dict__.update(Model.made[sex]); return      # the same for everybody of this sex, and 5 places ask for it
         h=s.h=Head(sex); s.sex=sex; b=h.parts['base']; P=b['P']; F=b['F']; n=len(P); pr=np.load(PREP+f'/prior_{sex}.npz'); eb=np.load(PREP+f'/emb_{sex}.npz'); s.pr=pr
         _,inv=np.unique(np.round(P,5),axis=0,return_inverse=True); inv=inv.reshape(-1); m=inv.max()+1; WM=sp.csr_matrix((np.ones(n),(np.arange(n),inv)),(n,m)); cnt=np.asarray(WM.sum(0)).ravel()
         Fw=inv[F]; e=np.vstack([Fw[:,[0,1]],Fw[:,[1,2]],Fw[:,[2,0]]]); e=np.unique(np.sort(e,1),axis=0); e=e[e[:,0]!=e[:,1]]; Pw=(WM.T@P)/cnt[:,None]
@@ -35,7 +37,7 @@ class Model:
         s.cont=T((d[inv]<.03)&(P[:,2]<1.70))             # skin that can form the cheek / jaw outline
         dq=cKDTree(lb[LIPS+EYES]).query(Pw)[0]; s.soft=T(.15+.85*np.clip(dq/.012,0,1)**2)
         wl=1/(.0018+np.minimum(eb['spread'],.02)); wl[eb['spread']>.012]=0; wl[OVAL]=0; wl[IRIS]=0; wl/=np.median(wl[wl>0]); wl[LIPS]*=LIPW; wl[EYES]*=LIPW; wl=np.clip(wl,0,3*LIPW); s.wl=T(wl)
-        s.off={r:s._attach(h.parts[r]['P']) for r in h.parts if r!='base'}
+        s.off={r:s._attach(h.parts[r]['P']) for r in h.parts if r!='base'}; Model.made[sex]=dict(s.__dict__)
     B=jaw=None
     def gentle(s):
         """from now on the free movement D is not 1 offset per point but MODES smooth bends of the inner face"""

@@ -24,7 +24,7 @@ class Job:
         s._close(); s.t1=time.time(); s.stages.append(dict(title=title,what=what,tech=tech,values=[],pictures=[],seconds=None)); s.st.update(step=step,steps=steps,stage_started=s.t1,progress=''); s._w(); print(f'== {step}/{steps} {title} ({s.st["seconds"]} s)',flush=True)
     def show(s,caption,image):
         """a picture of what this step made (uint8 RGB array). The window can show it at once, also while the next step runs"""
-        import numpy as np; from PIL import Image; k=s.stages[-1]; f=f'{len(s.stages):02d}_{len(k["pictures"])+1:02d}.png'; im=Image.fromarray(np.asarray(image)); im.save(os.path.join(s.pics,f)); k['pictures'].append(dict(file='stages/'+f,caption=caption)); s._w()
+        import numpy as np; from PIL import Image; k=s.stages[-1]; f=f'{len(s.stages):02d}_{len(k["pictures"])+1:02d}.png'; im=Image.fromarray(np.asarray(image)); im.save(os.path.join(s.pics,f),compress_level=1); k['pictures'].append(dict(file='stages/'+f,caption=caption)); s._w()
     def value(s,text): s.stages[-1]['values'].append(text); s._w(); print('  ',text,flush=True)      # a measured result of this step
     def progress(s,text):
         s.st['progress']=text
@@ -63,4 +63,18 @@ def main(mdir,person,version,key):
     except Exception as e:
         traceback.print_exc(); x=f'{type(e).__name__}: {e}'.splitlines()[0]
         j.end('error','The graphics card ran out of memory. Close other programs that use it, or lower the texture quality of the game, and try again.' if 'out of memory' in x.lower() else f'Something went wrong in step "{j.stages[-1]["title"] if j.stages else "start"}". The details are in the log file ({x[:120]}).'); return 1
-if __name__=='__main__': sys.exit(main(*sys.argv[1:]))
+def wait(mdir):
+    """run_method.py --wait <method folder> : loads everything first, then does 1 build and ends. The line "ready" says that all is loaded. The build is asked for with a file request.json in FACELAB_WORK: {"person":...,"version":...,"key":...}, written under another name and then renamed; it may come before "ready".
+    FACELAB_WORK and FACELAB_STATUS belong to that 1 build, as always. Every build has its own process, so nothing of one person can reach the next. With FACELAB_PARENT (a process id) the helper ends by itself when that program is gone and no build was asked for.
+    Not the standard input: a thread that waits on it stops Windows from loading libraries"""
+    f=os.path.join(os.environ['FACELAB_WORK'],'request.json'); asked=lambda:os.path.exists(f); sys.path.insert(0,mdir); t=time.time(); pid=int(os.environ.get('FACELAB_PARENT') or 0); gone=lambda:False
+    if pid:
+        import ctypes; k=ctypes.WinDLL('kernel32'); k.OpenProcess.restype=ctypes.c_void_p; h=k.OpenProcess(0x100000,False,pid); gone=lambda:not h or k.WaitForSingleObject(ctypes.c_void_p(h),0)==0      # 0x100000: may only wait for it
+    try: import warm; warm.warm(lambda:asked() or gone())
+    except Exception: traceback.print_exc()      # then the build loads what is missing by itself
+    print(f'ready ({time.time()-t:.1f} s)',flush=True)
+    while not asked():
+        if gone(): return 0
+        time.sleep(.05)
+    q=json.load(open(f,encoding='utf-8')); os.remove(f); return main(mdir,q['person'],q['version'],q['key'])
+if __name__=='__main__': sys.exit(wait(sys.argv[2]) if sys.argv[1]=='--wait' else main(*sys.argv[1:]))

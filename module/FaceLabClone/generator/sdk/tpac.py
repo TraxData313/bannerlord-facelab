@@ -303,10 +303,13 @@ def xxh64(data, seed=0):
     rnd = lambda acc, v: (rotl((acc + v * P2) & M, 31) * P1) & M
     n = len(data); i = 0
     if n >= 32:
-        v = [(seed + P1 + P2) & M, (seed + P2) & M, seed & M, (seed - P1) & M]
-        while i + 32 <= n:
-            for k in range(4): v[k] = rnd(v[k], struct.unpack_from("<Q", data, i + 8 * k)[0])
-            i += 32
+        a, b, c, d = (seed + P1 + P2) & M, (seed + P2) & M, seed & M, (seed - P1) & M; i = n // 32 * 32
+        for w, x, y, z in struct.iter_unpack("<4Q", memoryview(data)[:i]):
+            a = (a + w * P2) & M; a = ((a << 31 | a >> 33) & M) * P1 & M
+            b = (b + x * P2) & M; b = ((b << 31 | b >> 33) & M) * P1 & M
+            c = (c + y * P2) & M; c = ((c << 31 | c >> 33) & M) * P1 & M
+            d = (d + z * P2) & M; d = ((d << 31 | d >> 33) & M) * P1 & M
+        v = [a, b, c, d]
         h = (rotl(v[0], 1) + rotl(v[1], 7) + rotl(v[2], 12) + rotl(v[3], 18)) & M
         for k in range(4): h = ((h ^ rnd(0, v[k])) * P1 + P4) & M
     else:
@@ -492,7 +495,21 @@ def lz4_compress(src):
                 r = mlen - 19
                 while r >= 255: out.append(255); r -= 255
                 out.append(r)
-    if n >= 13:
+    if n >= 4096:   # large blobs: numpy finds, for every place, the last earlier place with the same 4 bytes; the loop only visits those
+        import numpy as np
+        src = bytes(src); b = np.frombuffer(src, np.uint8).astype(np.uint32); key = b[:-3] | b[1:-2] << 8 | b[2:-1] << 16 | b[3:] << 24
+        o = np.argsort(key, kind="stable"); same = key[o[1:]] == key[o[:-1]]; prev = np.full(len(key), -1, np.int64); prev[o[1:][same]] = o[:-1][same]
+        at = np.arange(len(key)); hit = np.flatnonzero((prev >= 0) & (at - prev <= 65535) & (at <= n - 12)); where = hit.tolist(); back = prev[hit].tolist(); q = 0; m = len(where)
+        import bisect
+        while q < m:
+            i = where[q]; j = back[q]; s = i
+            while s > anchor and j > 0 and src[s - 1] == src[j - 1]: s -= 1; j -= 1
+            e = i + 4; jj = j + (e - s)
+            while e + 32 < n - 5 and src[e:e + 32] == src[jj:jj + 32]: e += 32; jj += 32
+            while e < n - 5 and src[e] == src[jj]: e += 1; jj += 1
+            emit(src[anchor:s], e - s, s - j)
+            anchor = e; q = bisect.bisect_left(where, e, q + 1)
+    elif n >= 13:
         while i <= n - 12:   # no match starts in the last 12 bytes, the last 5 stay literals
             k = src[i:i + 4]; j = table.get(k); table[k] = i
             if j is None or i - j > 65535: i += 1; continue
@@ -785,6 +802,11 @@ def _axis(x):
     return v
 
 def _nearest(x, pal):
+    import sys; torch = sys.modules.get("torch")
+    if torch is not None and len(x) > 4096 and torch.cuda.is_available():   # whole numbers up to 4 * 255^2, so exact; the smaller index wins a tie, as in numpy
+        X, Q = (torch.as_tensor(a, dtype=torch.float32, device="cuda") for a in (x, pal)); k = Q.shape[1]
+        if bool((X == X.round()).all()) and bool((Q == Q.round()).all()):
+            return torch.cat([(((a[:, :, None] - b[:, None]) ** 2).sum(-1) * k + torch.arange(k, device="cuda")).argmin(2) for a, b in zip(X.split(200000), Q.split(200000))]).cpu().numpy()
     return ((x[:, :, None, :] - pal[:, None, :, :]) ** 2).sum(-1).argmin(2)
 
 def _to565(c):

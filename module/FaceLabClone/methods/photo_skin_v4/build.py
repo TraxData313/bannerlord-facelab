@@ -5,11 +5,12 @@ WHO,TAG,N='person','_c3',8
 def build(job):
     from PIL import Image,ImageOps; import torch,time
     if not torch.cuda.is_available(): raise job.Tell('This method needs an NVIDIA graphics card.')
+    import normals as Nm; Nm.early()
     job.stage(1,N,'Finding the face','The face is cut out of every photo and 478 points are placed on the eyes, brows, nose, lips and jaw.','OpenCV YuNet finds all faces, SFace vectors pick the person who is in most photos. 512x512 crop, face = 60% of the side. MediaPipe Face Landmarker, median of 7 shifted and rescaled looks. MediaPipe selfie segmenter for skin, hair and clothes.')
     import photos as P,faces,cv2,numpy as np; fs=[]; os.makedirs(job.work+'/photos')
     for i,f in enumerate(sorted(os.listdir(job.inputs))):
         if f.lower() in('desktop.ini','thumbs.db') or os.path.isdir(os.path.join(job.inputs,f)): continue
-        try: ImageOps.exif_transpose(Image.open(os.path.join(job.inputs,f))).convert('RGB').save(job.work+f'/photos/{f}.png'); fs.append(f+'.png')      # phone photos are often stored on their side
+        try: ImageOps.exif_transpose(Image.open(os.path.join(job.inputs,f))).convert('RGB').save(job.work+f'/photos/{f}.png',compress_level=1); fs.append(f+'.png')      # phone photos are often stored on their side
         except Exception: job.note(f'{f}: could not be opened as a picture, skipped')
     if not fs: raise job.Tell('None of the files could be opened as a picture. Use JPG or PNG photos.')
     P.PH[WHO]=(job.sex,job.work+'/photos/',fs)

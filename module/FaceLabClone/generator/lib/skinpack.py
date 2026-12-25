@@ -5,7 +5,7 @@ MT=bytes.fromhex('9313b01d0269194f83bab37a39830717')
 def texture(name,img,fmt,usage):
     """item in the form a working installed mod uses: one pixel entry holding every mip"""
     from PIL import Image
-    d=tempfile.mkdtemp(dir=W); p=os.path.join(d,name+'.png'); Image.fromarray(img).save(p); out,_,_=tpac.write_texture(p,name,fmt,usage,mips=True,inline=True,out_dir=d,force=True,tex_flags=[]); r=parse_table(open(out,'rb').read()[0x24:]); b=open(out,'rb').read()
+    d=tempfile.mkdtemp(dir=W); p=os.path.join(d,name+'.png'); Image.fromarray(img).save(p,compress_level=1); out,_,_=tpac.write_texture(p,name,fmt,usage,mips=True,inline=True,out_dir=d,force=True,tex_flags=[]); r=parse_table(open(out,'rb').read()[0x24:]); b=open(out,'rb').read()
     e=[e for e in r['ents'] if e['type']==tpac.TEX_PIXELS][0]; s=b[e['off']:e['off']+e['st']]; pix=bytes(tpac.lz4_decompress(s,e['raw'])) if e['st']<e['raw'] else s; c=s if e['st']<e['raw'] else pix
     import shutil; shutil.rmtree(d); g=G(name+'/tex'); return g,(g,name,0,r['type'],r['rec'],[(pix,c,g,tpac.TEX_PIXELS,0,1)])
 def material(name,src,tex):

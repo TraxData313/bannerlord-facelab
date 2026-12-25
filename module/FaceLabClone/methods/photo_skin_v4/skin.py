@@ -1,5 +1,5 @@
 """final skin maps of a person: 2048 colour (lighting removed, gaps from vanilla), bump without the vanilla face. usage: skin.py who tag"""
-from bake import *; from PIL import Image
+from bake import *; from PIL import Image; import near
 VT={'female':'head_female_a','male':'head_male_a'}
 def srgb(x): return np.clip(x,0,1)**(1/2.2)
 def bump(sex,S=1024):
@@ -35,6 +35,12 @@ def lid_edge(m,Pn,out):
         up=np.sign(line[i][:,2]-line[:,2].mean()); dn,j=cKDTree(X).query(Pn[b],k=3,workers=-1); w=1/(dn+1e-5); w/=w.sum(1,keepdims=True); nz=(N[j,2]*w).sum(1)*-up      # the band looks into the opening
         k=f(nz,.25,.6)*(1-f(d,.0025,.0045)); k=np.maximum(k,1-f(d,.0003,.0010)); tone=np.log(np.where(up[:,None]>0,[[.42,.28,.27]],[[.60,.40,.38]])); ii=T(b,torch.long); out[ii]=out[ii]+T(tone*k[:,None])
     return out
+def lighter_half(dd,j,lu,o):
+    """mean colour of the lighter half of the neighbours within 4.5 mm, near ones count more"""
+    lu,o=(torch.as_tensor(x,device=dev,dtype=torch.float64) for x in(lu,o)); R=[]
+    for a in range(0,len(dd),50000):
+        d,i=torch.as_tensor(dd[a:a+50000],device=dev),torch.as_tensor(j[a:a+50000],device=dev); L=lu[i]; near=d<.0045; w=torch.exp(-(d/.0028)**2)*near+1e-9; q=torch.nanquantile(torch.where(near,L,torch.nan),.5,dim=1,keepdim=True); w=w*((L>=q)+1e-6); R.append((o[i]*w[...,None]).sum(1)/w.sum(1,keepdim=True))
+    return torch.cat(R).cpu().numpy()
 def flecks(m,Pn,out,person,beard=0.,liner=0.):
     """photos that disagree leave torn bits: dark crumbs of lashes on the skin around the eyes, and foreign colour at the corners of the mouth. Close to the lid edge everything stays; further out a bit much darker than the skin around it is lifted to that skin; beside the mouth the hue follows the cheek. Only for people whose photos really disagree"""
     if person<=0: return out
@@ -42,7 +48,7 @@ def flecks(m,Pn,out,person,beard=0.,liner=0.):
     f=lambda x,a_,b_:np.clip((x-a_)/(b_-a_),0,1); out=out.clone()
     ring=lambda q:np.concatenate([m.lb[q]*(1-t)+m.lb[np.roll(q,-1)]*t for t in np.linspace(0,1,9)[:-1]])
     for q in (EYES[:16],EYES[16:]):
-        q=np.array(q); e=cKDTree(ring(q)).query(Pn,distance_upper_bound=.016,workers=-1)[0]; br=cKDTree(m.lb[BROW]).query(Pn,distance_upper_bound=.02,workers=-1)[0]; b=np.where((e<.0155)&(br>.0045))[0]; p=Pn[b]; o=out[T(b,torch.long)].cpu().numpy(); lu=o.mean(1); g=np.arange(0,len(b),max(1,len(b)//9000)); dd,j=cKDTree(p[g]).query(p,k=260,workers=-1); L=lu[g][j]; near=dd<.0045; w=np.exp(-(dd/.0028)**2)*near+1e-9; q_=np.quantile(np.where(near,L,np.nan),.5,axis=1,keepdims=True) if near.all() else np.nanquantile(np.where(near,L,np.nan),.5,axis=1,keepdims=True); w*=(L>=q_)+1e-6; w/=w.sum(1,keepdims=True); own=(o[g][j]*w[...,None]).sum(1); dv=own.mean(1)-lu; cap=.28+1.6*(1-f(e[b],.0014,.0040)); k=np.where(dv>cap,1-cap/np.maximum(dv,1e-6),0)*(1-f(e[b],.0125,.0155))*f(br[b],.0045,.0065)*person*(1-liner); out[T(b,torch.long)]=T((o*(1-k[:,None])+own*k[:,None]).astype(np.float32))
+        q=np.array(q); e=cKDTree(ring(q)).query(Pn,distance_upper_bound=.016,workers=-1)[0]; br=cKDTree(m.lb[BROW]).query(Pn,distance_upper_bound=.02,workers=-1)[0]; b=np.where((e<.0155)&(br>.0045))[0]; p=Pn[b]; o=out[T(b,torch.long)].cpu().numpy(); lu=o.mean(1); g=np.arange(0,len(b),max(1,len(b)//9000)); dd,j=cKDTree(p[g]).query(p,k=260,workers=-1); own=lighter_half(dd,j,lu[g],o[g]); dv=own.mean(1)-lu; cap=.28+1.6*(1-f(e[b],.0014,.0040)); k=np.where(dv>cap,1-cap/np.maximum(dv,1e-6),0)*(1-f(e[b],.0125,.0155))*f(br[b],.0045,.0065)*person*(1-liner); out[T(b,torch.long)]=T((o*(1-k[:,None])+own*k[:,None]).astype(np.float32))
     for c in (61,291):
         c=m.lb[c]; r=np.linalg.norm(Pn-c,axis=1); dl=cKDTree(m.lb[LIPS]).query(Pn,distance_upper_bound=.03,workers=-1)[0]; b=np.where(r<.016)[0]; a=np.where((r>.014)&(r<.026)&(dl>.009))[0]
         if len(b)<50 or len(a)<200: continue
@@ -52,9 +58,9 @@ def one_nostril(m,Pn,out,V,shift):
     """1 dark hole per side, on the opening the head really has: the game's own picture says where. Its edge is soft and even, its colour is the person's own skin in deep shade. Hard dark bits of the photos beside it become the skin around it, their soft shade stays"""
     from scipy.spatial import cKDTree
     c=m.lb[[98,327,2,94]].mean(0); b=np.where(np.linalg.norm(Pn-c,axis=1)<.026)[0]; ii=T(b,torch.long); v=V[ii].cpu().numpy(); o=out[ii].cpu().numpy(); p=Pn[b]; vl=v.mean(1); f=lambda x,a_,b_:np.clip((x-a_)/(b_-a_),0,1)
-    h=f(np.quantile(vl,.6)-vl,.7,1.5)*(1-f(np.linalg.norm(p-c,axis=1),.016,.021)); q=p[::3]; dd,j=cKDTree(q).query(p,k=500,workers=-1); w=np.exp(-(dd/.0014)**2)+1e-9; h=(h[::3][j]*w).sum(1)/w.sum(1); h=f(h,.12,.95); h=h*h*(3-2*h); core=h>.5
+    h=f(np.quantile(vl,.6)-vl,.7,1.5)*(1-f(np.linalg.norm(p-c,axis=1),.016,.021)); h_=T(h[::3]); h=near.blocks(T(p),T(p[::3]),500,lambda _,__,d,j:((w:=torch.exp(-(d/.0014)**2)+1e-9)*h_[j]).sum(1)/w.sum(1)).cpu().numpy(); h=f(h,.12,.95); h=h*h*(3-2*h); core=h>.5
     if core.sum()<200: return out
-    d=cKDTree(p[core]).query(p,workers=-1)[0]; lu=o.mean(1); g=np.where((d>.0012)&(d<.013))[0]; g=g[lu[g]>np.quantile(lu[g],.35)]; g=g[::max(1,len(g)//6000)]; dd,j=cKDTree(p[g]).query(p,k=150,workers=-1); w=np.exp(-(dd/.004)**2)+1e-9; w/=w.sum(1,keepdims=True); own=(o[g][j]*w[...,None]).sum(1)
+    d=cKDTree(p[core]).query(p,workers=-1)[0]; lu=o.mean(1); g=np.where((d>.0012)&(d<.013))[0]; g=g[lu[g]>np.quantile(lu[g],.35)]; g=g[::max(1,len(g)//6000)]; og=T(o[g]); own=near.blocks(T(p),T(p[g]),150,lambda _,__,d,j:((w:=torch.exp(-(d/.004)**2)+1e-9)[...,None]*og[j]).sum(1)/w.sum(1,keepdim=True)).cpu().numpy()
     dv=own.mean(1)-lu; keep_=.5*np.tanh(np.clip(dv,0,None)/.5); k=np.where(dv>0,1-keep_/np.maximum(dv,1e-6),0)*(1-f(d,.006,.009)); k=np.maximum(k,f(-dv,.1,.4)*(1-f(d,.001,.003)))[:,None]; z=h[:,None]; deep=own+np.array([-1.6,-2.35,-2.5]); soft=np.exp(-np.clip(d-.0002,0,None)/.0022)[:,None]*np.array([-.35,-.55,-.58]); new=(o*(1-k)+own*k+soft)*(1-z)+deep*z; out=out.clone(); out[ii]=T(new.astype(np.float32)); return out
 def calm_shine(m,Pn,full,wt):
     """plain skin only: what is brighter than the skin around it is a reflection, and strong wide colour blotches are light, not skin. Lips, eyes and brows are left alone"""
@@ -63,8 +69,10 @@ def calm_shine(m,Pn,full,wt):
     if len(g)<3000: return full
     W_=wt[:,None]; full=full/W_.clamp(min=1e-3)      # until here the colours carry their weight
     s=g[::max(1,len(g)//12000)]; tr=cKDTree(Pn[s]); c=full[T(s,torch.long)].cpu().numpy(); md=np.median(c,0); lu=c.mean(1)
-    q=np.arange(0,len(Pn),6); dd,ii=tr.query(Pn[q],k=400,workers=-1); w=np.exp(-(dd/.012)**2)+1e-9; w/=w.sum(1,keepdims=True); L=(np.sort(lu[ii],1)[:,160]); ch=((c-lu[:,None])[ii]*w[...,None]).sum(1); j,i=cKDTree(Pn[q]).query(Pn,k=6,workers=-1); w6=1/(j+.0008); w6/=w6.sum(1,keepdims=True); L=T((L[i]*w6).sum(1)); ch=T((ch[i]*w6[...,None]).sum(1)); cm=T(md-md.mean())
-    w=np.exp(-(dd[:,:90]/.003)**2)+1e-9; w/=w.sum(1,keepdims=True); wide=T(((lu[ii[:,:90]]*w).sum(1)[i]*w6).sum(1))      # the reflection as a whole, not pixel by pixel: that left the darker skin between as brown islands
+    q=np.arange(0,len(Pn),6); j,i=cKDTree(Pn[q]).query(Pn,k=6,workers=-1); w6=1/(j+.0008); w6/=w6.sum(1,keepdims=True); i=T(i,torch.long); w6=T(w6); lu_=T(lu); hue=T(c-lu[:,None]); cm=T(md-md.mean())
+    def look(_,__,d,k):      # 400 neighbours: how light the plain skin is here and its colour. The 90 nearest: the reflection as a whole, not pixel by pixel: that left the darker skin between as brown islands
+        w=torch.exp(-(d/.012)**2)+1e-9; w=w/w.sum(1,keepdim=True); v=lu_[k]; b=torch.exp(-(d[:,:90]/.003)**2)+1e-9; b=b/b.sum(1,keepdim=True); return v.kthvalue(161,dim=1)[0],(hue[k]*w[...,None]).sum(1),(v[:,:90]*b).sum(1)
+    L,ch,wide=near.blocks(T(Pn[q]),T(Pn[s]),400,look); mix=lambda x:(x[i]*w6).sum(1); L=mix(L); wide=mix(wide); ch=(ch[i]*w6[...,None]).sum(1)
     lum=full.mean(1); up=torch.minimum((wide-L-.05).clamp(min=0),(lum-L+.15).clamp(min=0)); new=full-(up*.65)[:,None]; sat=(up/.25).clamp(0,1)[:,None]; c0=new-new.mean(1,keepdim=True); c0=c0*(1-.6*sat)+ch*.6*sat; x=ch-cm; c0=c0-.7*(x-x.clamp(-.05,.05));      # a red nose or cheek is hers, only strong blotches go
     return (full+z[:,None]*(new.mean(1,keepdim=True)+c0-full))*W_
 JOIN={'f':0.}
@@ -101,11 +109,11 @@ def colour(who,tag,use=None,S=2048):
     if on('fill'):
         dz=lambda q:cKDTree(m.lb[q]).query(Pn,workers=-1)[0]; dB,dE,dL=dz(BROW),dz(EYES),dz(LIPS); plain=T((dB>.010)&(dE>.013)&(dL>.007))>0; ps=src&plain
         if int(ps.sum())>3000: lu=full.mean(1); md0=lu[ps].median(); src=ps&(lu>md0-.55)&(lu<md0+.6)
-    k=torch.nonzero(src)[:,0]; k=k[torch.randperm(len(k),device=dev)[:40000]]; tr=cKDTree(Pn[k.cpu().numpy()]); dd,ii=tr.query(Pn[::8],k=60,workers=-1); ww=1/(dd+.006)**2; ww/=ww.sum(1,keepdims=True); lowk=full[k].cpu().numpy(); sm=(lowk[ii]*ww[...,None]).sum(1); far=np.clip(dd[:,0]/.05,0,1)[:,None]; md=np.median(lowk,0); sm=sm*(1-far)+md*far
+    k=torch.nonzero(src)[:,0]; k=k[torch.randperm(len(k),device=dev)[:40000]]; tr=cKDTree(Pn[k.cpu().numpy()]); dd,ii=tr.query(Pn[::8],k=60,workers=-1); ww=1/(T(dd)+.006)**2; ww/=ww.sum(1,keepdim=True); lowk=full[k]; sm=(lowk[T(ii,torch.long)]*ww[...,None]).sum(1).cpu().numpy(); lowk=lowk.cpu().numpy(); far=np.clip(dd[:,0]/.05,0,1)[:,None]; md=np.median(lowk,0); sm=sm*(1-far)+md*far
     if on('seam') and JOIN['f']>0:      # the game's picture has the scalp only once for both sides: where it begins, both sides need the same tone, or a straight line shows there
         sh_=shared(m,uvr[1],yx,S); print('scalp drawn once for both sides:',int(sh_.sum()),'spots')
         if sh_.sum()>100: q=Pn[::8]; tr=cKDTree(np.abs(Pn[sh_][::20]*[1,0,0])+Pn[sh_][::20]*[0,1,1]); ds=tr.query(np.abs(q*[1,0,0])+q*[0,1,1],workers=-1)[0]; z=np.clip(1-(ds-.003)/.03,0,1); z=(z*z*(3-2*z))[:,None]*JOIN['f']; o_=cKDTree(q).query(q*[-1,1,1],workers=-1)[1]; sm=sm*(1-z)+z*(sm+sm[o_])/2
-    j=cKDTree(Pn[::8]).query(Pn,k=6,workers=-1); w6=1/(j[0]+.0008); w6/=w6.sum(1,keepdims=True); sm=T((sm[j[1]]*w6[...,None]).sum(1)); vb=cv2.GaussianBlur(np.log(np.clip(van**2.2,1e-3,1)),(0,0),S/60); det=(V-T(vb)[yx[:,0],yx[:,1]]).clamp(-.25,.25)
+    j=cKDTree(Pn[::8]).query(Pn,k=6,workers=-1); w6=1/(T(j[0])+.0008); w6/=w6.sum(1,keepdim=True); sm=(T(sm)[T(j[1],torch.long)]*w6[...,None]).sum(1); vb=cv2.GaussianBlur(np.log(np.clip(van**2.2,1e-3,1)),(0,0),S/60); det=(V-T(vb)[yx[:,0],yx[:,1]]).clamp(-.25,.25)
     if on('fill'):      # lids and lips: their own colour from the nearest painted lid or lip, not bare skin
         full1=wt.cpu().numpy()
         for d_,far_,ok in((dE,.013,dB>.004),(dL,.005,np.ones(len(Pn),bool))):

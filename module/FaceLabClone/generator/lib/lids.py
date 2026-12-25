@@ -26,6 +26,9 @@ def area(I,ver):
     down=(A-B)[:,2]                                       # the upper lid comes down, the lower one doesn't
     w_=X.sm((v-LO)/(HI-LO))*X.sm((down-.0010)/.0015); uv=b['V']['uv0'].astype(float); H=[t for t in I if t['type']==S.TX and t['name'].endswith('_skin_d')][0]; t=tpac.parse_tex_record(H['rec']+bytes(16),0); t=t[0] if isinstance(t,tuple) else t; W=t['w']
     k=np.where(near)[0]; f=b['F'].astype(int)[k]; xy=np.c_[(uv[:,0]%1)*W,((1-uv[:,1])%1)*W]; p,j,q=X.fill(xy,f,W,W); a=(w_[F[k[j]]]*q).sum(1); P=(B[F[k[j]]]*q[...,None]).sum(1); o=np.argsort(-a,kind='stable'); p,u=np.unique(p[o],return_index=True); return H,t,p,a[o][u],P[o][u]
+def own_colour(d,j,L):
+    """the mean of the 500 nearest, near ones count more"""
+    import torch; c='cuda' if torch.cuda.is_available() else 'cpu'; d,j,L=(torch.as_tensor(x,device=c) for x in(d,j,L)); w=torch.exp(-.5*(d**2-d[:,:1]**2))+1e-12; return torch.cat([(L[b]*a[...,None]).sum(1)/a.sum(1,keepdim=True) for a,b in zip(w.split(20000),j.split(20000))]).cpu().numpy()
 def paint(pic,p,a,P):
     """new picture. pic: float 0..255"""
     from scipy.spatial import cKDTree; W=pic.shape[1]; out=pic.reshape(-1,3).copy(); L=np.log(np.maximum(out,2.)/255)
@@ -33,7 +36,7 @@ def paint(pic,p,a,P):
         k=np.where(P[:,0]*sg>0)[0]; s=k[a[k]>.3]; todo=k[a[k]>.01]
         if len(s)<100: continue
         x=np.linspace(*np.quantile(P[s,0],[.01,.99]),25); lo=np.array([np.quantile(P[s,2][np.abs(P[s,0]-c)<.0012],.02) if (np.abs(P[s,0]-c)<.0012).sum()>9 else np.nan for c in x]); q=np.isfinite(lo); up=P[todo,2]-np.interp(P[todo,0],x[q],lo[q]); keep=1-X.sm((up-EDGE[0])/(EDGE[1]-EDGE[0]))      # lash line at the edge of the lid
-        lu=L[p[s]].mean(1); q=np.quantile(lu,[0,.93]); g=s[lu<q[1]]; g=g[np.random.default_rng(0).permutation(len(g))[:9000]]; k_=np.array([1/AX,1/AX,1/AZ_]); tr=cKDTree(P[g]*k_); d,j=tr.query(P[todo]*k_,k=min(500,len(g))); w=np.exp(-.5*(d**2-d[:,:1]**2))+1e-12; w/=w.sum(1,keepdims=True); own=(L[p[g]][j]*w[...,None]).sum(1); z=(a[todo]*(1-KEEP*keep))[:,None]; out[p[todo]]=np.exp(L[p[todo]]*(1-z)+own*z)*255
+        lu=L[p[s]].mean(1); q=np.quantile(lu,[0,.93]); g=s[lu<q[1]]; g=g[np.random.default_rng(0).permutation(len(g))[:9000]]; k_=np.array([1/AX,1/AX,1/AZ_]); tr=cKDTree(P[g]*k_); d,j=tr.query(P[todo]*k_,k=min(500,len(g)),workers=-1); own=own_colour(d,j,L[p[g]]); z=(a[todo]*(1-KEEP*keep))[:,None]; out[p[todo]]=np.exp(L[p[todo]]*(1-z)+own*z)*255
     return out.reshape(pic.shape)
 def blocks(t): o=0; R=[]; [R.append((o,max(1,t['w']>>k),max(1,t['h']>>k))) or (o:=o+tpac.mip_bytes(max(1,t['w']>>k),max(1,t['h']>>k),t['format'])) for k in range(t['mips'])]; return R
 def rewrite(t,pix,old,new):

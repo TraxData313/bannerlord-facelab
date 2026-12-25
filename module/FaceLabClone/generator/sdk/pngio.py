@@ -50,7 +50,22 @@ def _unfilter(raw, h, stride, bpp):
     return out
 
 
+def _quick(path):
+    """The same answer as read_png from Pillow, when it is there and the file is a plain 8 bit RGB picture; None otherwise."""
+    try:
+        from PIL import Image
+        with Image.open(path) as im:
+            if im.format != "PNG" or im.mode != "RGB" or "transparency" in im.info: return None
+            a = np.asarray(im)
+    except Exception: return None
+    head = open(path, "rb").read(29)
+    if head[24] != 8 or head[25] != 2 or head[28]: return None
+    return {"rgba": np.dstack([a, np.full(a.shape[:2], 255, np.uint8)]), "mode": "RGB", "alpha": False, "size": (a.shape[1], a.shape[0])}
+
+
 def read_png(path):
+    q = _quick(path)
+    if q is not None: return q
     data = open(path, "rb").read()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         raise ValueError("not a PNG: " + path)
@@ -126,12 +141,22 @@ def _weights(n, m):
     return W.astype(np.float32)
 
 
+def _shrink(img, w, h):
+    """resize for whole-number steps of an opaque picture: plain averages of blocks, added up exactly in integers."""
+    H, W, C = img.shape; a = img.astype(np.uint32); n = (W // w) * (H // h)
+    for ax, k in ((0, H // h), (1, W // w)):
+        while k % 2 == 0: a = a[::2] + a[1::2] if ax == 0 else a[:, ::2] + a[:, 1::2]; k //= 2
+        if k > 1: a = np.add.reduceat(a, np.arange(0, a.shape[ax], k), axis=ax)
+    return ((2 * a + n) // (2 * n)).astype(np.uint8)
+
+
 def resize(img, w, h):
     """img (H, W, C) uint8 -> (h, w, C) uint8. Rounds half up like the usual imaging libraries. A 4-channel image is resized
     with its colour weighted by alpha (premultiplied), so transparent pixels do not bleed into the mips."""
     img = np.asarray(img)
     H, W, C = img.shape
     if (W, H) == (w, h): return img.copy()
+    if img.dtype == np.uint8 and W % w == 0 and H % h == 0 and (C != 4 or (img[:, :, 3] == 255).all()): return _shrink(img, w, h)
     Wy, Wx = _weights(H, h), _weights(W, w)
     f = img.astype(np.float32)
     if C == 4:
