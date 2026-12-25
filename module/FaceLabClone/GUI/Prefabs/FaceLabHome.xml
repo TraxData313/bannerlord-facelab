@@ -72,7 +72,7 @@
                               <Children>
                                 <ListPanel Id="Inner1" DataSource="{Faces}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
                                   <ItemTemplate>
-                                    <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="94" DoNotPassEventsToChildren="true" MarginBottom="4" Brush="FaceLab.Tab" Brush.GlobalColor="@Accent" Command.Click="ExecuteDo" IsSelected="@IsOn" UpdateChildrenStates="true">
+                                    <ButtonWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MinHeight="94" DoNotPassEventsToChildren="true" MarginBottom="4" Brush="FaceLab.Tab" Brush.GlobalColor="@Accent" Command.Click="ExecuteDo" IsSelected="@IsOn" UpdateChildrenStates="true">
                                       <Children>
                                         <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="84" SuggestedHeight="84" DoNotAcceptEvents="true" MarginLeft="5" VerticalAlignment="Center">
                                           <Children>
@@ -86,7 +86,7 @@
                                             <FaceLabPhotoWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="84" SuggestedHeight="84" DoNotAcceptEvents="true" BoxWidth="84" BoxHeight="84" Photo="@Result" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                           </Children>
                                         </Widget>
-                                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" StackLayout.LayoutMethod="VerticalTopToBottom" MarginLeft="188" MarginRight="4" VerticalAlignment="Center">
+                                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" StackLayout.LayoutMethod="VerticalTopToBottom" MarginLeft="188" MarginRight="4" MarginTop="4" MarginBottom="4" VerticalAlignment="Center">
                                           <Children>
                                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@Text" Brush="FaceLab.ButtonText" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
                                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@Under" Brush="FaceLab.SmallText" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
@@ -139,7 +139,7 @@
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@OutputsText" Brush="FaceLab.ButtonText" Brush.FontSize="20" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
                           </Children>
                         </ButtonWidget>
-                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@FaceName" Brush="FaceLab.Title" Brush.FontSize="28" Brush.TextHorizontalAlignment="Right" DoNotAcceptEvents="true" MarginRight="4"/>
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@FaceName" Brush="FaceLab.Title" Brush.FontSize="23" Brush.TextHorizontalAlignment="Right" DoNotAcceptEvents="true" MarginLeft="10" MarginRight="4"/>
                       </Children>
                     </ListPanel>
                     <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" MarginLeft="18" MarginRight="18" MarginTop="76" MarginBottom="132" IsVisible="@IsInputs">
@@ -342,27 +342,21 @@
                                         </ListPanel>
                                       </Children>
                                     </ListPanel>
-                                    <TextWidget Brush.FontColor="@Light" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@NoteText" Brush="FaceLab.Said" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="16"/>
-                                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="42" DoNotAcceptEvents="true" StackLayout.LayoutMethod="HorizontalLeftToRight" MarginTop="10" MarginBottom="10">
+                                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="42" DoNotAcceptEvents="true" StackLayout.LayoutMethod="HorizontalLeftToRight" MarginTop="22" MarginBottom="10">
                                       <Children>
-                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="110" SuggestedHeight="42" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteRename" UpdateChildrenStates="true">
+                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="165" SuggestedHeight="42" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteRename" UpdateChildrenStates="true">
                                           <Children>
                                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Rename" Brush="FaceLab.ButtonText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
                                           </Children>
                                         </ButtonWidget>
-                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="130" SuggestedHeight="42" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteNote" UpdateChildrenStates="true" MarginLeft="5">
-                                          <Children>
-                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@NoteButton" Brush="FaceLab.ButtonText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
-                                          </Children>
-                                        </ButtonWidget>
-                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="146" SuggestedHeight="42" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteOpenFace" UpdateChildrenStates="true" MarginLeft="5">
-                                          <Children>
-                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Open the folder" Brush="FaceLab.ButtonText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
-                                          </Children>
-                                        </ButtonWidget>
-                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="105" SuggestedHeight="42" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteDelete" UpdateChildrenStates="true" IsEnabled="@NotBuilding" MarginLeft="5">
+                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="165" SuggestedHeight="42" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteDelete" UpdateChildrenStates="true" IsEnabled="@NotBuilding" MarginLeft="5">
                                           <Children>
                                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Delete" Brush="FaceLab.ButtonText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                                          </Children>
+                                        </ButtonWidget>
+                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="166" SuggestedHeight="42" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteOpenFace" UpdateChildrenStates="true" MarginLeft="5">
+                                          <Children>
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Open the folder" Brush="FaceLab.ButtonText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
                                           </Children>
                                         </ButtonWidget>
                                       </Children>

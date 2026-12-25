@@ -67,6 +67,11 @@ The easiest way is to keep steps 7 and 8 of "Photo skin 4" and hand them your ow
 
 `photos` and `faces` find the person in the photos. `normals` reads the surface. `common` and `sdk` read the player's own game files. `fl` is a small differentiable renderer with cameras and landmarks. `ict` and `embict` are the library of face shapes. `skinpack`, `build_people` and `build_module` pack for the game. `looks` and `tones` pick hair and colours.
 
+## Starting faster: `warm.py`, optional
+
+While FaceLab is open, it keeps 1 process ready for the chosen method, so that a build doesn't have to load its networks first. If your folder has a `warm.py` with `def warm(hurry):`, load there what every build needs, whoever the person is.
+Call `hurry()` between the parts: when it is true, a build is already waiting, so return at once and let the build load the rest. The process does 1 build and ends. Without a `warm.py` nothing changes.
+
 ## Without the game
 
 ```

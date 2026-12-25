@@ -94,7 +94,7 @@ With **Photo skin 4**, the method that is picked for you. Good places to start i
 And in the app:
 
 - Each start of the game has room for 10 new women and 10 new men, imported ones too. The next one needs 1 restart. These empty places take about 220 MB in the FaceLab folder of the game. You can choose another number on the Downloads page.
-- You can rename a model at any time and write a note on it. FaceLab and your campaigns know a model by an id, not by its name.
+- You can rename a model at any time. FaceLab and your campaigns know a model by an id, not by its name.
 - A build stops when the game closes, and starts again from step 1.
 - A model brings its own age. In a campaign that person counts as that age while they wear it, also for things like having children or dying of old age.
 - Only tested on 1 computer, with the Steam version of the game and the interface in English.

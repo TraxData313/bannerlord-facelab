@@ -94,6 +94,7 @@ namespace FaceLabClone
 
         public static void Start(List<Component> what)
         {
+            Builder.StopHelper();      // it keeps the files open
             if (Running || what.Count == 0) return; Running = true; _stop = false; Error = ""; Count++;
             new Thread(() =>
             {
@@ -198,7 +199,7 @@ namespace FaceLabClone
         /// <summary>Deletes 1 component for good (it can be downloaded again).</summary>
         public static string Remove(Component c)
         {
-            if (Running || Builder.Running) return "Not while something is running."; var p = c.FullPath; if (!Paths.Inside(p, Paths.Downloads)) return "This is not in the downloads folder.";
+            if (Running || Builder.Running) return "Not while something is running."; Builder.StopHelper(); var p = c.FullPath; if (!Paths.Inside(p, Paths.Downloads)) return "This is not in the downloads folder.";
             try { if (File.Exists(c.Done)) File.Delete(c.Done); if (Directory.Exists(p)) Directory.Delete(p, true); foreach (var f in new[] { p, p + ".part" }) if (File.Exists(f)) File.Delete(f); return null; } catch (Exception e) { return e.Message; } finally { Count++; }
         }
     }
@@ -208,7 +209,7 @@ namespace FaceLabClone
     {
         public static JObject Status { get; private set; } public static Face For { get; internal set; } public static string Version { get; private set; } public static bool Running => _p != null; public static string Log { get; private set; } public static int Count { get; private set; }
         private static Proc _p; private static string _work, _file; private static DateTime _read; private static bool _stop; private static string _key;
-        internal static Dictionary<string, string> Env() => new Dictionary<string, string> { ["FACELAB_GAME"] = Paths.Game, ["FACELAB_DOWNLOADS"] = Paths.Downloads, ["PYTHONNOUSERSITE"] = "1", ["PYTHONDONTWRITEBYTECODE"] = "1", ["PYTHONUTF8"] = "1" };
+        internal static Dictionary<string, string> Env() => new Dictionary<string, string> { ["FACELAB_GAME"] = Paths.Game, ["FACELAB_DOWNLOADS"] = Paths.Downloads, ["CUDA_CACHE_PATH"] = Paths.CardCache, ["CUDA_CACHE_MAXSIZE"] = "4294967296", ["PYTHONNOUSERSITE"] = "1", ["PYTHONDONTWRITEBYTECODE"] = "1", ["PYTHONUTF8"] = "1" };
 
         /// <summary>What waits to be built, the next one first. It is gone when the game closes; the photos stay, of course.</summary>
         internal class Waiting { public Face Face; public Method Method; }
@@ -231,18 +232,46 @@ namespace FaceLabClone
         private static void Start(Face f, Method m)
         {
             if (Running || Setup.Running) return; var key = Places.Take(f.Female) ?? f.Key(); _key = key; Tidy(); For = f; Version = f.NextVersion(); _stop = false; _work = Path.Combine(Paths.Work, key); Directory.CreateDirectory(_work); _file = Path.Combine(_work, "status.json"); Status = null; Log = Path.Combine(Paths.Logs, $"{DateTime.Now:yyyy-MM-dd_HHmmss}_{key}.log");
-            var e = Env(); e["FACELAB_WORK"] = _work; e["FACELAB_STATUS"] = _file; e["FACELAB_PREP"] = Paths.FromGame; _p = new Proc(Paths.Python, new[] { "-B", Path.Combine(Paths.Generator, "run_method.py"), m.Folder, f.Folder, Version, key }, Log, e, m.Folder); Count++;
+            _asked = null; if (HelperFor(m)) try { Ask(m, key); Count++; return; } catch (Exception x) { Setup.Log("helper: " + x.Message); } StopHelper(); Run(m, key); Count++;
+        }
+        private static void Run(Method m, string key)
+        {
+            _work = Path.Combine(Paths.Work, key); Directory.CreateDirectory(_work); _file = Path.Combine(_work, "status.json"); _p = new Proc(Paths.Python, new[] { "-B", Path.Combine(Paths.Generator, "run_method.py"), m.Folder, For.Folder, Version, key }, Log, WorkEnv(_work), m.Folder);
+        }
+        private static Dictionary<string, string> WorkEnv(string work) { Directory.CreateDirectory(Paths.CardCache); var e = Env(); e["FACELAB_WORK"] = work; e["FACELAB_STATUS"] = Path.Combine(work, "status.json"); e["FACELAB_PREP"] = Paths.FromGame; return e; }
+
+        // ---- the helper: while FaceLab is open, a process has the networks loaded already and waits for 1 build. It ends with that build, so nothing of one person reaches the next. Without it a build just starts slower
+        private static Proc _helper; private static string _helperWork, _helperOf, _helperLog; private static Method _asked;
+        private static bool HelperFor(Method m) => _helper != null && !_helper.Exited && _helperOf == m.Folder;
+        /// <summary>Called every now and then while the page with the models is open. m: the method that is chosen.</summary>
+        internal static void Prepare(Method m)
+        {
+            if (Running || Queue.Count > 0) return; if (Setup.Running || m == null || !File.Exists(Path.Combine(m.Folder, "warm.py"))) { StopHelper(); return; } if (HelperFor(m)) return; if (_helper != null && _helperOf == m.Folder && _helper.Exited && _tired == m.Folder) return; StopHelper(); if (Setup.Missing(m).Count > 0) return;
+            try
+            {
+                _helperWork = Path.Combine(Paths.Work, "next_" + Guid.NewGuid().ToString("N").Substring(0, 8)); Directory.CreateDirectory(_helperWork); _helperLog = Path.Combine(Paths.Logs, $"{DateTime.Now:yyyy-MM-dd_HHmmss}_next.log"); var e = WorkEnv(_helperWork); e["FACELAB_PARENT"] = System.Diagnostics.Process.GetCurrentProcess().Id.ToString();
+                _helperOf = _tired = m.Folder; _helper = new Proc(Paths.Python, new[] { "-B", Path.Combine(Paths.Generator, "run_method.py"), "--wait", m.Folder }, _helperLog, e, m.Folder);
+            }
+            catch (Exception x) { Setup.Log("helper: " + x.Message); StopHelper(); }
+        }
+        internal static string HelperState => (_helper == null ? "none" : _helper.Exited ? "ended" : "waiting, " + _helper.Last) + (Running ? _asked != null ? " | build with the helper" : " | build without" : "");
+        private static string _tired;      // a helper that ended by itself is not started again and again
+        internal static void StopHelper() { if (_helper != null) { _helper.Stop(); _helper.Wait(); _helper.Dispose(); _helper = null; } _helperOf = null; if (_helperWork != null && _helperWork != _work) try { if (Directory.Exists(_helperWork)) Directory.Delete(_helperWork, true); } catch (Exception) { } _helperWork = null; }
+        private static void Ask(Method m, string key)
+        {
+            var r = Path.Combine(_helperWork, "request.json"); File.WriteAllText(r + ".tmp", new JObject { ["person"] = For.Folder, ["version"] = Version, ["key"] = key }.ToString()); File.Move(r + ".tmp", r);
+            _p = _helper; _work = _helperWork; _file = Path.Combine(_work, "status.json"); Log = _helperLog; _asked = m; _helper = null; _helperOf = _helperWork = _tired = null;
         }
         public static void Stop() { _stop = true; _p?.Stop(); }
         // pictures of the last build are shown from its work folder until the next one starts
-        private static void Tidy() { try { if (Directory.Exists(Paths.Work)) foreach (var d in Directory.GetDirectories(Paths.Work)) Directory.Delete(d, true); } catch (Exception) { } }
+        private static void Tidy() { try { if (Directory.Exists(Paths.Work)) foreach (var d in Directory.GetDirectories(Paths.Work)) if (d != _helperWork && !(PhotoCheck.Running && Path.GetFileName(d) == "photo_check")) Directory.Delete(d, true); } catch (Exception) { } }
 
         /// <summary>Called every frame. True when something new can be shown.</summary>
         public static bool Tick()
         {
             if (_p == null) { Next(); return false; } var done = _p.Exited; var news = done; try { var t = File.GetLastWriteTimeUtc(_file); if (File.Exists(_file) && (done || t != _read)) { string s; using (var f = new FileStream(_file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var r = new StreamReader(f)) s = r.ReadToEnd(); Status = JObject.Parse(s); _read = t; news = true; } } catch (Exception) { }
             if (!done) return news;
-            _p.Wait(); var last = _p.Last; _p.Dispose(); _p = null; if (Status == null) Status = new JObject(); if (_stop) { Status["state"] = "stopped"; Status["error"] = "Stopped."; } else if ((string)Status["state"] == "working" || Status["state"] == null) { Status["state"] = "error"; Status["error"] = "The method ended unexpectedly: " + last; }
+            _p.Wait(); var last = _p.Last; _p.Dispose(); _p = null; if (_asked != null && !_stop && !File.Exists(_file)) { Setup.Log("the helper ended before the build: " + last); var m = _asked; _asked = null; Run(m, _key); return true; } if (Status == null) Status = new JObject(); if (_stop) { Status["state"] = "stopped"; Status["error"] = "Stopped."; } else if ((string)Status["state"] == "working" || Status["state"] == null) { Status["state"] = "error"; Status["error"] = "The method ended unexpectedly: " + last; }
             var part = Path.Combine(For.Versions, Version + ".part"); try { if (Directory.Exists(part)) Directory.Delete(part, true); } catch (Exception) { }
             if ((string)Status["state"] == "done") { Installer.Sync(); Models.Load(); Tidy(); } else { Places.GiveBack(_key); if (!_stop) { Failed[For.Folder] = (string)Status["error"]; Setup.Log(For.Name + ": " + Failed[For.Folder]); } } _ended++; Count++; return true;
         }

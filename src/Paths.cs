@@ -26,6 +26,8 @@ namespace FaceLabClone
         public static string PythonDir => Path.Combine(Downloads, "python");
         public static string Python => Path.Combine(PythonDir, "env", "Scripts", "python.exe");
         public static string Work => Path.Combine(Downloads, "work");
+        /// <summary>The NVIDIA driver keeps here what it has translated for this card. Its shared folder is often full, and then every build waits 13 seconds longer.</summary>
+        public static string CardCache => Path.Combine(Downloads, "gpu_cache");
         public static string Logs => Path.Combine(Downloads, "logs");
         public static string Generator => Path.Combine(Module, "generator");
 

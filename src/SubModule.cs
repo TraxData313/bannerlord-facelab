@@ -52,14 +52,14 @@ namespace FaceLabClone
             s.AddBehavior(new WearBehavior()); game.EventManager.RegisterEvent<EncyclopediaPageChangedEvent>(WearScreen.PageChanged);
         }
         public override void OnGameEnd(Game game) { base.OnGameEnd(game); WearScreen.Close(); }
-        protected override void OnSubModuleUnloaded() { base.OnSubModuleUnloaded(); Builder.Stop(); Setup.Stop(); try { Installer.Sync(true); } catch (Exception) { } }
+        protected override void OnSubModuleUnloaded() { base.OnSubModuleUnloaded(); Builder.Stop(); Builder.StopHelper(); Setup.Stop(); try { Installer.Sync(true); } catch (Exception) { } }
 
         protected override void OnApplicationTick(float dt)
         {
             base.OnApplicationTick(dt); if (Builder.Running && ScreenManager.TopScreen is HomeScreen) System.Threading.Thread.Sleep(28);      // about 30 pictures a second in our menu leave the graphics card to the build
             var menu = Game.Current == null && GameStateManager.Current?.ActiveState is InitialState;
             if (_auto && menu && (_wait += dt) > 1.5f) { HomeScreen.OpenTab = "1"; _auto = false; _wait = 0; HomeScreen.Open(); }
-            if (!(ScreenManager.TopScreen is HomeScreen)) Builder.Tick();
+            if (!(ScreenManager.TopScreen is HomeScreen)) { Builder.Tick(); if (!FaceScreen.FromMenu) Builder.StopHelper(); }
             FaceScreen.Tick(); if (FaceScreen.Open) FaceScreen.Picker?.Tick(); _test?.Tick(dt);
         }
     }

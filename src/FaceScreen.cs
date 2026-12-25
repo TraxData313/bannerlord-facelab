@@ -47,7 +47,7 @@ namespace FaceLabClone
         }
 
         /// <summary>FaceLab from the main menu, with the game's characters and clothes loaded.</summary>
-        internal static bool Loaded => _session && Game.Current != null; private static bool _end;
+        internal static bool Loaded => _session && Game.Current != null; internal static bool FromMenu => _session; private static bool _end;
         /// <summary>Loads them. FaceLab opens again by itself, at the same model.</summary>
         internal static void LoadLive() { if (_session || Game.Current != null) return; _want = null; _session = true; _map = _end = false; MBGameManager.StartNewGame(new CustomGameManager()); }
         /// <summary>Closes FaceLab: back to the main menu.</summary>

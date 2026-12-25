@@ -25,8 +25,6 @@ namespace FaceLabClone
         private string CardFile => Path.Combine(Folder, "model.json"); private JObject _card; private JObject Card { get { if (_card == null) try { _card = File.Exists(CardFile) ? JObject.Parse(File.ReadAllText(CardFile)) : new JObject(); } catch (Exception) { _card = new JObject(); } return _card; } }
         private void Write(params (string k, string v)[] all) { _card = null; var c = Card; foreach (var x in all) if (string.IsNullOrEmpty(x.v)) c.Remove(x.k); else c[x.k] = x.v; if (c.Count == 0) { File.Delete(CardFile); return; } File.WriteAllText(CardFile + ".new", c.ToString()); File.Delete(CardFile); File.Move(CardFile + ".new", CardFile); }
         public string Name { get { var f = Path.GetFileName(Folder); return (string)Card["folder"] == f && !string.IsNullOrEmpty((string)Card["name"]) ? (string)Card["name"] : f; } }
-        /// <summary>What the player wrote down about the model.</summary>
-        public const int LongestNote = 500; public string Note { get => (string)Card["note"] ?? ""; set => Write(("note", (value ?? "").Trim())); }
         public string Id => (string)Card["id"] ?? ""; public string NeedId() { if (Id == "") Write(("id", Guid.NewGuid().ToString("N").Substring(0, 12))); return Id; }
         /// <param name="move">false = the folder is in use, only the name changes</param>
         public void Rename(string name, bool move = true)
@@ -38,7 +36,7 @@ namespace FaceLabClone
         /// <summary>The folder for a model of this name: the name itself, or with a number behind it.</summary>
         internal static string FreeFolder(string name, bool female, string mine = null) { var d = Path.Combine(Paths.Faces, female ? "female" : "male"); var r = Path.Combine(d, name); for (var n = 2; Directory.Exists(r) && !string.Equals(r, mine, StringComparison.OrdinalIgnoreCase); n++) r = Path.Combine(d, $"{name} ({n})"); return r; }
         /// <summary>What came with a model from a file. id: only when nobody here has it.</summary>
-        internal void Came(string name, string note, string id) { Named(name); Write(("note", note), ("id", id)); }
+        internal void Came(string name, string id) { Named(name); Write(("id", id)); }
         public string Inputs => Path.Combine(Folder, "inputs"); public string Versions => Path.Combine(Folder, "versions");
         /// <summary>When the model was added, to the minute. Renaming and building keep it, so a model stays at its place in the lists.</summary>
         public DateTime Made { get { try { var t = Directory.GetCreationTime(Folder); return new DateTime(t.Year, t.Month, t.Day, t.Hour, t.Minute, 0); } catch (Exception) { return DateTime.MinValue; } } }
@@ -84,10 +82,11 @@ namespace FaceLabClone
             foreach (var s in new[] { "female", "male" }) { var d = Path.Combine(Paths.Faces, s); if (Directory.Exists(d)) r.AddRange(Directory.GetDirectories(d).Select(x => new Face { Folder = x, Female = s == "female" })); }
             return r.OrderByDescending(x => x.Made).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ToList();
         }
+        internal const int LongestName = 60;
         /// <summary>Null = the name is fine. 2 models may have the same one.</summary>
         public static string NameProblem(string s)
         {
-            s = (s ?? "").Trim(); if (s == "") return "Please type a name."; if (s.Length > 40) return "At most 40 characters."; if (s.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || s.EndsWith(".")) return "These characters can't be in a name: \\ / : * ? \" < > |";
+            s = (s ?? "").Trim(); if (s == "") return "Please type a name."; if (s.Length > LongestName) return $"At most {LongestName} characters."; if (s.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || s.EndsWith(".")) return "These characters can't be in a name: \\ / : * ? \" < > |";
             if (new[] { "con", "prn", "aux", "nul" }.Contains(s.ToLowerInvariant())) return "Windows doesn't allow this name."; return null;
         }
         public static Face Create(string name, bool female) { name = name.Trim(); var f = new Face { Folder = FreeFolder(name, female), Female = female }; Directory.CreateDirectory(f.Inputs); f.Named(name); return f; }

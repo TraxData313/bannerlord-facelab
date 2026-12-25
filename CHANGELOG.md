@@ -7,7 +7,6 @@ What the player notices, newest on top.
 - Build many models in 1 go: press Clone on as many as you like. Every row on the left shows what is done, what is being built, or its place, like "queue 2 of 10". If 1 doesn't work, the others go on (2026-12-25)
 - A finished model gets its pictures from the game by itself, as soon as you leave the mouse alone for a moment. Every Save in Customize final appearance still takes new ones (2026-12-25)
 - Rename a model at any time, also while it is being built. 2 models can have the same name, and characters in a campaign keep their model (2026-12-25)
-- Your own note on every model. It goes into a shared file only if you tick it (2026-12-25)
 - New models show at once, without a restart: each start of the game has room for 10 new women and 10 new men, imported ones too. Only the next one needs 1 restart. The first start after this update makes the room, so it counts from the start after that. You can change the number on the Downloads page, and see there what it costs. 10 and 10 take about 220 MB (2026-12-25)
 - The model lists are bigger and show the finished head beside the photo. After the first visit to Customize final appearance it is a picture from the game, with hair (2026-12-25)
 - Every model in the lists shows a small photo, the method that made it, the number of photos and the date. The first photo is shown, and under Inputs you can pick another one. It never goes into a shared file (2026-12-25)
