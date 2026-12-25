@@ -166,3 +166,10 @@ quit
 - Something the player notices gets a line in `CHANGELOG.md`.
 - Texts for players: short, plain words, digits for numbers. Technical names go in brackets or into these pages.
 - Characters are always clothed.
+
+## More pages
+
+- [Adding a method](../module/FaceLabClone/METHODS.md): bring your own way from photos to a head
+- [Older methods, and what we learned](HISTORY.md)
+- [The .facelab file](SHARING.md) and [the photo prompt](PHOTO_PROMPT.md)
+- [Known problems](KNOWN_PROBLEMS.md), [helping](../CONTRIBUTING.md), [parts of others](../THIRD_PARTY.md)

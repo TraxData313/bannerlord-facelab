@@ -26,7 +26,7 @@ namespace FaceLabClone
         }
         internal static void Protect() => MBSaveLoad.SetSaveDriver(new Guard());
 
-        private static Hero Who(string s) => s == "me" ? Hero.MainHero : s.Contains(":") /* woman:3 = the 4th lady */ ? Hero.FindAll(x => x.IsAlive && x.IsLord && x.IsFemale == s.StartsWith("woman") && x.Age > 25 && x != Hero.MainHero).ElementAt(int.Parse(s.Split(':')[1])) : Hero.FindFirst(x => x.StringId == s) ?? (s == "woman" ? Hero.FindFirst(x => x.IsAlive && x.IsLord && x.IsFemale && x.Age > 25) : s == "man" ? Hero.FindFirst(x => x.IsAlive && x.IsLord && !x.IsFemale && x.Age > 25 && x != Hero.MainHero) : s == "child" ? Hero.FindFirst(x => x.IsAlive && x.Age < 15) : null);
+        private static Hero Who(string s) => s == "me" ? Hero.MainHero : s.StartsWith("name=") ? Hero.FindFirst(x => x.IsAlive && x.Name.ToString().IndexOf(s.Substring(5), StringComparison.OrdinalIgnoreCase) >= 0) : s.Contains(":") /* woman:3 = the 4th lady */ ? Hero.FindAll(x => x.IsAlive && x.IsLord && x.IsFemale == s.StartsWith("woman") && x.Age > 25 && x != Hero.MainHero).ElementAt(int.Parse(s.Split(':')[1])) : Hero.FindFirst(x => x.StringId == s) ?? (s == "woman" ? Hero.FindFirst(x => x.IsAlive && x.IsLord && x.IsFemale && x.Age > 25) : s == "man" ? Hero.FindFirst(x => x.IsAlive && x.IsLord && !x.IsFemale && x.Age > 25 && x != Hero.MainHero) : s == "child" ? Hero.FindFirst(x => x.IsAlive && x.Age < 15) : null);
         private static string Show(Hero h) => $"{h.Name} ({h.StringId}) race {h.CharacterObject.Race} {TaleWorlds.Core.FaceGen.GetRaceNames()[h.CharacterObject.Race]} age {h.Age:0.0} wears {WearBehavior.Now?.Wearing(h) ?? "-"} look {h.BodyProperties.ToString().GetHashCode():x8} weight {h.Weight:0.00} build {h.Build:0.00}";
         internal static void Do(Test t, string[] a)
         {
@@ -64,10 +64,21 @@ namespace FaceLabClone
                 case "c.endtalk": Campaign.Current.ConversationManager.EndConversation(); t._need = 3; return;
                 case "c.town": EncounterManager.StartSettlementEncounter(TaleWorlds.CampaignSystem.Party.MobileParty.MainParty, TaleWorlds.CampaignSystem.Settlements.Settlement.All.First(x => x.IsTown)); t.Log("in town"); t._need = 4; return;
                 case "c.center": TaleWorlds.CampaignSystem.Encounters.PlayerEncounter.LocationEncounter.CreateAndOpenMissionController(TaleWorlds.CampaignSystem.Settlements.Locations.LocationComplex.Current.GetLocationWithId("center")); t.Log("opening the town"); t._need = 5; return;
-                case "m.face":      // camera in front of the player's face, a[1] metres away
+                case "c.here":      // who is with the player, and where
                 {
-                    var g = Agent.Main; var eye = g.GetEyeGlobalPosition(); var d = g.LookDirection; d.z = 0; d.Normalize(); var c = TaleWorlds.Engine.Camera.CreateCamera(); c.LookAt(eye + d * float.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture), eye, Vec3.Up); c.SetFovVertical(.6f, TaleWorlds.Engine.Screen.AspectRatio, .05f, 5000f); ((TaleWorlds.MountAndBlade.View.Screens.MissionScreen)TaleWorlds.ScreenSystem.ScreenManager.TopScreen).CustomCamera = c; t.Log("player in the scene: " + g.Name + " race " + g.Character.Race + " monster " + g.Monster.StringId); t._need = 2; return;
+                    var p = TaleWorlds.CampaignSystem.Party.MobileParty.MainParty; t.Log("at " + (p.CurrentSettlement?.Name?.ToString() ?? "no settlement") + ", " + GameStateManager.Current.ActiveState?.GetType().Name + ", menu " + Campaign.Current.CurrentMenuContext?.GameMenu?.StringId); foreach (var h in Clan.PlayerClan.Heroes.Where(x => x.IsAlive)) t.Log("  " + Show(h)); return;
                 }
+                case "c.model": { var h = Who(a[1]); var w = string.Join(" ", a.Skip(2)); var m = Models.All.First(x => x.Female == h.IsFemale && x.Label == w); t.Log("give " + m.Label + ": " + WearBehavior.Now.Give(h, m) + " " + Show(h)); return; }
+                case "c.place": { var l = TaleWorlds.CampaignSystem.Settlements.Locations.LocationComplex.Current.GetLocationWithId(a[1]); TaleWorlds.CampaignSystem.Encounters.PlayerEncounter.LocationEncounter.CreateAndOpenMissionController(l); t.Log("opening " + a[1]); t._need = 6; return; }
+                case "c.follow": { var h = Who(a[1]); TaleWorlds.CampaignSystem.Encounters.PlayerEncounter.LocationEncounter.AddAccompanyingCharacter(TaleWorlds.CampaignSystem.Settlements.Locations.LocationComplex.Current.GetLocationCharacterOfHero(h), true); t.Log(h.Name + " comes along"); return; }
+                case "m.agents": foreach (var g in Mission.Current.Agents.Where(x => x.IsHuman)) t.Log($"  {g.Name} race {g.Character?.Race} hero {g.Character?.IsHero} at {g.Position}"); return;
+                case "m.walk": { var g = Agent.Main; var d = g.LookDirection; d.z = 0; d.Normalize(); var to = new TaleWorlds.Engine.WorldPosition(Mission.Current.Scene, g.Position + d * float.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture)); g.SetScriptedPosition(ref to, false); g.Controller = AgentControllerType.AI; t.Log("walking from " + g.Position); return; }
+                case "m.face":      // m.face <metres> [who] [degrees]: camera in front of a face, the player's without a name
+                {
+                    var ci = System.Globalization.CultureInfo.InvariantCulture; var g = a.Length < 3 ? Agent.Main : Mission.Current.Agents.FirstOrDefault(x => x.Character == Who(a[2]).CharacterObject); if (g == null) { t.Log("NOT HERE " + a[2]); return; }
+                    var eye = g.GetEyeGlobalPosition(); var d = g.LookDirection; d.z = 0; d.Normalize(); if (a.Length > 3) d.RotateAboutZ(float.Parse(a[3], ci) * (float)Math.PI / 180f); var c = TaleWorlds.Engine.Camera.CreateCamera(); c.LookAt(eye + d * float.Parse(a[1], ci), eye, Vec3.Up); c.SetFovVertical(.6f, TaleWorlds.Engine.Screen.AspectRatio, .05f, 5000f); ((TaleWorlds.MountAndBlade.View.Screens.MissionScreen)TaleWorlds.ScreenSystem.ScreenManager.TopScreen).CustomCamera = c; t.Log("camera at " + g.Name + " race " + g.Character.Race + " monster " + g.Monster.StringId); t._need = .3f; return;
+                }
+                case "m.free": ((TaleWorlds.MountAndBlade.View.Screens.MissionScreen)TaleWorlds.ScreenSystem.ScreenManager.TopScreen).CustomCamera = null; t._need = 1; return;
                 case "m.end": Mission.Current.EndMission(); t._need = 6; return;
                 case "c.leave": MBGameManager.EndGame(); t._need = 8; return;
             }
