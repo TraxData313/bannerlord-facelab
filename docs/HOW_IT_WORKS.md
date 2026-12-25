@@ -1,6 +1,6 @@
 # How "Photo skin 4" works
 
-The method preselected in the app. It has the same steps as "Photo skin 3", plus the changes listed in `module/FaceLabClone/methods/photo_skin_v4/NOTES.md`. Each step below is what you see live on the Outputs page, with its pictures and seconds. The numbers are the settings in `module/FaceLabClone/methods/photo_skin_v4`.
+The full method without a shape network. It is preselected in the app when the network of "Small network" isn't there. It has the same steps as "Photo skin 3", plus the changes listed in `module/FaceLabClone/methods/photo_skin_v4/NOTES.md`. Each step below is what you see live on the Outputs page, with its pictures and seconds. The numbers are the settings in `module/FaceLabClone/methods/photo_skin_v4`.
 
 ![The 8 steps](steps.jpg)
 
@@ -32,7 +32,7 @@ Clean lids, forehead and eyes only run for methods that ask for them in `method.
 
 The shape is the same. Mostly step 5 changed: when the photos disagree in colour, they vote on every spot, so hair strands, shadows and shine of a single photo mostly drop out. Nostrils are 1 clean hole per side, the seam of the mirrored cheek is hidden, dark beards and drawn eyeliner stay, and a lid point that sticks out is smoothed.
 
-Why it is preselected: filmed in the game beside Photo skin 3, none of 9 people was worse, and the player who judges our faces picked it, for original and for cleaned photos.
+Why it replaced Photo skin 3: filmed in the game beside Photo skin 3, none of 9 people was worse, and the player who judges our faces picked it, for original and for cleaned photos.
 
 ## What changed from "Photo skin 2" to "Photo skin 3"
 

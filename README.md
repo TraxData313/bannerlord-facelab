@@ -81,7 +81,7 @@ The **Downloads** tab shows all of them with path and size, and can open or remo
 
 ## Known problems
 
-With **Photo skin 4**, the method that is picked for you. Good places to start if you want to make it better:
+With **Photo skin 4**, the method that is picked for you as long as the network of **Small network** isn't there. Good places to start if you want to make it better:
 
 - **Bad photos give bad heads.** Dark, small, blurry or few photos are the most common reason for a face that looks like somebody else.
 - **The mouth** can come out a little sad, with the corners pulled down.

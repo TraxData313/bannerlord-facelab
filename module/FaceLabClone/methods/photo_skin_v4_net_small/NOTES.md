@@ -1,6 +1,8 @@
 # Photo skin 4 with a network: notes
 
-2 trials, "Small network" and "Big network": the same code with 2 network files. `photo_skin_v4_net_big` only holds the name of its file.
+"Small network" and "Big network": the same code with 2 network files. `photo_skin_v4_net_big` only holds the name of its file.
+
+Small network is preselected since 2026-12-25: judged in the game on 24 models, the bigger network looked no better. So Big network is `hidden` in its `method.json`: not offered any more, but models made with it keep working. Without the network file, Photo skin 4 is preselected.
 
 The shape of the head (steps 3 and 4) comes from a network. Skin, look and packing are the files of Photo skin 4, unchanged.
 
@@ -16,6 +18,6 @@ It only shows up in the app when `networks/shape_small.pt` lies in the downloads
 
 ## Before it can go to players
 
-- somebody has to judge it in the game, beside Photo skin 4
+- the eyes: with the networks some people stare, and a pale dot can show above the pupil
 - the network file needs an address and a checksum: then `downloads` in `method.json` replaces `only_with`
 - its licence: it is trained on readings of Meta Sapiens, which is for non-commercial use only

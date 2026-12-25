@@ -93,7 +93,7 @@ namespace FaceLabClone
 
         internal HomeVM()
         {
-            _methods = Method.All(); _method = Math.Max(0, _chosen != null ? _methods.FindIndex(x => x.Folder == _chosen) : _methods.FindIndex(x => !x.Trial)); _all = Face.All(); try { _gpu = TaleWorlds.Engine.Utilities.GetGPUMemoryMB(); } catch (Exception) { }
+            _methods = Method.All(); _method = _chosen != null && _methods.Any(x => x.Folder == _chosen) ? _methods.FindIndex(x => x.Folder == _chosen) : Method.Preselected(_methods); _all = Face.All(); try { _gpu = TaleWorlds.Engine.Utilities.GetGPUMemoryMB(); } catch (Exception) { }
             var f = Builder.Running && HomeScreen.OpenTab == null ? Builder.For?.Folder : HomeScreen.Person; _face = _all.FirstOrDefault(x => x.Folder == f) ?? _all.FirstOrDefault(); if (_face != null) _female = _face.Female; Load(); if (HomeScreen.OpenTab != null) { _tab = int.Parse(HomeScreen.OpenTab); HomeScreen.OpenTab = null; } else _tab = NeedsDownload && !Builder.Running ? 0 : 1; _said = HomeScreen.Say ?? Installer.Problem ?? ""; HomeScreen.Say = null;
             if (LiveHere || _head != null) Outputs(true); FillStore(); Refresh();
         }

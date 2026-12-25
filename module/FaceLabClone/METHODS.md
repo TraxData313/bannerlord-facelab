@@ -23,6 +23,8 @@ Every build keeps its method, notes, seconds and step pictures, so models made w
 | `lids` | `true`: afterwards the painted lashes are taken off the closed upper lids (`lib\lids.py`) |
 | `refine` | `true`: afterwards the forehead is fitted under the hairstyles of the game, and the iris is put in the middle of the eye (`lib\refine.py`) |
 | `trial` | `true`: players can pick it, but it is not the preselected one |
+| `preselect` | `true`: this method is picked for the player. Without one, it is the newest that is no trial |
+| `hidden` | `true`: not offered for new models. Models made with it keep working and keep its name. Take the line out to bring it back |
 | `only_with` | a file in the downloads folder, for example `networks/my_network.pt`. The method is only listed when it is there. For networks that have no download yet |
 | `downloads` | more files your method needs: a list of `{"id", "title", "what", "licence", "path", "size", "sha256", "url"}`. `path` must start with `networks/`, `url` with `https://`. They appear in the Downloads tab |
 
