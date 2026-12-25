@@ -1,6 +1,6 @@
 """Steps 3 and 4 done by a network in place of Adam. It gives back what fit.fit gives: shape numbers, cameras, expressions. The network file is made by tools/pack_network.py"""
 import os,torch; import torch.nn.functional as TF; from heads import *; from net import Net; from scipy.spatial.transform import Rotation
-FILE='networks/fast_shape.pt'
+FILE='networks/shape_small.pt'      # the big one sets its own, see photo_skin_v4_net_big
 def load(downloads):
     z=torch.load(os.path.join(downloads,FILE),map_location=dev,weights_only=True); A=z['A']; n=Net(A['d'],A['depth'],A['iters']).to(dev); n.load_state_dict(z['net']); n.eval(); n.R=A['R']; n.info=z.get('info',''); return n
 def guess(net,h,ph):

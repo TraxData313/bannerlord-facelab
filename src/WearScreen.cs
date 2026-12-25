@@ -50,7 +50,7 @@ namespace FaceLabClone
         [DataSourceProperty] public bool HasPicture => Picture != ""; [DataSourceProperty] public bool CanGive => At != null && WearBehavior.Problem(_h) == null; [DataSourceProperty] public bool CanGiveBack => WearBehavior.Now?.Wearing(_h) != null;
         private bool Worn(Model m) => WearBehavior.Now?.Wearing(_h) == m.Race && (WearBehavior.Now.WearingModel(_h) ?? m.Label) == m.Label;
         public void ExecuteOpen() { if (_open) { ExecuteClose(); return; } _open = true; _said = ""; Models.Load(); _all = Models.All.Where(x => x.Female == _h.IsFemale).ToList(); _at = _all.FindIndex(Worn); if (_at < 0 && _all.Count > 0) _at = 0; Fill(); Refresh(); }
-        private void Fill() { Rows.Clear(); for (var i = 0; i < _all.Count; i++) { var n = i; Rows.Add(new RowVM(_all[i].Label, Worn(_all[i]) ? "worn now" : "", i == _at, () => Pick(n), _h.IsFemale, _all[i].Face.MadeText)); } }
+        private void Fill() { Rows.Clear(); for (var i = 0; i < _all.Count; i++) { var n = i; Rows.Add(RowVM.Of(_all[i].Face, Worn(_all[i]) ? "worn now" : "", i == _at, () => Pick(n))); } }
         internal void Pick(int n) { _at = n; for (var i = 0; i < Rows.Count; i++) Rows[i].IsOn = i == n; Refresh(); }
         internal List<Model> All => _all;
         public void ExecuteClose() { _open = false; Refresh(); }

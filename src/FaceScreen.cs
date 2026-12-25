@@ -142,7 +142,7 @@ namespace FaceLabClone
     public class PickerVM : ViewModel
     {
         private bool _open; private readonly List<string> _photos; private int _photo; private string _said = "";
-        internal PickerVM() { _photos = Now.Face.Photos(); if (!FaceScreen.InCampaign) foreach (var m in Models.All) { var x = m; Items.Add(new RowVM(m.Label, m.Female ? "woman" : "man", m.Id == Now.Id, () => Go(x), m.Female, m.Face.MadeText)); } }
+        internal PickerVM() { _photos = Now.Face.Photos(); if (!FaceScreen.InCampaign) foreach (var m in Models.All) { var x = m; Items.Add(RowVM.Of(m.Face, m.Female ? "woman" : "man", m.Id == Now.Id, () => Go(x))); } }
         [DataSourceProperty] public string Accent => Tint.Accent(Now.Female); [DataSourceProperty] public string Light => Tint.Light(Now.Female);
         private static Model Now => FaceScreen.Shown;
         [DataSourceProperty] public bool HasTabs => !FaceScreen.InCampaign;

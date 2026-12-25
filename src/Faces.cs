@@ -25,6 +25,12 @@ namespace FaceLabClone
         public string MadeText => Made.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
         public static readonly string[] Pictures = { ".jpg", ".jpeg", ".png", ".webp", ".bmp" };
         public List<string> Photos() { try { return Directory.GetFiles(Inputs).Where(x => Pictures.Contains(Path.GetExtension(x).ToLowerInvariant())).OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList(); } catch (Exception) { return new List<string>(); } }
+        private string CoverFile => Path.Combine(Folder, "picture.txt");
+        /// <summary>The photo that stands for the model in the lists: the one the player chose, or the first. "" when there is none. Only its name is kept, and it never goes into a shared file.</summary>
+        public string Cover(List<string> photos = null) { photos = photos ?? Photos(); try { if (File.Exists(CoverFile)) { var n = File.ReadAllText(CoverFile).Trim(); var p = photos.FirstOrDefault(x => string.Equals(Path.GetFileName(x), n, StringComparison.OrdinalIgnoreCase)); if (p != null) return p; } } catch (Exception) { } return photos.FirstOrDefault() ?? ""; }
+        public void SetCover(string photo) { try { File.WriteAllText(CoverFile, Path.GetFileName(photo)); } catch (Exception) { } }
+        /// <summary>The method and the number of photos, as they were written down when the model was built.</summary>
+        public string MadeWith(Head h, int photos) { string n(string c) => c + (c == "1" ? " photo" : " photos"); if (h == null) return photos == 0 ? "no photos yet" : "not built yet, " + n(photos.ToString()); var m = h.Text("method"); var c1 = h.Text("photos"); return (m == "" ? "method unknown" : m) + (c1 == "" ? "" : ", " + n(c1)); }
         /// <summary>The finished head, or null. One build makes one model; for another try there is a new model.</summary>
         public Head Head() => Heads().LastOrDefault();
         private List<Head> Heads()
@@ -49,7 +55,7 @@ namespace FaceLabClone
         /// <summary>A free name for another try: Alba, Alba v2, Alba v3.</summary>
         public string NextName() { var m = System.Text.RegularExpressions.Regex.Match(Name, @"^(.*?)(?: v(\d{1,4}))?$"); var n = m.Groups[2].Success ? int.Parse(m.Groups[2].Value) + 1 : 2; while (NameProblem($"{m.Groups[1].Value} v{n}", Female) == "This name is already there.") n++; return $"{m.Groups[1].Value} v{n}"; }
         /// <summary>A new model with the same photos and no head yet.</summary>
-        public Face Again(string name) { var f = Create(name, Female); foreach (var p in Photos()) File.Copy(p, Path.Combine(f.Inputs, Path.GetFileName(p))); return f; }
+        public Face Again(string name) { var f = Create(name, Female); foreach (var p in Photos()) File.Copy(p, Path.Combine(f.Inputs, Path.GetFileName(p))); if (Cover() != "") f.SetCover(Cover()); return f; }
 
         /// <summary>Newest first, then by name.</summary>
         public static List<Face> All()

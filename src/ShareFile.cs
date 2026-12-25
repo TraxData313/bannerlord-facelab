@@ -34,7 +34,7 @@ namespace FaceLabClone
         private static readonly CultureInfo C = CultureInfo.InvariantCulture;
 
         /// <summary>A model on its way into a file.</summary>
-        internal class Source { public string Name, Made, Head /* folder of the finished head, or null */, Picture; public bool Female; public List<string> Photos = new List<string>(); public bool Steps; }
+        internal class Source { public string Cover = "", Name, Made, Head /* folder of the finished head, or null */, Picture; public bool Female; public List<string> Photos = new List<string>(); public bool Steps; }
 
         // ---- writing
         /// <param name="clean">makes a copy of a photo without its hidden details (place, date, camera). Null = the photos as they are, for the player's own backup</param>
@@ -46,15 +46,15 @@ namespace FaceLabClone
                 using (var f = File.Create(temp)) using (var z = new ZipArchive(f, ZipArchiveMode.Create))
                 {
                     if (backup) Put(z, "backup.json", Encoding.UTF8.GetBytes(new JObject { ["format"] = Format, ["facelab"] = version, ["models"] = all.Count }.ToString()));
-                    for (var i = 0; i < all.Count; i++) { if (!say(i)) throw new ShareError("Stopped."); try { One(z, backup ? (i + 1).ToString("0000", C) + "/" : "", all[i], by, version, game, clean, preview); } catch (Exception e) when (backup && !(e is ShareError)) { throw new ShareError(all[i].Name + ": " + e.Message); } }
+                    for (var i = 0; i < all.Count; i++) { if (!say(i)) throw new ShareError("Stopped."); try { One(z, backup, backup ? (i + 1).ToString("0000", C) + "/" : "", all[i], by, version, game, clean, preview); } catch (Exception e) when (backup && !(e is ShareError)) { throw new ShareError(all[i].Name + ": " + e.Message); } }
                 }
                 if (File.Exists(file)) File.Delete(file); File.Move(temp, file);
             }
             finally { try { File.Delete(temp); } catch (Exception) { } }
         }
-        private static void One(ZipArchive z, string at, Source s, string by, string version, GamePack game, Func<string, byte[]> clean, Func<string, byte[]> preview)
+        private static void One(ZipArchive z, bool backup, string at, Source s, string by, string version, GamePack game, Func<string, byte[]> clean, Func<string, byte[]> preview)
         {
-            var j = new JObject { ["format"] = Format, ["facelab"] = version, ["name"] = s.Name, ["sex"] = s.Female ? "female" : "male", ["made"] = s.Made };
+            var j = new JObject { ["format"] = Format, ["facelab"] = version, ["name"] = s.Name, ["sex"] = s.Female ? "female" : "male", ["made"] = s.Made }; if (backup && s.Cover != "") j["cover"] = Plain(Path.GetFileName(s.Cover), 120);
             if (s.Head != null)
             {
                 var v = JObject.Parse(File.ReadAllText(Path.Combine(s.Head, "version.json"))); foreach (var k in new[] { "race", "method", "method_id", "photos", "seconds", "built" }) if (v[k] != null) j[k] = v[k]; var made = (bool?)v["shared"] == true ? (string)v["by"] : by; if (!string.IsNullOrWhiteSpace(made)) j["by"] = Plain(made, 40); if ((bool?)v["shared"] == true) j["shared"] = true; /* passed on: the name of who made it stays */ j["look"] = new JObject(new[] { "age", "weight", "build", "voice", "key" }.Select(k => new JProperty(k, (string)v[k] ?? "")));
@@ -111,7 +111,7 @@ namespace FaceLabClone
         private static JObject Checked(JObject j)
         {
             Newer(j); string T(JToken t, int most) => t is JValue v && v.Value != null ? Plain(Convert.ToString(v.Value, C), most) : ""; Exception Bad() => new ShareError("This file is damaged."); var o = new JObject { ["name"] = T(j["name"], 40), ["sex"] = T(j["sex"], 10) }; if ((string)o["sex"] != "female" && (string)o["sex"] != "male") throw Bad();
-            foreach (var k in new[] { "facelab", "by", "made", "method", "photos", "seconds", "built" }) if (j[k] != null) o[k] = T(j[k], 40); var race = T(j["race"], 60); if (race == "") return o; if (!Races.IsMatch(race)) throw Bad(); o["race"] = race; if (j["shared"]?.Type == JTokenType.Boolean) o["shared"] = j["shared"]; var id = T(j["method_id"], 40); o["method_id"] = Word.IsMatch(id) ? id : "";
+            foreach (var k in new[] { "facelab", "by", "made", "method", "photos", "seconds", "built" }) if (j[k] != null) o[k] = T(j[k], 40); if (j["cover"] != null) o["cover"] = T(j["cover"], 120); var race = T(j["race"], 60); if (race == "") return o; if (!Races.IsMatch(race)) throw Bad(); o["race"] = race; if (j["shared"]?.Type == JTokenType.Boolean) o["shared"] = j["shared"]; var id = T(j["method_id"], 40); o["method_id"] = Word.IsMatch(id) ? id : "";
             string Num(JToken t, double lo, double hi) => double.TryParse(T(t, 30), NumberStyles.Float, C, out var d) && d >= -1e6 && d <= 1e6 ? Math.Max(lo, Math.Min(hi, d)).ToString("0.######", C) : throw Bad(); JObject Look(JToken t) { if (!(t is JObject l) || !Hex.IsMatch(T(l["key"], 200))) throw Bad(); var voice = T(l["voice"], 40); return new JObject { ["age"] = Num(l["age"], 18, 128), ["weight"] = Num(l["weight"], 0, 1), ["build"] = Num(l["build"], 0, 1), ["voice"] = Word.IsMatch(voice) ? voice : "", ["key"] = T(l["key"], 200) }; }
             o["look"] = Look(j["look"]); if (j["final"] != null) o["final"] = Look(j["final"]); if (j["skin"]?.Type != JTokenType.Integer || !Sizes.Contains((int)j["skin"])) throw Bad(); o["skin"] = (int)j["skin"]; o["shine"] = j["shine"]?.Type == JTokenType.Boolean && (bool)j["shine"]; if (!(j["game_heads"] is JObject g) || g.Count > 60 || !(j["parts"] is JArray a) || a.Count > 20000) throw Bad(); o["game_heads"] = new JObject(g.Properties().Select(p => new JProperty(p.Name, T(p.Value, 16)))); o["parts"] = a; o["print"] = T(j["print"], 32); return o;
         }
@@ -125,7 +125,7 @@ namespace FaceLabClone
             {
                 using (var z = ZipFile.OpenRead(m.Path))
                 {
-                    var inputs = Path.Combine(folder, "inputs"); Directory.CreateDirectory(inputs); foreach (var e in z.Entries.Where(x => x.FullName.StartsWith(m.Prefix + "photos/", StringComparison.Ordinal))) Save(e, inputs, Regex.Replace(e.Name, @"^\d{3} (?=.)", "")); if (!m.HasHead) return;
+                    var inputs = Path.Combine(folder, "inputs"); Directory.CreateDirectory(inputs); foreach (var e in z.Entries.Where(x => x.FullName.StartsWith(m.Prefix + "photos/", StringComparison.Ordinal))) Save(e, inputs, Regex.Replace(e.Name, @"^\d{3} (?=.)", "")); var cover = (string)m.J["cover"] ?? ""; if (Directory.GetFiles(inputs).Any(x => Path.GetFileName(x) == cover)) File.WriteAllText(Path.Combine(folder, "picture.txt"), cover); if (!m.HasHead) return;
                     var o = Path.Combine(folder, "versions", "version 1"); Directory.CreateDirectory(o); if (same != null && m.Race == race) foreach (var f in new[] { "head.tpac", "race.xml", "monsters.xml" }) File.Copy(Path.Combine(same, f), Path.Combine(o, f)); else Head(z, m, o, race, game);
                     var j = m.J; var v = new JObject(((JObject)j["look"]).Properties()) { ["photos"] = j["photos"], ["race"] = race, ["method"] = j["method"], ["method_id"] = j["method_id"], ["notes"] = new JArray(), ["seconds"] = j["seconds"], ["built"] = j["built"] }; if (m.Prefix == "" || (bool?)j["shared"] == true) v["shared"] = true; if (m.By != "") v["by"] = m.By; File.WriteAllText(Path.Combine(o, "version.json"), v.ToString());
                     if (j["final"] is JObject l) new XElement("Look", new XElement("BodyProperties", new XAttribute("version", "4"), new[] { "age", "weight", "build", "key" }.Select(k => new XAttribute(k, (string)l[k])))).Save(Path.Combine(o, "look.xml"));

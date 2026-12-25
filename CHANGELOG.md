@@ -4,6 +4,8 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
+- Every model in the lists shows a small photo, the method that made it, the number of photos and the date. The first photo is shown, and under Inputs you can pick another one. It never goes into a shared file (2026-12-25)
+- 2 new methods to try, Small network and Big network: a network finds the shape of the head, so a model takes about 2 minutes instead of 5 to 6. They only show up when their network files are there, and there is no download for them yet (2026-12-25)
 - Share this model: puts a finished model into 1 file of about 1 MB. The photos and step pictures only go in if you tick them, without place and date (2026-12-24)
 - Import a model: shows the model, how it was made and by whom, then builds it from your own game in about 2 seconds. It needs no graphics card and no downloads, only 1 restart. If you already have it, you choose: keep both, or replace yours (2026-12-24)
 - Back up all: all models with their photos in 1 file. Import brings them back with their dates, and people in your campaigns keep their faces (2026-12-24)

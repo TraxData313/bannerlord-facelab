@@ -34,9 +34,11 @@ namespace FaceLabClone
     public class RowVM : ViewModel
     {
         private readonly Action _do; private bool _on; private string _text, _small;
-        internal RowVM(string text, string small, bool on, Action act, bool? woman = null, string under = "") { _text = text; _small = small; _on = on; _do = act; Accent = Tint.Accent(woman); Under = under; }
+        internal RowVM(string text, string small, bool on, Action act, bool? woman = null, string under = "", string date = "", string photo = "") { Date = date; Photo = photo; _text = text; _small = small; _on = on; _do = act; Accent = Tint.Accent(woman); Under = under; }
         [DataSourceProperty] public string Accent { get => _accent; set { if (value != _accent) { _accent = value; OnPropertyChangedWithValue(value, "Accent"); } } } private string _accent;
-        [DataSourceProperty] public string Under { get; }
+        [DataSourceProperty] public string Under { get; } [DataSourceProperty] public string Date { get; } [DataSourceProperty] public string Photo { get; }
+        /// <summary>A model in a list: a small photo, how it was made, and when.</summary>
+        internal static RowVM Of(Face f, string small, bool on, Action act) { var p = f.Photos(); return new RowVM(f.Name, small, on, act, f.Female, f.MadeWith(f.Head(), p.Count), f.MadeText, f.Cover(p)); }
         [DataSourceProperty] public string Text { get => _text; set { if (value != _text) { _text = value; OnPropertyChangedWithValue(value, "Text"); } } }
         [DataSourceProperty] public string Small { get => _small; set { if (value != _small) { _small = value; OnPropertyChangedWithValue(value, "Small"); } } }
         [DataSourceProperty] public bool IsOn { get => _on; set { if (value != _on) { _on = value; OnPropertyChangedWithValue(value, "IsOn"); } } }
@@ -117,7 +119,7 @@ namespace FaceLabClone
         }
         private void FillFaces()
         {
-            _waiting = _all.Where(x => x.Head() is Head h && !h.InGame).ToList(); Faces.Clear(); foreach (var f in _all.Where(x => x.Female == _female)) { var p = f.Photos().Count; var h = f.Head(); Faces.Add(new RowVM(f.Name, Building && Builder.For.Folder == f.Folder ? "building now" : h != null ? (h.Info["shared"] != null ? "shared, " : "") + (h.InGame ? "ready" : h.Info["shared"] != null ? "needs restart" : "needs a restart") : p > 0 ? p + (p == 1 ? " photo" : " photos") : "no photos yet", f.Folder == _face?.Folder, () => { _face = f; _photo = 0; _said = ""; _follow = true; Load(); Outputs(LiveHere || _head != null); }, f.Female, f.MadeText)); }
+            _waiting = _all.Where(x => x.Head() is Head h && !h.InGame).ToList(); Faces.Clear(); foreach (var f in _all.Where(x => x.Female == _female)) { var h = f.Head(); Faces.Add(RowVM.Of(f, Building && Builder.For.Folder == f.Folder ? "building now" : h != null ? (h.Info["shared"] != null ? "shared, " : "") + (h.InGame ? "ready" : h.Info["shared"] != null ? "needs restart" : "needs a restart") : "", f.Folder == _face?.Folder, () => { _face = f; _photo = 0; _said = ""; _follow = true; Load(); Outputs(LiveHere || _head != null); })); }
         }
         private Head Head => _head; private bool Building => Builder.Running; private bool LiveHere => Builder.For != null && Builder.For.Folder == _face?.Folder && Builder.Status != null && (Builder.Running || (string)Builder.Status["state"] != "done"); private bool ShowLive => LiveHere && (Builder.Running || _head == null || _live); private bool _live;
 
@@ -212,6 +214,8 @@ namespace FaceLabClone
         [DataSourceProperty] public string Picture => Raw == "?" ? "" : Raw; [DataSourceProperty] public bool HasPicture => Picture != "";
         [DataSourceProperty] public string Empty => HasPicture || _face == null || ShowLoad || ShowCharacter ? "" : _outputs ? AtLive ? "This character can't be shown here. Try Customize final appearance." : _stageOnly >= 0 ? (string)St?["small"] == "not yet" ? "The picture comes when you press Save in Customize final appearance." : "This step has no picture." : Building && LiveHere ? "The first picture comes in a few seconds." : _head == null ? "Nothing is built yet." : "This model has no step pictures." : _photos.Count == 0 ? "Add photos of " + _face.Name + ".\n\n" + Tips : Raw == "?" ? "This picture can't be shown." : "Loading the picture...";
         [DataSourceProperty] public string Caption => _outputs ? (_shots.Count == 0 || _stageOnly >= 0 ? "" : $"{_shot + 1} of {_shots.Count}:  {_shots[_shot].Caption}") : _photos.Count == 0 ? "" : $"{_photo + 1} of {_photos.Count}:  {Path.GetFileName(_photos[_photo])}";
+        private bool IsCover => _face != null && _photo < _photos.Count && _face.Cover(_photos) == _photos[_photo]; [DataSourceProperty] public bool HasCover => !_outputs && _photos.Count > 0; [DataSourceProperty] public bool CanCover => HasCover && !IsCover; [DataSourceProperty] public string CoverText => IsCover ? "This photo is in the list" : "Show this photo in the list";
+        public void ExecuteCover() { if (!CanCover) return; _face.SetCover(_photos[_photo]); FillFaces(); Refresh(); }
         [DataSourceProperty] public bool CanTurn => (_outputs ? _shots.Count : _photos.Count) > 1;
         private void Turn(int d) { if (_outputs) { if (_shots.Count == 0) return; _stageOnly = -1; _shot = (_shot + d + _shots.Count) % _shots.Count; _follow = ShowLive && _shot == _shots.Count - 1; FillStages(); } else if (_photos.Count > 0) _photo = (_photo + d + _photos.Count) % _photos.Count; Refresh(); }
         public void ExecutePrevious() => Turn(-1); public void ExecuteNext() => Turn(1);

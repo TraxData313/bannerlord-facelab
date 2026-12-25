@@ -15,13 +15,13 @@ namespace FaceLabClone
     /// <summary>Small, upright copies of the photos, so that big ones show at once and phone photos are not on their side.</summary>
     internal static class Thumbs
     {
-        private static readonly ConcurrentDictionary<string, string> _have = new ConcurrentDictionary<string, string>(); private static readonly string Dir = Path.Combine(Path.GetTempPath(), "FaceLab"); internal static int Count;
+        private static readonly ConcurrentDictionary<string, string> _have = new ConcurrentDictionary<string, string>(); private static readonly string Dir = Path.Combine(Path.GetTempPath(), "FaceLab"); internal static int Count; internal const string Small = "small_";
         /// <summary>The picture to show for a photo, or "" while it is being made.</summary>
-        internal static string Of(string f)
+        internal static string Of(string f, bool small = false)
         {
-            string key; try { var i = new FileInfo(f); key = f + i.Length + i.LastWriteTimeUtc.Ticks; } catch (Exception) { return ""; }
+            string key; try { var i = new FileInfo(f); key = (small ? "small " : "") + f + i.Length + i.LastWriteTimeUtc.Ticks; } catch (Exception) { return ""; }
             if (_have.TryGetValue(key, out var r)) return r; if (!_have.TryAdd(key, "")) return "";
-            ThreadPool.QueueUserWorkItem(_ => { string t; try { using (var h = MD5.Create()) t = Path.Combine(Dir, BitConverter.ToString(h.ComputeHash(Encoding.UTF8.GetBytes(key))).Replace("-", "") + ".png"); if (!File.Exists(t)) Convert(f, t, 1100); } catch (Exception) { t = "?"; } _have[key] = t; Interlocked.Increment(ref Count); }); return "";
+            ThreadPool.QueueUserWorkItem(_ => { string t; try { using (var h = MD5.Create()) t = Path.Combine(Dir, (small ? Small : "") + BitConverter.ToString(h.ComputeHash(Encoding.UTF8.GetBytes(key))).Replace("-", "") + ".png"); if (!File.Exists(t)) if (small) Write(Square(Load(f, 600), 128), t); else Convert(f, t, 1100); } catch (Exception) { t = "?"; } _have[key] = t; Interlocked.Increment(ref Count); }); return "";
         }
         /// <summary>Reads any picture Windows can read, turns it upright and makes it at most side pixels big (0 = full size).</summary>
         internal static BitmapSource Load(string from, int side)
@@ -34,9 +34,15 @@ namespace FaceLabClone
             var k = side == 0 ? 1.0 : Math.Min(1.0, side / (double)Math.Max(b.PixelWidth, b.PixelHeight)); var g = new TransformGroup(); if (turn == 2 || turn == 4 || turn == 5 || turn == 7) g.Children.Add(new ScaleTransform(-1, 1)); var a = turn == 3 || turn == 4 ? 180 : turn == 6 || turn == 7 ? 90 : turn == 8 || turn == 5 ? 270 : 0; if (a != 0) g.Children.Add(new RotateTransform(a)); g.Children.Add(new ScaleTransform(k, k));
             return new FormatConvertedBitmap(new TransformedBitmap(b, g), PixelFormats.Bgra32, null, 0);
         }
-        internal static void Convert(string from, string to, int side)
+        /// <summary>A square of the picture for the lists: the upper part of a high one, the middle of a wide one, where the face mostly is.</summary>
+        private static BitmapSource Square(BitmapSource b, int side)
         {
-            var e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(Load(from, side))); Directory.CreateDirectory(Path.GetDirectoryName(to)); using (var s = File.Create(to + ".new")) e.Save(s); if (File.Exists(to)) File.Delete(to); File.Move(to + ".new", to);
+            int w = b.PixelWidth, h = b.PixelHeight, n = Math.Min(w, h); var c = new CroppedBitmap(b, new System.Windows.Int32Rect((w - n) / 2, (h - n) / 6, n, n)); return new TransformedBitmap(c, new ScaleTransform(side / (double)n, side / (double)n));
+        }
+        internal static void Convert(string from, string to, int side) => Write(Load(from, side), to);
+        private static void Write(BitmapSource b, string to)
+        {
+            var e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(b)); Directory.CreateDirectory(Path.GetDirectoryName(to)); using (var s = File.Create(to + ".new")) e.Save(s); if (File.Exists(to)) File.Delete(to); File.Move(to + ".new", to);
         }
     }
 

@@ -46,7 +46,7 @@ namespace FaceLabClone
         {
             var f = Face.Create(name, m.Female); var to = Path.Combine(f.Versions, Path.GetFileName(m.Folder)); foreach (var x in m.Face.Photos()) File.Copy(x, Path.Combine(f.Inputs, Path.GetFileName(x)));
             foreach (var x in Directory.GetFiles(m.Folder, "*", SearchOption.AllDirectories)) { if (Path.GetFileName(x).StartsWith(LookFile) || Snap.Files.Contains(Path.GetFileName(x))) continue; var t = to + x.Substring(m.Folder.Length); Directory.CreateDirectory(Path.GetDirectoryName(t)); File.Copy(x, t); }
-            SaveLook(to, p); return f;
+            if (m.Face.Cover() != "") f.SetCover(m.Face.Cover()); SaveLook(to, p); return f;
         }
 
         /// <summary>The character for the game's face screen, dressed like c. What the screen's Done button writes goes to save.</summary>

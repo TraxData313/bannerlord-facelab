@@ -1,4 +1,4 @@
-"""Photo skin 4 fast: like Photo skin 4, but the shape of the head comes from a network (netshape.py) and not from fitting step by step. Steps 1, 2 and 5 to 8 are the same."""
+"""Photo skin 4, small network: like Photo skin 4, but the shape of the head comes from a network (netshape.py) and not from fitting step by step. Steps 1, 2 and 5 to 8 are the same."""
 import os,json,pickle,tempfile,xml.etree.ElementTree as ET
 SMALL,GOOD=55,120      # width of the face in pixels
 WHO,TAG,N='person','_c3',8

@@ -64,7 +64,7 @@ namespace FaceLabClone
         public bool Trial => (bool?)Info["trial"] ?? false;
         /// <summary>"only_with": a file in the downloads folder that FaceLab can't download (yet). Without it the method isn't listed.</summary>
         private bool There => Text("only_with") == "" || File.Exists(Path.Combine(Paths.Downloads, Text("only_with").Replace('/', '\\')));
-        private static int Number(string folder) => int.TryParse(System.Text.RegularExpressions.Regex.Match(folder, @"\d+$").Value, out var n) ? n : 0;
+        private static int Number(string folder) => int.TryParse(System.Text.RegularExpressions.Regex.Match(Path.GetFileName(folder), @"\d+").Value, out var n) ? n : 0;
         /// <summary>The app's own methods, the newest first, then the player's. The first one that isn't a trial is preselected.</summary>
         public static List<Method> All()
         {

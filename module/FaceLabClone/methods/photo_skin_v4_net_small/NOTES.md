@@ -1,8 +1,10 @@
-# Photo skin 4 fast: notes
+# Photo skin 4 with a network: notes
 
-A trial. The shape of the head (steps 3 and 4) comes from a network. Skin, look and packing are the files of Photo skin 4, unchanged.
+2 trials, "Small network" and "Big network": the same code with 2 network files. `photo_skin_v4_net_big` only holds the name of its file.
 
-It only shows up in the app when `networks/fast_shape.pt` lies in the downloads folder (`only_with` in `method.json`). The network isn't published yet, so players don't see this method.
+The shape of the head (steps 3 and 4) comes from a network. Skin, look and packing are the files of Photo skin 4, unchanged.
+
+It only shows up in the app when `networks/shape_small.pt` lies in the downloads folder (`only_with` in `method.json`). The network isn't published yet, so players don't see this method.
 
 | file | what |
 |---|---|
