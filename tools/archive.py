@@ -30,8 +30,8 @@ for m in re.finditer(r'(?m)^([a-z0-9\-]+)==(\S+) \\\n((?:    --hash=\S+(?: \\)?\
     else:
         U=[u for u in json.load(ask(f'https://pypi.org/pypi/{n}/{v}/json'))['urls'] if u['digests']['sha256'] in h and re.search(r'-(?:py3|py2\.py3|cp312|cp\d+-abi3)-[^-]*-?(?:any|win_amd64)\.whl$|-(?:cp312-cp312|cp\d+-abi3|py3-none|py2\.py3-none)-(?:any|win_amd64)\.whl$',u['filename'])]
         U.sort(key=lambda u: 'win_amd64' not in u['filename']); f=(U[0]['url'],U[0]['filename'])
-    out.append(dict(get(f[0],f[1],h),group='python'))
-out.append(dict(get(PYTHON,urllib.request.unquote(PYTHON.split('/')[-1])),group='python'))
+    out.append(dict(get(f[0],f[1],h),group='python',url=f[0]))
+out.append(dict(get(PYTHON,urllib.request.unquote(PYTHON.split('/')[-1])),group='python',url=PYTHON))
 out.append(get(C['python']['url'],'uv-x86_64-pc-windows-msvc.zip',[C['python']['sha256']]))
 for c in C.values():
     if c.get('kind','file')=='file': out.append(get(c['url'],c['path'].split('/')[-1],[c['sha256']]))

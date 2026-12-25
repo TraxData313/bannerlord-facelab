@@ -228,11 +228,11 @@ namespace FaceLabClone
             try { Directory.Delete(Path.Combine(d, "cache"), true); } catch (Exception) { }
             File.WriteAllText(c.Done, DateTime.Now.ToString("yyyy-MM-dd"));
         }
-        /// <summary>Python and its libraries from our copies, without asking anybody else.</summary>
+        /// <summary>Python and its libraries file by file, so only what is gone at its maker comes from our copies. uv then installs from the folder and asks nobody.</summary>
         private static void Offline(string uv, string d, Dictionary<string, string> env, string what)
         {
             var w = Path.Combine(d, "wheels"); Directory.CreateDirectory(w); var all = Spare.All.Where(x => x.Group == "python").ToList(); var n = 0;
-            foreach (var i in all) { Check(); Text = $"{what}, file {++n} of {all.Count}"; var to = i.Name.EndsWith(".whl") ? Path.Combine(w, i.Name) : Path.Combine(w, "python", i.Name.Split('+')[1].Split('-')[0], i.Name); if (!File.Exists(to) || new FileInfo(to).Length != i.Size) Copy(i, to); }
+            foreach (var i in all) { Check(); Text = $"{what}, file {++n} of {all.Count}"; var to = i.Name.EndsWith(".whl") ? Path.Combine(w, i.Name) : Path.Combine(w, "python", i.Name.Split('+')[1].Split('-')[0], i.Name); if (!File.Exists(to) || new FileInfo(to).Length != i.Size) Get(i.Url, to, i.Size, i.Sha, i.Name); }
             Text = what + ", unpacking"; var e = new Dictionary<string, string>(env) { ["UV_PYTHON_INSTALL_MIRROR"] = new Uri(Path.Combine(w, "python")).AbsoluteUri };      // not UV_OFFLINE: with it uv also refuses Python from this folder
             Run(uv, d, e, null, "venv", "--python", "3.12", "--allow-existing", Path.Combine(d, "env"));
             Run(uv, d, e, null, "pip", "install", "--python", Paths.Python, "--require-hashes", "--offline", "--no-index", "--find-links", w, "-r", Path.Combine(Paths.Generator, "requirements.txt")); Directory.Delete(w, true); Text = what;
