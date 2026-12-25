@@ -16,8 +16,11 @@ namespace FaceLabClone
     internal static class Places
     {
         internal const int Usual = 10; internal static readonly int[] Choices = { 0, 5, 10, 20, 30, 50 };
+        /// <summary>OFF: the game reads the skin of a head when it is first shown, but it hands the shape of every head to the graphics card while it starts. A head written into a place later shows its own skin on the plain shape
+        /// (found 2026-12-25). Until the shape can be renewed too, there are no places, and a new model comes with the next start. The variable is for tests.</summary>
+        internal static bool Live => Environment.GetEnvironmentVariable("FACELAB_LIVE") == "1";
         /// <summary>How many there should be for women, and as many for men. The variable is for tests.</summary>
-        internal static int Each => int.TryParse(Environment.GetEnvironmentVariable("FACELAB_PLACES"), out var n) ? n : Paths.Places < 0 ? Usual : Math.Min(Paths.Places, Choices[Choices.Length - 1]);
+        internal static int Each => !Live ? 0 : int.TryParse(Environment.GetEnvironmentVariable("FACELAB_PLACES"), out var n) ? n : Paths.Places < 0 ? Usual : Math.Min(Paths.Places, Choices[Choices.Length - 1]);
         internal static readonly object Lock = new object(); internal static string Version = "";
         // measured on a laptop with 48 models, where the game took 42 s to its main menu without places: 4 to 5 starts for 5, 10 and 20 each, 2 for 30 and 50
         internal static string Cost(int each) { if (each == 0) return "Every new model then needs 1 restart."; var (s, gb) = each <= 5 ? (2, "0.3") : each <= 10 ? (4, "0.6") : each <= 20 ? (10, "1.1") : each <= 30 ? (18, "1.7") : (25, "2.8"); return $"Takes about {each * 22} MB on the disk and {gb} GB of memory, and the game starts about {s} seconds later."; }
@@ -39,7 +42,7 @@ namespace FaceLabClone
         internal static bool Holds(string race, FileInfo head) { lock (Lock) { Read(); return (string)_filled[race] == Stamp(head); } }
 
         /// <summary>The name for a new head, or null when no place is left that the running game knows.</summary>
-        internal static string Take(bool female) { lock (Lock) { var p = Free().FirstOrDefault(x => x.Female == female && Installer.Loaded.Contains(x.Race) && !_taken.Contains(x.Race)); if (p == null) return null; _taken.Add(p.Race); return p.Race.Substring(8); } }
+        internal static string Take(bool female) { lock (Lock) { if (!Live) return null; var p = Free().FirstOrDefault(x => x.Female == female && Installer.Loaded.Contains(x.Race) && !_taken.Contains(x.Race)); if (p == null) return null; _taken.Add(p.Race); return p.Race.Substring(8); } }
         /// <summary>How many new models of this sex can still open without a restart.</summary>
         internal static int Left(bool female) { lock (Lock) return Free().Count(x => x.Female == female && Installer.Loaded.Contains(x.Race) && !_taken.Contains(x.Race)); }
         /// <summary>At the start: gives back the places the player no longer wants.</summary>
@@ -52,7 +55,7 @@ namespace FaceLabClone
         {
             lock (Lock)
             {
-                Read(); var p = _free.FirstOrDefault(x => x.Race == race); if (p == null) return false; _free.Remove(p);
+                if (!Live) return false; Read(); var p = _free.FirstOrDefault(x => x.Race == race); if (p == null) return false; _free.Remove(p);
                 try
                 {
                     foreach (var w in new[] { "race", "monsters" }) if (!Same(XElement.Load(Lists(race, w)), XElement.Load(Path.Combine(folder, w + ".xml")))) throw new Exception("its " + w + ".xml is different");

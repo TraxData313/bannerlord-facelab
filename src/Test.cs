@@ -98,6 +98,12 @@ namespace FaceLabClone
                     var g = AppDomain.CurrentDomain.GetAssemblies().Select(x => x.GetType("TaleWorlds.MountAndBlade.GauntletUI.GauntletQueryManager")).First(x => x != null); var q = g.GetField("_activeDataSource", F | BindingFlags.Static); object at = null; if (!q.IsStatic) at = typeof(ScreenManager).GetField("_globalLayers", F | BindingFlags.Static) is var gl && gl?.GetValue(null) is System.Collections.IEnumerable ls ? ls.Cast<object>().FirstOrDefault(x => g.IsInstanceOfType(x)) : null;
                     var d = q.GetValue(at); if (d == null) { Log("NO QUESTION"); return; } Log("question: " + d.GetType().GetProperty("TitleText")?.GetValue(d) + " | " + Convert.ToString(d.GetType().GetProperty("PopUpLabel")?.GetValue(d)).Replace("\n", " / ")); d.GetType().GetMethod(a[1] == "yes" ? "ExecuteAffirmativeAction" : "ExecuteNegativeAction").Invoke(d, null); _need = 2; return;
                 }
+                case "engine":      // engine register <model> | flush | check | clear: does the running game take a new shape?
+                {
+                    if (a[1] == "flush") TaleWorlds.MountAndBlade.MBBodyProperties.FlushFaceCache(); else if (a[1] == "check") Utilities.CheckResourceModifications(); else if (a[1] == "clear") Utilities.ClearOldResourcesAndObjects();
+                    else { var w = string.Join(" ", a.Skip(2)); var m = Models.All.First(x => x.Label == w); var n = System.Xml.Linq.XElement.Load(Path.Combine(m.Folder, "race.xml")).Descendants("skin").Select(x => (string)x.Attribute("face_meta_mesh")).Where(x => x != null && x.Contains("facelab")).Distinct().ToList(); foreach (var x in n) Utilities.RegisterMeshForGPUMorph(x); Log("registered " + string.Join(", ", n)); }
+                    Log("engine " + a[1]); _need = 1; return;
+                }
                 case "exit": Module.CurrentModule.ExecuteInitialStateOptionWithId("Exit"); Log("exit pressed"); _need = 1.5f; return;
                 case "restart": Log("restart"); _s.Clear(); Restart.Now(); return;
                 case "top": Log("top " + ScreenManager.TopScreen?.GetType().Name + " layers " + string.Join(", ", ScreenManager.TopScreen?.Layers.Select(x => x.Name) ?? new string[0])); return;

@@ -37,7 +37,7 @@ The line at the bottom always says what comes next.
 2. **Photos to 3D.** Press **New model**, give it a name, add photos of 1 person and press **Clone her** or **Clone him**. It takes 2 to 4 minutes, more photos take longer. Under **Outputs** every step appears as soon as it is done.
    Not happy? **Try again as a new model** copies the photos, so you can change them and build another one beside it.
 3. **Customize final appearance** opens the character screen of the game for hair, beard, body, height, age, voice and face. The clothes button switches to simple clothes that show the neck and the shape of the body. **Save** keeps all of it in the model, and **Back to** your model closes the screen.
-   You can press it on many models: they wait in a queue, and every row on the left shows its place. Each start of the game has room for 10 new women and 10 new men. After that, or on the very first start with FaceLab, a new model needs 1 restart: press **Restart the game now**, and FaceLab opens again on it.
+   You can press it on many models: they wait in a queue, and every row on the left shows its place. The game reads new models only while it starts, so they need 1 restart, and 1 is enough for the whole queue: press **Restart the game now**, and FaceLab opens again on it.
 4. **In a campaign**, open anybody in the encyclopedia and press **FaceLab** to give them the model. **Customize final appearance** is there too. **Back to the own look** undoes it.
 
 ### Which photos work best
@@ -93,7 +93,7 @@ With **Photo skin 4**, the method that is picked for you as long as the network 
 
 And in the app:
 
-- Each start of the game has room for 10 new women and 10 new men, imported ones too. The next one needs 1 restart. These empty places take about 220 MB in the FaceLab folder of the game, 0.6 GB of memory and about 4 seconds at the start of the game (measured on a laptop with 48 models). You can choose another number on the Downloads page.
+- New models, imported ones too, show after 1 restart of the game. The code for showing them at once is there (`src/Places.cs`), but switched off: the game takes the new skin, and keeps the shape it read at the start.
 - You can rename a model at any time. FaceLab and your campaigns know a model by an id, not by its name.
 - A build stops when the game closes, and starts again from step 1.
 - A model brings its own age. In a campaign that person counts as that age while they wear it, also for things like having children or dying of old age.
