@@ -49,6 +49,7 @@ The screens in `GUI/Prefabs` are written by `tools/make_ui.py`. Change them ther
 | file | what |
 |---|---|
 | `components.json` | what is downloaded: addresses, sizes, checksums, licences |
+| `spare.json` | the second way to every file, written by `tools/archive.py`. `Spare.cs` uses it, `tools/spare_server.py` tests it |
 | `requirements.txt` | the exact Python packages |
 | `prepare.py` | measures the heads of the player's own game once, into `from_your_game` |
 | `run_method.py` | runs 1 method for 1 person |

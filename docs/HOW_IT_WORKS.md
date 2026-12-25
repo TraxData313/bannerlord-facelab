@@ -31,7 +31,7 @@ Our network in step 3 was trained only on random heads, never on photos of real 
 - **Bring back:** put the folder into `female` or `male` again. It shows up by itself. The game needs 1 restart for it.
 - If something is wrong with a folder, FaceLab says what, and the game starts anyway.
 
-**Open Downloaded Models** shows what FaceLab has downloaded, about 10 GB. `What is in here.txt` explains every part. You can delete all of it while the game is closed. Finished characters keep working, and the download button comes back when you want to build new ones.
+**Open Downloaded Models** shows what FaceLab has downloaded, about 10 GB. [Every file, and what to do when one is gone](DOWNLOADS.md). `What is in here.txt` explains every part. You can delete all of it while the game is closed. Finished characters keep working, and the download button comes back when you want to build new ones.
 
 Your photos never leave your computer. FaceLab only goes online to get its parts.
 

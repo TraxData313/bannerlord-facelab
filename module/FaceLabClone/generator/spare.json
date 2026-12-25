@@ -1,0 +1,237 @@
+{
+ "homes": [
+  "https://github.com/TraxData313/bannerlord-facelab/releases/download/files-1"
+ ],
+ "files": [
+  {
+   "name": "absl_py-2.5.1-py3-none-any.whl",
+   "size": 137673,
+   "sha256": "721200f2f0e9960f2ca9dc3a2a706b201f5f75d812c158f059cbbe29eeafbdb8",
+   "group": "python"
+  },
+  {
+   "name": "certifi-2026.11.20-py3-none-any.whl",
+   "size": 127913,
+   "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f",
+   "group": "python"
+  },
+  {
+   "name": "cffi-2.1.1-cp312-cp312-win_amd64.whl",
+   "size": 185919,
+   "sha256": "f53e442b08449d42821fa4a4fba000095af9f62742a500f978a9f557ec44339a",
+   "group": "python"
+  },
+  {
+   "name": "contourpy-1.4.0-cp312-cp312-win_amd64.whl",
+   "size": 234083,
+   "sha256": "6e697d94e69f499ff6bebb899cae97a58d5d14f0e1fe9568b43a0248d2f9af8c",
+   "group": "python"
+  },
+  {
+   "name": "cycler-0.12.1-py3-none-any.whl",
+   "size": 8321,
+   "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
+   "group": "python"
+  },
+  {
+   "name": "filelock-4.7.0-py3-none-any.whl",
+   "size": 250968,
+   "sha256": "4683ff145006a0a568ae9ebcacedab5b7c36974ff1852beb8d24eb543b68769b",
+   "group": "python"
+  },
+  {
+   "name": "flatbuffers-25.12.19-py2.py3-none-any.whl",
+   "size": 26661,
+   "sha256": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4",
+   "group": "python"
+  },
+  {
+   "name": "fonttools-4.69.1-cp312-cp312-win_amd64.whl",
+   "size": 2969315,
+   "sha256": "fc373eed76df520e33cdc37709f0e86c2b519a54faa0e84e7d9f772ce88d063a",
+   "group": "python"
+  },
+  {
+   "name": "fsspec-2026.9.0-py3-none-any.whl",
+   "size": 221738,
+   "sha256": "8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f",
+   "group": "python"
+  },
+  {
+   "name": "jinja2-3.1.6-py3-none-any.whl",
+   "size": 134899,
+   "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+   "group": "python"
+  },
+  {
+   "name": "kiwisolver-1.5.1-cp312-cp312-win_amd64.whl",
+   "size": 70748,
+   "sha256": "06a6917674de9e0fe3f66f5430787f59a9f2ddb64af9b714eaec547e29ef5c19",
+   "group": "python"
+  },
+  {
+   "name": "markupsafe-3.0.4-cp312-cp312-win_amd64.whl",
+   "size": 14303,
+   "sha256": "11935df9bf455ed0c04eb87bcd720f02b1fe5e02128a9430f23aed6f93336fc7",
+   "group": "python"
+  },
+  {
+   "name": "matplotlib-3.11.2-cp312-cp312-win_amd64.whl",
+   "size": 9349409,
+   "sha256": "c5c1c68ee401fc98271263410f0e5ce88285abacf7627132914e8adf3d70ff43",
+   "group": "python"
+  },
+  {
+   "name": "mediapipe-1.2.2-py3-none-win_amd64.whl",
+   "size": 25297951,
+   "sha256": "71f44832fdd32b6270bc4379bcdd934287fb9eab974c3e74ef3fa76c7e79b54a",
+   "group": "python"
+  },
+  {
+   "name": "mpmath-1.3.0-py3-none-any.whl",
+   "size": 536198,
+   "sha256": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c",
+   "group": "python"
+  },
+  {
+   "name": "networkx-3.7-py3-none-any.whl",
+   "size": 2142205,
+   "sha256": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0",
+   "group": "python"
+  },
+  {
+   "name": "numpy-2.5.3-cp312-cp312-win_amd64.whl",
+   "size": 12567828,
+   "sha256": "0a59a421a32580a009e8a1751345bf829631b990dc1794b80514ab722b435def",
+   "group": "python"
+  },
+  {
+   "name": "opencv_contrib_python-5.0.0.93-cp37-abi3-win_amd64.whl",
+   "size": 53822579,
+   "sha256": "461622db95c964652d4d8fda171034961c3de270f78a6095aaad31050771774a",
+   "group": "python"
+  },
+  {
+   "name": "packaging-26.4-py3-none-any.whl",
+   "size": 140049,
+   "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+   "group": "python"
+  },
+  {
+   "name": "pillow-12.3.0-cp312-cp312-win_amd64.whl",
+   "size": 7227137,
+   "sha256": "a2b55dd6b2a4c4b7d87ffa56bdb33fdc5fdb9a462173861a7bc097f17d91cb09",
+   "group": "python"
+  },
+  {
+   "name": "pycparser-3.12-py3-none-any.whl",
+   "size": 62600,
+   "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
+   "group": "python"
+  },
+  {
+   "name": "pyparsing-3.3.4-py3-none-any.whl",
+   "size": 124815,
+   "sha256": "908d480b884e4c8418067f47abf4c4a90ac920b2b4e9436d6ca18080337b2dac",
+   "group": "python"
+  },
+  {
+   "name": "python_dateutil-4.0.0-py3-none-any.whl",
+   "size": 92853,
+   "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c",
+   "group": "python"
+  },
+  {
+   "name": "scipy-1.18.1-cp312-cp312-win_amd64.whl",
+   "size": 36658278,
+   "sha256": "5e4d44984abc0020154ea81b247adeddcc3ac5527b975ff798bd1ba0adc513c2",
+   "group": "python"
+  },
+  {
+   "name": "setuptools-81.0.0-py3-none-any.whl",
+   "size": 1062021,
+   "sha256": "fdd925d5c5d9f62e4b74b30d6dd7828ce236fd6ed998a08d81de62ce5a6310d6",
+   "group": "python"
+  },
+  {
+   "name": "sounddevice-0.5.6-py3-none-win_amd64.whl",
+   "size": 1009630,
+   "sha256": "7f4162f514f007b0bf25a3ccfed3f1705bc2ec311888a90232729eec4f57a4f4",
+   "group": "python"
+  },
+  {
+   "name": "sympy-1.14.0-py3-none-any.whl",
+   "size": 6299353,
+   "sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5",
+   "group": "python"
+  },
+  {
+   "name": "torch-2.11.0+cu128-cp312-cp312-win_amd64.whl",
+   "size": 2753189216,
+   "sha256": "7c78215c3af4f62e63f2b2e360f1722fc719b0853c7ac22666483d9810613a4c",
+   "group": "python",
+   "parts": [
+    "torch-2.11.0+cu128-cp312-cp312-win_amd64.whl.1",
+    "torch-2.11.0+cu128-cp312-cp312-win_amd64.whl.2"
+   ]
+  },
+  {
+   "name": "typing_extensions-4.16.0-py3-none-any.whl",
+   "size": 45571,
+   "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+   "group": "python"
+  },
+  {
+   "name": "tzdata-2026.6-py2.py3-none-any.whl",
+   "size": 348210,
+   "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+   "group": "python"
+  },
+  {
+   "name": "cpython-3.12.16+20261124-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+   "size": 22388338,
+   "sha256": "96694b50dcfde13d56e40346ddaa552a9cd650290e9b933cecf83c1d82226960",
+   "group": "python"
+  },
+  {
+   "name": "uv-x86_64-pc-windows-msvc.zip",
+   "size": 15641577,
+   "sha256": "297b3881fe1adfb922becc2c1613202abb41dc83ea5ff43d472aa087ca1f8683"
+  },
+  {
+   "name": "face_landmarker.task",
+   "size": 3758596,
+   "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
+  },
+  {
+   "name": "selfie_multiclass.tflite",
+   "size": 16371837,
+   "sha256": "c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0"
+  },
+  {
+   "name": "face_detection_yunet_2023mar.onnx",
+   "size": 232589,
+   "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+  },
+  {
+   "name": "face_recognition_sface_2021dec.onnx",
+   "size": 38696353,
+   "sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79"
+  },
+  {
+   "name": "sapiens_normal_1b.pt2",
+   "size": 4716203073,
+   "sha256": "00e29d62c385de04f40bc188dd4571e19cab26a8dbc1424d61a77206b3758fb2",
+   "parts": [
+    "sapiens_normal_1b.pt2.1",
+    "sapiens_normal_1b.pt2.2",
+    "sapiens_normal_1b.pt2.3"
+   ]
+  },
+  {
+   "name": "ICT-FaceKit-FaceXModel.zip",
+   "size": 121352179,
+   "sha256": "0004e5111c68fa850a8007a3516ba5b12f7202d2f7d9d3bb88b9e5b7905b49da"
+  }
+ ]
+}

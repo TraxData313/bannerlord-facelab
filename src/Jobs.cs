@@ -113,7 +113,7 @@ namespace FaceLabClone
                     foreach (var c in what)
                     {
                         Now = c.Id; Got = 0; Of = 0; Text = $"{++i} of {what.Count}: {c.Title}"; if (c.Ready) continue; Check();
-                        switch (c.Kind) { case "python": Python(c); break; case "shapes": Shapes(c); break; case "prepared": Prepare("-"); break; default: Fetch(c.Url, c.FullPath, c.Bytes, c.Sha); break; }
+                        switch (c.Kind) { case "python": Python(c); break; case "shapes": Shapes(c); break; case "prepared": Prepare("-"); break; default: Get(c.Url, c.FullPath, c.Bytes, c.Sha, Path.GetFileName(c.Rel)); break; }
                         if (!c.Ready) throw new IOException(c.Title + " is still not complete.");
                     }
                     Describe(); Text = "Everything is here.";
@@ -149,6 +149,28 @@ namespace FaceLabClone
         private static void Check() { if (_stop) throw new Stopped(); }
         internal static void Log(string s) { try { Directory.CreateDirectory(Paths.Logs); File.AppendAllText(Path.Combine(Paths.Logs, "setup.log"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ") + s + "\r\n"); } catch (Exception) { } }
 
+        /// <summary>A file from the folder "by hand", else from its maker, else from our copy.</summary>
+        private static void Get(string url, string to, long size, string sha, string name)
+        {
+            var i = Spare.Of(name); var what = Text;
+            if (i != null && Spare.Put(i) != null) { Copy(i, to); return; }
+            try { if (Spare.Test != "") throw new IOException("a test without the makers"); Fetch(url, to, size, sha); }
+            catch (Exception e) when (!(e is Stopped) && i != null) { Log(name + " from its maker failed: " + e.Message); Text = what; try { Copy(i, to); } catch (Exception f) when (!(f is Stopped)) { Log(name + " from our copy failed: " + f.Message); throw new IOException(Lost(e.Message, name)); } }
+            finally { Text = what; }
+        }
+        private static string Lost(string why, string name) => $"The download stopped at {name}: {why.TrimEnd('.')}. Check the internet connection and press Download again, it goes on where it was. If it keeps failing, you can put the files in by hand: see docs/DOWNLOADS.md on our GitHub page.";
+        /// <summary>Our copy of a file: from the folder "by hand", or from our release page, where the big ones lie in parts.</summary>
+        private static void Copy(Spare.Item i, string to)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(to)); var parts = Spare.Put(i); var temp = new List<string>(); Text += parts != null ? ", from the folder \"by hand\"" : ", from our copy"; Exception last = null;
+            if (parts == null) foreach (var home in Spare.Homes) { try { parts = new List<string>(); temp.Clear(); foreach (var p in i.Parts) { var t = to + "." + (parts.Count + 1) + ".piece"; if (!File.Exists(t)) Fetch(home.TrimEnd('/') + "/" + Uri.EscapeDataString(p), t, i.Parts.Count == 1 ? i.Size : 0, null); parts.Add(t); temp.Add(t); } last = null; break; } catch (Exception e) when (!(e is Stopped)) { last = e; parts = null; } }
+            if (parts == null) throw last ?? new IOException("there is no copy");
+            var whole = to + ".whole"; Got = 0; Of = i.Size; string got;
+            using (var h = SHA256.Create()) { using (var o = new FileStream(whole, FileMode.Create, FileAccess.Write)) { var b = new byte[1 << 20]; foreach (var p in parts) using (var f = File.OpenRead(p)) { int n; while ((n = f.Read(b, 0, b.Length)) > 0) { Check(); o.Write(b, 0, n); h.TransformBlock(b, 0, n, null, 0); Got += n; } } } h.TransformFinalBlock(new byte[0], 0, 0); got = BitConverter.ToString(h.Hash).Replace("-", "").ToLowerInvariant(); }
+            foreach (var t in temp) File.Delete(t); if (got != i.Sha) { File.Delete(whole); throw new IOException("The copy of " + i.Name + " is not the expected file."); }
+            if (File.Exists(to)) File.Delete(to); File.Move(whole, to); Log(i.Name + " is our copy");
+        }
+
         private static void Fetch(string url, string to, long size, string sha)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(to)); var part = to + ".part"; var what = Text; Log("get " + url);
@@ -161,7 +183,7 @@ namespace FaceLabClone
                         var q = (HttpWebRequest)WebRequest.Create(url); q.UserAgent = "FaceLab"; q.Timeout = 30000; q.ReadWriteTimeout = 60000; q.AllowAutoRedirect = true; if (size == 0) have = 0; if (have > 0) q.AddRange(have);
                         using (var r = (HttpWebResponse)q.GetResponse()) using (var s = r.GetResponseStream())
                         {
-                            if (r.ResponseUri.Scheme != "https") throw new IOException("The address is not secure."); if (have > 0 && r.StatusCode != HttpStatusCode.PartialContent) have = 0; Of = size > 0 ? size : Math.Max(0, r.ContentLength);
+                            if (r.ResponseUri.Scheme != "https" && !(Spare.Test != "" && url.StartsWith(Spare.Test))) throw new IOException("The address is not secure."); if (have > 0 && r.StatusCode != HttpStatusCode.PartialContent) have = 0; Of = size > 0 ? size : Math.Max(0, r.ContentLength);
                             using (var f = new FileStream(part, have > 0 ? FileMode.Append : FileMode.Create, FileAccess.Write)) { var b = new byte[1 << 18]; int n; while ((n = s.Read(b, 0, b.Length)) > 0) { Check(); f.Write(b, 0, n); have += n; Got = have; } }
                             if (Of > 0 && have < Of) throw new WebException("the connection broke off");
                         }
@@ -183,7 +205,7 @@ namespace FaceLabClone
         private static void Python(Component c)
         {
             var d = Paths.PythonDir; var tmp = Path.Combine(Paths.Downloads, "tmp"); var zip = Path.Combine(tmp, "uv.zip"); var uv = Path.Combine(d, "uv.exe"); Directory.CreateDirectory(d); var what = Text;
-            if (!File.Exists(uv)) { Fetch(c.Url, zip, 0, c.Sha); using (var z = ZipFile.OpenRead(zip)) z.Entries.First(x => x.Name == "uv.exe").ExtractToFile(uv, true); File.Delete(zip); }
+            if (!File.Exists(uv)) { Get(c.Url, zip, 0, c.Sha, "uv-x86_64-pc-windows-msvc.zip"); using (var z = ZipFile.OpenRead(zip)) z.Entries.First(x => x.Name == "uv.exe").ExtractToFile(uv, true); File.Delete(zip); }
             var env = new Dictionary<string, string> { ["UV_PYTHON_INSTALL_DIR"] = Path.Combine(d, "base"), ["UV_CACHE_DIR"] = Path.Combine(d, "cache"), ["UV_NO_CONFIG"] = "1", ["UV_PYTHON_PREFERENCE"] = "only-managed", ["UV_NO_PROGRESS"] = "1", ["UV_HTTP_TIMEOUT"] = "120", ["UV_PYTHON_INSTALL_REGISTRY"] = "0", ["UV_PYTHON_INSTALL_BIN"] = "0" };
             // uv does not report its progress in a way we can read. Looking into its folder is no way either: an open folder can't be renamed, and uv renames a lot. So the free space of the disk is the progress.
             // uv can't go on with a half downloaded library, it starts that one again: what a stopped try left behind only takes space
@@ -191,22 +213,33 @@ namespace FaceLabClone
             var free = Paths.Free(d); var had = Paths.Size(d); Got = Math.Min(c.Bytes, had);
             using (var t = new Timer(_ => Got = Math.Max(Got, Math.Min(Of, had + Math.Max(0, free - Paths.Free(d)))), null, 1000, 2000))
             {
-                Of = c.Bytes;
-                for (var n = 1; ; n++)      // a virus scanner can hold a new file for a moment. What is downloaded stays, so trying again is quick
+                Of = c.Bytes; var byHand = Spare.All.Where(x => x.Group == "python").All(x => Spare.Put(x) != null);
+                for (var n = byHand || Spare.Test != "" ? 5 : 1; ; n++)      // a virus scanner can hold a new file for a moment. What is downloaded stays, so trying again is quick
                     try
                     {
+                        if (byHand || Spare.Test != "") throw new IOException(byHand ? "they were put in by hand" : "a test without the makers");
                         Run(uv, d, env, null, "venv", "--python", "3.12", "--allow-existing", Path.Combine(d, "env"));
                         Run(uv, d, env, null, "pip", "install", "--python", Paths.Python, "--require-hashes", "--torch-backend", "cu128", "-r", Path.Combine(Paths.Generator, "requirements.txt")); break;
                     }
                     catch (IOException e) when (n < 5) { Log("try " + n + " failed: " + e.Message); Text = what + ", trying again"; for (var i = 0; i < 15 * n; i++) { Check(); Thread.Sleep(200); } }
+                    catch (IOException e) { Log("the libraries from their makers failed: " + e.Message); Text = what; try { Offline(uv, d, env, what); break; } catch (Exception f) when (!(f is Stopped)) { Log("our copies of the libraries failed: " + f.Message); throw new IOException(Lost(e.Message, "the Python libraries")); } }
             }
             Text = what + ", checking"; Run(Paths.Python, d, Builder.Env(), null, "-c", "import torch,mediapipe,cv2,scipy,PIL; print('torch',torch.__version__,'graphics card',torch.cuda.is_available())"); Text = what;
             try { Directory.Delete(Path.Combine(d, "cache"), true); } catch (Exception) { }
             File.WriteAllText(c.Done, DateTime.Now.ToString("yyyy-MM-dd"));
         }
+        /// <summary>Python and its libraries from our copies, without asking anybody else.</summary>
+        private static void Offline(string uv, string d, Dictionary<string, string> env, string what)
+        {
+            var w = Path.Combine(d, "wheels"); Directory.CreateDirectory(w); var all = Spare.All.Where(x => x.Group == "python").ToList(); var n = 0;
+            foreach (var i in all) { Check(); Text = $"{what}, file {++n} of {all.Count}"; var to = i.Name.EndsWith(".whl") ? Path.Combine(w, i.Name) : Path.Combine(w, "python", i.Name.Split('+')[1].Split('-')[0], i.Name); if (!File.Exists(to) || new FileInfo(to).Length != i.Size) Copy(i, to); }
+            Text = what + ", unpacking"; var e = new Dictionary<string, string>(env) { ["UV_PYTHON_INSTALL_MIRROR"] = new Uri(Path.Combine(w, "python")).AbsoluteUri };      // not UV_OFFLINE: with it uv also refuses Python from this folder
+            Run(uv, d, e, null, "venv", "--python", "3.12", "--allow-existing", Path.Combine(d, "env"));
+            Run(uv, d, e, null, "pip", "install", "--python", Paths.Python, "--require-hashes", "--offline", "--no-index", "--find-links", w, "-r", Path.Combine(Paths.Generator, "requirements.txt")); Directory.Delete(w, true); Text = what;
+        }
         private static void Shapes(Component c)
         {
-            var tmp = Path.Combine(Paths.Downloads, "tmp"); var zip = Path.Combine(tmp, "ict.zip"); var raw = Path.Combine(tmp, "ict"); if (!File.Exists(zip)) Fetch(c.Url, zip, 0, null); Directory.CreateDirectory(raw);
+            var tmp = Path.Combine(Paths.Downloads, "tmp"); var zip = Path.Combine(tmp, "ict.zip"); var raw = Path.Combine(tmp, "ict"); if (!File.Exists(zip)) Get(c.Url, zip, 0, null, "ICT-FaceKit-FaceXModel.zip"); Directory.CreateDirectory(raw);
             using (var z = ZipFile.OpenRead(zip)) foreach (var e in z.Entries.Where(x => x.Name != "" && x.FullName.Replace('\\', '/').Contains("/FaceXModel/"))) { Check(); e.ExtractToFile(Path.Combine(raw, Path.GetFileName(e.Name)), true); }
             Prepare(raw); Directory.Delete(tmp, true);
         }

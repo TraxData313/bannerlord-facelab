@@ -80,6 +80,7 @@ The file holds nothing of the game, and nothing in it is ever run: [what is insi
 |---|---|
 | The game doesn't show FaceLab in the main menu | Is the mod ticked in the launcher? If it is, right-click the zip, tick **Unblock** in its properties, and unpack it again |
 | The download stops | Press **Download** again. Finished parts are kept |
+| The download keeps failing | [Put the files in by hand](DOWNLOADS.md#put-the-files-in-by-hand) |
 | "No NVIDIA graphics card was found" | Building needs one. Models that others shared work without it |
 | The graphics card ran out of memory | Close other programs that use it, or lower the texture quality of the game, and press **Clone** again |
 | A new model looks like nobody, or isn't there | It needs 1 restart of the game |
