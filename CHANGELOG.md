@@ -4,6 +4,7 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
+- The model lists are bigger and show the finished head beside the photo. After the first visit to Customize final appearance it is a picture from the game, with hair (2026-12-25)
 - Every model in the lists shows a small photo, the method that made it, the number of photos and the date. The first photo is shown, and under Inputs you can pick another one. It never goes into a shared file (2026-12-25)
 - 2 new methods to try, Small network and Big network: a network finds the shape of the head, so a model takes about 2 minutes instead of 5 to 6. They only show up when their network files are there, and there is no download for them yet (2026-12-25)
 - Share this model: puts a finished model into 1 file of about 1 MB. The photos and step pictures only go in if you tick them, without place and date (2026-12-24)

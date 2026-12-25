@@ -19,9 +19,9 @@ namespace FaceLabClone
         /// <summary>The picture to show for a photo, or "" while it is being made.</summary>
         internal static string Of(string f, bool small = false)
         {
-            string key; try { var i = new FileInfo(f); key = (small ? "small " : "") + f + i.Length + i.LastWriteTimeUtc.Ticks; } catch (Exception) { return ""; }
+            string key; try { var i = new FileInfo(f); var game = Path.GetFileName(f) == Snap.Files[0]; key = (small ? game ? "small face " : "small " : "") + f + i.Length + i.LastWriteTimeUtc.Ticks; } catch (Exception) { return ""; }
             if (_have.TryGetValue(key, out var r)) return r; if (!_have.TryAdd(key, "")) return "";
-            ThreadPool.QueueUserWorkItem(_ => { string t; try { using (var h = MD5.Create()) t = Path.Combine(Dir, (small ? Small : "") + BitConverter.ToString(h.ComputeHash(Encoding.UTF8.GetBytes(key))).Replace("-", "") + ".png"); if (!File.Exists(t)) if (small) Write(Square(Load(f, 600), 128), t); else Convert(f, t, 1100); } catch (Exception) { t = "?"; } _have[key] = t; Interlocked.Increment(ref Count); }); return "";
+            ThreadPool.QueueUserWorkItem(_ => { string t; try { using (var h = MD5.Create()) t = Path.Combine(Dir, (small ? Small : "") + BitConverter.ToString(h.ComputeHash(Encoding.UTF8.GetBytes(key))).Replace("-", "") + ".png"); if (!File.Exists(t)) if (small) Write(Square(Load(f, 600), 128, Path.GetFileName(f) == Snap.Files[0]), t); else Convert(f, t, 1100); } catch (Exception) { t = "?"; } _have[key] = t; Interlocked.Increment(ref Count); }); return "";
         }
         /// <summary>Reads any picture Windows can read, turns it upright and makes it at most side pixels big (0 = full size).</summary>
         internal static BitmapSource Load(string from, int side)
@@ -35,9 +35,10 @@ namespace FaceLabClone
             return new FormatConvertedBitmap(new TransformedBitmap(b, g), PixelFormats.Bgra32, null, 0);
         }
         /// <summary>A square of the picture for the lists: the upper part of a high one, the middle of a wide one, where the face mostly is.</summary>
-        private static BitmapSource Square(BitmapSource b, int side)
+        private static BitmapSource Square(BitmapSource b, int side, bool game)
         {
-            int w = b.PixelWidth, h = b.PixelHeight, n = Math.Min(w, h); var c = new CroppedBitmap(b, new System.Windows.Int32Rect((w - n) / 2, (h - n) / 6, n, n)); return new TransformedBitmap(c, new ScaleTransform(side / (double)n, side / (double)n));
+            int w = b.PixelWidth, h = b.PixelHeight, n = Math.Min(w, h); if (game) { var m = n * 64 / 100; b = new CroppedBitmap(b, new System.Windows.Int32Rect((w - m) / 2, n * 9 / 100, m, m)); w = h = n = m; }      // our own pictures from the game also show the shoulders: come closer
+            var c = new CroppedBitmap(b, new System.Windows.Int32Rect((w - n) / 2, (h - n) / 6, n, n)); return new TransformedBitmap(c, new ScaleTransform(side / (double)n, side / (double)n));
         }
         internal static void Convert(string from, string to, int side) => Write(Load(from, side), to);
         private static void Write(BitmapSource b, string to)

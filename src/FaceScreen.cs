@@ -75,10 +75,13 @@ namespace FaceLabClone
         }
         internal static void SaveNow() { var v = View; if (v != null) Write(Current(v)); }
 
+        /// <summary>A new model has no picture from the game yet. Its first visit here takes it on the way out, for the lists.</summary>
+        private static bool NoPicture { get { try { return !InCampaign && View != null && !System.IO.File.Exists(System.IO.Path.Combine(Shown.Folder, Snap.Files[0])); } catch (Exception) { return false; } } }
+
         /// <summary>Asks first when there are touches that are not saved.</summary>
         internal static void Ask(Action go)
         {
-            if (Snap.Running) return; if (!Changed) { go(); return; }
+            if (Snap.Running) return; if (!Changed) { if (NoPicture) Snap.Start(View, Shown.Folder, go); else go(); return; }
             if (InformationManager.IsAnyInquiryActive()) return; InformationManager.ShowInquiry(new InquiryData("Save this appearance?", $"You changed {Shown.Label}. Without saving, the changes are lost.", true, true, "Save", "Don't save", () => { SaveNow(); Snap.Start(View, Shown.Folder, go); }, go));
         }
         // The arrow and the Escape key. The game throws the character away right after this, also the one it is just redrawing after a slider was moved, and crashes if the screen then stays open.
@@ -86,7 +89,7 @@ namespace FaceLabClone
         private static readonly string[] Parts = { "_visualToShow", "_nextVisualToShow", "_visualsBeingPrepared", "_refreshCharacterEntityNextFrame" }; private static object[] _kept; private static object _keptOf;
         private static void Cancelled()
         {
-            if (Snap.Running) { Hide(); return; } if (!Changed) { Close(); return; }
+            if (Snap.Running) { Hide(); return; } if (!Changed && !NoPicture) { Close(); return; }
             Hide(); if (!InformationManager.IsAnyInquiryActive()) Ask(Close);
         }
         private static void Hide()
