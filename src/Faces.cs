@@ -97,7 +97,7 @@ namespace FaceLabClone
         public static void Sync(bool last = false)
         {
             Problem = _paused; var all = new List<Head>();
-            try
+            lock (Places.Lock) try
             {
                 Directory.CreateDirectory(Packs); Directory.CreateDirectory(Path.Combine(Paths.Module, "ModuleData")); var skins = new XElement("skins"); var mons = new XElement("Monsters"); var npc = new XElement("NPCCharacters"); var keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var h in Built())
@@ -105,13 +105,19 @@ namespace FaceLabClone
                     try
                     {
                         var race = XElement.Load(Path.Combine(h.Folder, "race.xml")); var m = XElement.Load(Path.Combine(h.Folder, "monsters.xml")).Elements().ToList(); if ((string)race.Attribute("id") != h.Race || m.Count == 0) continue;
-                        var s = new FileInfo(Path.Combine(h.Folder, "head.tpac")); var t = new FileInfo(Path.Combine(Packs, h.Race + ".tpac")); var other = !t.Exists || t.Length != s.Length || t.LastWriteTimeUtc != s.LastWriteTimeUtc;
+                        var s = new FileInfo(Path.Combine(h.Folder, "head.tpac")); var t = new FileInfo(Path.Combine(Packs, h.Race + ".tpac")); var other = !t.Exists || t.Length != s.Length || t.LastWriteTimeUtc != s.LastWriteTimeUtc; if (other && t.Exists && Places.Holds(h.Race, s)) other = false;
+                        if (other && _ran && !last && h.InGame && Places.Fill(h.Race, h.Folder)) other = false;      // a new model in an empty place shows at once
                         // another head under an id the game has read (a model came back from a file): the running game would mix up both, so it counts as new and comes with the next start
                         if (other && _known.Contains(h.Race)) Loaded.Remove(h.Race); if (other && t.Exists && _known.Contains(h.Race) && _ran && !last) { keep.Add(t.Name); all.Add(h); continue; }
                         if (other) { File.Copy(s.FullName, t.FullName + ".new", true); if (t.Exists) t.Delete(); File.Move(t.FullName + ".new", t.FullName); }
                         keep.Add(t.Name); all.Add(h); if (h.InGame) { skins.Add(race); mons.Add(m); npc.Add(Npc(h)); }
                     }
                     catch (Exception e) { Problem = h.Of.Name + ": " + e.Message; }
+                }
+                Places.Tidy(all.Select(x => x.Race).ToList());
+                foreach (var p in Places.Free())
+                {
+                    keep.Add(p.Race + ".tpac"); if (!Loaded.Contains(p.Race)) continue; skins.Add(XElement.Load(Places.Lists(p.Race, "race"))); mons.Add(XElement.Load(Places.Lists(p.Race, "monsters")).Elements()); npc.Add(Npc(p.Race, "FaceLab", p.Female, new JObject { ["key"] = new string('0', 128) }));
                 }
                 Write(Data("skins.xml"), skins); Write(Data("monsters.xml"), mons); Write(Data("facelab_models.xml"), npc);
                 foreach (var f in Directory.GetFiles(Packs, "facelab_*.tpac")) if (!keep.Contains(Path.GetFileName(f))) try { File.Delete(f); } catch (Exception) { }      // still in use: next time
@@ -121,11 +127,12 @@ namespace FaceLabClone
             Waiting = all.Count(x => !x.InGame); _ran = true;
         }
         private static void Write(string f, XElement e) { var t = new XDocument(new XDeclaration("1.0", "utf-8", null), e); var n = t.Declaration + "\r\n" + e + "\r\n"; if (File.Exists(f) && File.ReadAllText(f) == n) return; File.WriteAllText(f, n, new UTF8Encoding(false)); }
-        private static XElement Npc(Head h)
+        private static XElement Npc(Head h) => Npc(h.Race, h.Of.Name, h.Of.Female, h.Info);
+        private static XElement Npc(string race, string name, bool female, JObject i)
         {
-            var i = h.Info; string v(string k, string d) => (string)i[k] ?? d;
-            var c = new XElement("NPCCharacter", new XAttribute("id", "model_" + h.Race), new XAttribute("name", "{=!}" + h.Of.Name.Replace("{", "").Replace("}", "")), new XAttribute("default_group", "Infantry"), new XAttribute("age", v("age", "30")), new XAttribute("race", h.Race), new XAttribute("culture", "Culture.empire"), new XAttribute("occupation", "Lord"), new XAttribute("skill_template", "SkillSet.custombattle_commander_1_template_skills"), new XAttribute("is_hero", "true"), new XAttribute("voice", v("voice", "earnest")));
-            if (h.Of.Female) c.Add(new XAttribute("is_female", "true"));
+            string v(string k, string d) => (string)i[k] ?? d;
+            var c = new XElement("NPCCharacter", new XAttribute("id", "model_" + race), new XAttribute("name", "{=!}" + name.Replace("{", "").Replace("}", "")), new XAttribute("default_group", "Infantry"), new XAttribute("age", v("age", "30")), new XAttribute("race", race), new XAttribute("culture", "Culture.empire"), new XAttribute("occupation", "Lord"), new XAttribute("skill_template", "SkillSet.custombattle_commander_1_template_skills"), new XAttribute("is_hero", "true"), new XAttribute("voice", v("voice", "earnest")));
+            if (female) c.Add(new XAttribute("is_female", "true"));
             c.Add(new XElement("face", new XElement("BodyProperties", new XAttribute("version", "4"), new XAttribute("age", v("age", "30")), new XAttribute("weight", v("weight", ".35")), new XAttribute("build", v("build", ".35")), new XAttribute("key", v("key", "")))));
             c.Add(new XElement("Equipments", new XElement("EquipmentRoster", new[] { "Body:leather_scale_armor", "Gloves:decorated_imperial_gauntlets", "Leg:decorated_imperial_boots" }.Select(x => x.Split(':')).Select(x => new XElement("equipment", new XAttribute("slot", x[0]), new XAttribute("id", "Item." + x[1])))))); return c;
         }

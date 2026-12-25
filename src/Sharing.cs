@@ -53,8 +53,8 @@ namespace FaceLabClone
         // ---- in
         internal static List<Plan> Look(string file, out bool backup)
         {
-            var l = ShareFile.Open(file, out var b); backup = b; var all = Face.All().Select(f => new { F = f, Race = f.Head()?.Race }).ToList();
-            return l.Select(m => { bool Named(Face f) => f.Name.Equals(m.Name, StringComparison.OrdinalIgnoreCase); var x = all.Where(a => a.F.Female == m.Female); var t = !m.HasHead ? x.FirstOrDefault(a => Named(a.F)) : x.FirstOrDefault(a => a.Race == m.Race && Named(a.F)) ?? (b ? null : x.FirstOrDefault(a => a.Race == m.Race)); return new Plan { M = m, Here = t?.F }; }).ToList();
+            var l = ShareFile.Open(file, out var b); backup = b; var all = Face.All().Select(f => new { F = f, Race = f.Head()?.Race, From = f.Head()?.Text("shared_race") ?? "" }).ToList();
+            return l.Select(m => { bool Named(Face f) => f.Name.Equals(m.Name, StringComparison.OrdinalIgnoreCase); var x = all.Where(a => a.F.Female == m.Female); var t = !m.HasHead ? x.FirstOrDefault(a => Named(a.F)) : x.FirstOrDefault(a => a.Race == m.Race && Named(a.F)) ?? (b ? null : x.FirstOrDefault(a => a.Race == m.Race || a.From == m.Race)); return new Plan { M = m, Here = t?.F }; }).ToList();
         }
         /// <summary>The picture of a shared model as a file the screen can show, or null.</summary>
         internal static string PreviewFile(SharedModel m) { try { var b = ShareFile.Preview(m); if (b == null) return null; var d = Path.Combine(Path.GetTempPath(), "FaceLab"); Directory.CreateDirectory(d); var f = Path.Combine(d, "shared_" + Guid.NewGuid().ToString("N") + ".jpg"); File.WriteAllBytes(f, b); if (!Fits(f)) return null; Thumbs.Convert(f, f + ".png", 640); File.Delete(f); return f + ".png"; } catch (Exception) { return null; } }
@@ -80,14 +80,16 @@ namespace FaceLabClone
         private static string One(Plan p, bool backup, GamePack game)
         {
             var m = p.M; var old = p.Here != null && p.Do == Twice.Replace ? p.Here : null; if (old != null && !m.HasHead && old.Head() != null) throw new ShareError("The one in the file has no finished head, yours has one. Yours stays.");
-            var name = old?.Name ?? FreeName(m.Name, m.Female); var race = m.Race; string same = null;
+            var name = old?.Name ?? FreeName(m.Name, m.Female); var race = m.Race; string same = null, taken = null;
             if (m.HasHead)
             {
                 // the campaign remembers a face by this id, so it stays whenever that is possible. 2 different heads never share one
                 var with = Face.All().Select(f => f.Head()).Where(h => h != null && h.Race == m.Race).ToList(); same = with.FirstOrDefault(h => Same(h, m, game))?.Folder; if (same == null && with.Any(h => old == null || h.Of.Folder != old.Folder)) race = "facelab_" + new Face { Folder = name }.Key();
+                // an empty place needs no restart. The id from the file is kept beside it, so a face from before is still found
+                if (old?.Head() is Head o && o.Text("shared_race") == m.Race) taken = race = o.Race; else if (!backup && old == null && same == null && (taken = Places.Take(m.Female)) != null) taken = race = "facelab_" + taken;
             }
-            var t = Path.Combine(Temp, Guid.NewGuid().ToString("N")); Directory.CreateDirectory(t); ShareFile.Make(m, t, race, same, game); if (Directory.GetFiles(t, "*", SearchOption.AllDirectories).Any(f => ShareFile.Pictures.Contains(Path.GetExtension(f).ToLowerInvariant()) && !Fits(f))) throw new ShareError("A picture in this file can't be read. It is not opened.");
-            if (m.HasHead) { var v = Path.Combine(t, "versions", "version 1", "version.json"); var j = JObject.Parse(File.ReadAllText(v)); j["print"] = m.Print; j["print_of"] = Mark(Path.Combine(Path.GetDirectoryName(v), "head.tpac")); File.WriteAllText(v, j.ToString()); }
+            var t = Path.Combine(Temp, Guid.NewGuid().ToString("N")); Directory.CreateDirectory(t); try { ShareFile.Make(m, t, race, same, game); } catch (Exception) { if (taken != null) Places.GiveBack(taken.Substring(8)); throw; } if (Directory.GetFiles(t, "*", SearchOption.AllDirectories).Any(f => ShareFile.Pictures.Contains(Path.GetExtension(f).ToLowerInvariant()) && !Fits(f))) throw new ShareError("A picture in this file can't be read. It is not opened.");
+            if (m.HasHead) { var v = Path.Combine(t, "versions", "version 1", "version.json"); var j = JObject.Parse(File.ReadAllText(v)); if (taken != null) j["shared_race"] = m.Race; j["print"] = m.Print; j["print_of"] = Mark(Path.Combine(Path.GetDirectoryName(v), "head.tpac")); File.WriteAllText(v, j.ToString()); }
             if (old != null) { var e = Manage.ToBin(old.Folder, Paths.Faces); if (e != null) throw new ShareError(e + " Yours stays as it is."); } var to = old?.Folder ?? Path.Combine(Paths.Faces, m.Female ? "female" : "male", name); Directory.CreateDirectory(Path.GetDirectoryName(to)); Directory.Move(t, to);
             try { Directory.SetCreationTime(to, backup && DateTime.TryParseExact(m.Made, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) && d < DateTime.Now && d.Year > 2000 ? d : DateTime.Now); } catch (Exception) { } return to;
         }

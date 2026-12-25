@@ -149,6 +149,12 @@ namespace FaceLabClone
             var size = (int)j["skin"]; var skin = Get(Need(z, m.Prefix + "skin.bin"), size * size / 2); var map = Get(Need(z, m.Prefix + "game.bin"), 512 * 512); if (skin.Length != size * size / 2 || map.Length != 512 * 512 || map.Any(x => x > 15)) throw new ShareError("This file is damaged.");
             Build(s, heads.Keys, Skin.Apply(Whole(skin, 8), size, map, Skin.Detail(game, vh), 1), size, (bool)j["shine"], m.Female, race, game, to);
         }
+        /// <summary>The game's own head with plain skin under a name of ours, for an empty place.</summary>
+        internal static void Plain(bool female, string race, GamePack game, string to)
+        {
+            var vh = HeadOf(female); var s = new Shape(); var all = new[] { vh }.Concat(Lists.Brows(game.Game, vh)).ToList(); foreach (var m in all) { var i = game.Get(m, Tpac.Mesh); s.Add(i, i); }
+            const int size = 2048; var top = new byte[size * size / 2]; for (var k = 0; k < top.Length; k += 8) { top[k] = top[k + 2] = 0x31; top[k + 1] = top[k + 3] = 0xDD; } Build(s, all, top, size, true, female, race, game, to);
+        }
         /// <summary>The finished files of a head, made from the player's own game: head.tpac, race.xml and monsters.xml.</summary>
         internal static void Build(Shape s, IEnumerable<string> meshes, byte[] top, int size, bool shine, bool female, string race, GamePack game, string to)
         {

@@ -41,7 +41,7 @@ namespace FaceLabClone
         {
             _off = false; foreach (var x in _worn.ToList())
             {
-                var w = x.Value; if (w.On) continue; var h = Find(x.Key); var i = Index(w.Race); if (h == null || i < 0 || !BodyProperties.FromString(w.Look, out var p)) continue; Set(h, p, i); Age(h, w); w.On = true;
+                var w = x.Value; if (w.On) continue; var h = Find(x.Key); if (Index(w.Race) < 0) w.Race = Models.All.FirstOrDefault(m => m.Head.Text("shared_race") == w.Race)?.Race ?? w.Race; /* the same model, back from a file */ var i = Index(w.Race); if (h == null || i < 0 || !BodyProperties.FromString(w.Look, out var p)) continue; Set(h, p, i); Age(h, w); w.On = true;
             }
         }
         /// <summary>Gives everybody their own look back for the moment of saving. What was changed on a photo face since then (hair, beard) is kept with it.</summary>

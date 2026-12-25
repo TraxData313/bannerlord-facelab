@@ -207,12 +207,12 @@ namespace FaceLabClone
     public static class Builder
     {
         public static JObject Status { get; private set; } public static Face For { get; private set; } public static string Version { get; private set; } public static bool Running => _p != null; public static string Log { get; private set; } public static int Count { get; private set; }
-        private static Proc _p; private static string _work, _file; private static DateTime _read; private static bool _stop;
+        private static Proc _p; private static string _work, _file; private static DateTime _read; private static bool _stop; private static string _key;
         internal static Dictionary<string, string> Env() => new Dictionary<string, string> { ["FACELAB_GAME"] = Paths.Game, ["FACELAB_DOWNLOADS"] = Paths.Downloads, ["PYTHONNOUSERSITE"] = "1", ["PYTHONDONTWRITEBYTECODE"] = "1", ["PYTHONUTF8"] = "1" };
 
         public static void Start(Face f, Method m)
         {
-            if (Running || Setup.Running) return; var key = f.Key(); Tidy(); For = f; Version = f.NextVersion(); _stop = false; _work = Path.Combine(Paths.Work, key); Directory.CreateDirectory(_work); _file = Path.Combine(_work, "status.json"); Status = null; Log = Path.Combine(Paths.Logs, $"{DateTime.Now:yyyy-MM-dd_HHmmss}_{key}.log");
+            if (Running || Setup.Running) return; var key = Places.Take(f.Female) ?? f.Key(); _key = key; Tidy(); For = f; Version = f.NextVersion(); _stop = false; _work = Path.Combine(Paths.Work, key); Directory.CreateDirectory(_work); _file = Path.Combine(_work, "status.json"); Status = null; Log = Path.Combine(Paths.Logs, $"{DateTime.Now:yyyy-MM-dd_HHmmss}_{key}.log");
             var e = Env(); e["FACELAB_WORK"] = _work; e["FACELAB_STATUS"] = _file; e["FACELAB_PREP"] = Paths.FromGame; _p = new Proc(Paths.Python, new[] { "-B", Path.Combine(Paths.Generator, "run_method.py"), m.Folder, f.Folder, Version, key }, Log, e, m.Folder); Count++;
         }
         public static void Stop() { _stop = true; _p?.Stop(); }
@@ -226,7 +226,7 @@ namespace FaceLabClone
             if (!done) return news;
             _p.Wait(); var last = _p.Last; _p.Dispose(); _p = null; if (Status == null) Status = new JObject(); if (_stop) { Status["state"] = "stopped"; Status["error"] = "Stopped."; } else if ((string)Status["state"] == "working" || Status["state"] == null) { Status["state"] = "error"; Status["error"] = "The method ended unexpectedly: " + last; }
             var part = Path.Combine(For.Versions, Version + ".part"); try { if (Directory.Exists(part)) Directory.Delete(part, true); } catch (Exception) { }
-            if ((string)Status["state"] == "done") { Installer.Sync(); Tidy(); } Count++; return true;
+            if ((string)Status["state"] == "done") { Installer.Sync(); Models.Load(); Tidy(); } else Places.GiveBack(_key); Count++; return true;
         }
     }
 }

@@ -36,7 +36,8 @@ The line at the bottom always says what comes next.
 1. **Downloads.** Press **Download everything**.
 2. **Photos to 3D.** Press **New model**, give it a name, add photos of 1 person and press **Clone her** or **Clone him**. It takes 3 to 7 minutes, more photos take longer. Under **Outputs** every step appears as soon as it is done.
    Not happy? **Try again as a new model** copies the photos, so you can change them and build another one beside it.
-3. **Restart, then Customize final appearance.** The game reads new models only while it starts, so press **Restart the game now**. If another model is still being built, the button lets the game restart by itself at the end. FaceLab opens again on your model, and there **Customize final appearance** opens the character screen of the game for hair, beard, body, height, age, voice and face. The clothes button switches to simple clothes that show the neck and the shape of the body. **Save** keeps all of it in the model, and **Back to** your model closes the screen.
+3. **Customize final appearance** opens the character screen of the game for hair, beard, body, height, age, voice and face. The clothes button switches to simple clothes that show the neck and the shape of the body. **Save** keeps all of it in the model, and **Back to** your model closes the screen.
+   Each start of the game has room for 5 new women and 5 new men. After that, or on the very first start with FaceLab, a new model needs 1 restart: press **Restart the game now**, and FaceLab opens again on it.
 4. **In a campaign**, open anybody in the encyclopedia and press **FaceLab** to give them the model. **Customize final appearance** is there too. **Back to the own look** undoes it.
 
 ### Which photos work best
@@ -60,7 +61,7 @@ Optional: an AI picture tool such as ChatGPT can make clean pictures from your p
 ## Share a model
 
 - **Share this model** puts a finished model into 1 file of about 1 MB. Your photos only go in if you tick them.
-- **Import a model** adds such a file. It needs no graphics card and none of the downloads, only 1 restart of the game.
+- **Import a model** adds such a file. It needs no graphics card and none of the downloads.
 - **Back up all** puts all your models with their photos into 1 file. Import a model reads that one too, also on another computer.
 
 The file holds nothing of the game, and nothing in it is ever run: [what is inside](docs/SHARING.md). Share only the face of somebody who agrees, and only for free.
@@ -92,7 +93,7 @@ With **Photo skin 4**, the method that is picked for you. Good places to start i
 
 And in the app:
 
-- A new model needs 1 restart of the game, an imported one too.
+- Each start of the game has room for 5 new women and 5 new men, imported ones too. The next one needs 1 restart. These empty places take about 110 MB in the FaceLab folder of the game.
 - A build stops when the game closes, and starts again from step 1.
 - A model brings its own age. In a campaign that person counts as that age while they wear it, also for things like having children or dying of old age.
 - Only tested on 1 computer, with the Steam version of the game and the interface in English.
