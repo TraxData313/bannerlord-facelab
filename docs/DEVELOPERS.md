@@ -112,7 +112,7 @@ A campaign remembers a face by its **race id** (`race` in `version.json`). Never
 
 ## Traps
 
-- **Restart.** The game hands the shape of every race to the graphics card while it starts. A head written over a known race later shows its new skin on the old shape. Registering the mesh again, flushing the face cache, checking changed files and clearing old resources did not help. Always compare the shape in the game with the picture "The finished head", not only the skin.
+- **Restart.** The game hands the shape of every race to the graphics card while it starts. A head written over a known race later shows its new skin on the old shape. Registering the mesh again, flushing the face cache, checking changed files, clearing old resources, and bending the face on the processor (`useGPUMorph: false`) did not help. Not tried: a second copy of the head mesh that no race names, put on every person by the mod. Always compare the shape in the game with the picture "The finished head", not only the skin.
 - **A race whose pack wasn't there at the start crashes the game.** `Installer` only lists heads that were.
 - **Key frames 60, 61 and 62 of the head mesh are looks to the right, left and up.** They are not body sliders.
 - **The race of a hero isn't saved by the game.** `Wear.cs` gives it again after loading. While the game saves, everybody has their own look.
