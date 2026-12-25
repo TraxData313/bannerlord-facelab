@@ -26,6 +26,23 @@ def one_look(m,ph,obs,P):
         if best<.17: continue
         for k,(o,a) in enumerate(zip(obs,op)): f=float(np.clip((a/best-.35)/.18,0,1)); obs[k]=(o[0],o[1]*(1-z*(1-f)),*o[2:])
     return obs
+def no_lashes(m,obs,P):
+    """beside the bridge of the nose, from the inner end of the lids to the middle: seen from the side, the eyelashes stand in front of this skin, and the photo paints them onto it. Skin has 1 brightness, so where a photo is much darker here than another photo that sees the spot well,
+    something stands in front of it, and it paints nothing there. Where no other photo sees the spot, the same spot on the other side of the nose is asked, which then fills the gap too. Dark in every photo stays, and so does a wide soft difference: that is light, lashes are small"""
+    from scipy.spatial import cKDTree
+    q=P.cpu().numpy()
+    for cn,low in((133,(55,65,52,53,46)),(362,(285,295,282,283,276))):      # low: the lower edge of the eyebrow, everything stays 2 mm below it
+        c=m.lb[cn]; sg=np.sign(c[0]); r=np.linalg.norm(q-c,axis=1); y=m.lb[list(low)]; y=y[np.argsort(y[:,0]*sg)]; under=np.interp(q[:,0]*sg,y[:,0]*sg,y[:,2])-q[:,2]; b=np.where((r<.027)&(q[:,0]*sg>0)&(under>.002))[0]
+        if len(b)<200 or len(obs)<2: continue
+        i=T(b,torch.long)
+        def level(i):      # brightness of these spots in every photo, against the plain skin of the same area
+            lu=torch.stack([torch.log(o[0][i]).mean(1) for o in obs]).cpu().numpy(); ok=torch.stack([o[1][i] for o in obs]).cpu().numpy()>.02; x=np.array([l-(np.quantile(l[k],.6) if k.sum()>200 else np.nan) for l,k in zip(lu,ok)]); return np.where(ok&np.isfinite(x),x,-9.)
+        z=np.clip((.008-(q[b,0]*sg-c[0]*sg))/.004,0,1)*np.clip((.027-r[b])/.004,0,1)*np.clip((under[b]-.002)/.0015,0,1); g=level(i); far=np.where(np.abs(q-c*[-1,1,1]).max(1)<.03)[0]; e_,n_=cKDTree(q[far]).query(q[b]*[-1,1,1],workers=-1); two=np.where(e_<.002,level(T(far[n_],torch.long)).max(0),-9.); tr=cKDTree(q[b]); d,j=tr.query(q[b],k=150,workers=-1); k_=np.exp(-(d/.0013)**2); s_=np.arange(0,len(b),max(1,len(b)//2500)); wide=cKDTree(q[b][s_]).query_ball_point(q[b][s_],.007); near_=cKDTree(q[b][s_]).query(q[b],workers=-1)[1]
+        for k,o in enumerate(obs):
+            top=np.delete(g,k,0).max(0); top=np.where(top>-5,top,two); e=np.where((top>-5)&(g[k]>-5),top-g[k],np.nan)
+            if np.isfinite(e).sum()<200: continue
+            es=e[s_]; md=np.array([np.median(v) if len(v:=es[n][np.isfinite(es[n])])>8 else 0. for n in wide]); e=np.nan_to_num(e-np.clip(md[near_],0,None)); h=np.clip((e-.30)/.15,0,1); h=(h[j]*k_).max(1); h=(h[j]*k_).sum(1)/k_.sum(1)*z*(top>-5); W=o[1].clone(); W[i]=W[i]*T(1-np.clip(h*1.3,0,1)); obs[k]=(o[0],W,*o[2:])
+    return obs
 def closed(p):
     """is the mouth shut in this photo? the lip points are close together, and there is no dark band between the lips, because the points alone miss a slightly open mouth"""
     L=p['L'][:,:2]; w=np.linalg.norm(L[61]-L[291]); lip=np.zeros(p['rgb'].shape[:2],np.uint8); cv2.fillPoly(lip,[cv2.convexHull(L[LIPS].astype(np.int32))],1); lu=cv2.GaussianBlur((p['rgb']/255.).astype(np.float32)**2.2,(0,0),.7).mean(-1)
@@ -57,6 +74,7 @@ def bake(m,r,ph,S=1024,use=None,verbose=True):
         else: k[a>0]=0; soft=cv2.GaussianBlur(cv2.distanceTransform(k,cv2.DIST_L2,3).clip(0,14)/14,(0,0),2)*k
         mk=samp(T(soft)[...,None],q)[:,0].clamp(0); im=T((p['rgb']/255.)**2.2); col=samp(im,q).clamp(1e-3)
         W_=vis*mk*cos.clamp(0)**3*min(1.,p['scale']**-1)**.7; obs.append((col,W_,N,i))
+    if on('lashes') and len(obs)>1: obs=no_lashes(m,obs,(m.P[m.F[t]]*w[...,None]).sum(1))
     # lighting: log colour = albedo(texel) + SH_photo(normal); solved in turns, SH kept smooth and zero-mean over photos
     A=None; La=[torch.zeros(9,3,device=dev) for _ in obs]
     for it in range(12):

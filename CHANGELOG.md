@@ -4,8 +4,10 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
-- Small network is now the method picked for you, Photo skin 4 stays as the full way without a network. Big network can still be picked (2026-12-25)
-- New models: both eyes look the same way. With Small network the eyelids also rest as open as in your photos, so faces no longer stare (2026-12-25)
+- Photo warnings no longer pop up. When a photo is too dark, small, one-sided or strangely coloured, the warning is written on that photo under Inputs, before you clone, and you can always go on (2026-12-25)
+- 1 method for new models: v5, the former Small network with better eyes, about 1 minute per model. Every model shows the version it was made with. Photo skin 1 to 4 and Big network are no longer offered, models made with them keep their label (2026-12-25)
+- New models: both eyes look the same way. The eyelids also rest as open as in your photos, so faces no longer stare (2026-12-25)
+- New models: no more dark speck beside the inner corner of the eye. It was the eyelashes of side photos, painted onto the nose (2026-12-25)
 - Build many models in 1 go: press Clone on as many as you like. Every row on the left shows what is done, what is being built, or its place, like "queue 2 of 10". If 1 doesn't work, the others go on (2026-12-25)
 - A finished model gets its pictures from the game by itself, as soon as you leave the mouse alone for a moment. Every Save in Customize final appearance still takes new ones (2026-12-25)
 - Cloning is faster: a new model takes about half as long as before, with the same result. While FaceLab is open it gets the next build ready, so that one starts at once (2026-12-25)
@@ -13,7 +15,6 @@ What the player notices, newest on top.
 - New models need 1 restart of the game again, and 1 is enough for a whole queue. Showing them at once gave everybody the same plain face shape until the next start, the models themselves were never damaged (2026-12-25)
 - The model lists are bigger and show the finished head beside the photo. After the first visit to Customize final appearance it is a picture from the game, with hair (2026-12-25)
 - Every model in the lists shows a small photo, the method that made it, the number of photos and the date. The first photo is shown, and under Inputs you can pick another one. It never goes into a shared file (2026-12-25)
-- 2 new methods to try, Small network and Big network: a network finds the shape of the head, so a model takes about 2 minutes instead of 5 to 6. They only show up when their network files are there, and there is no download for them yet (2026-12-25)
 - Share this model: puts a finished model into 1 file of about 1 MB. The photos and step pictures only go in if you tick them, without place and date (2026-12-24)
 - Import a model: shows the model, how it was made and by whom, then builds it from your own game in about 2 seconds. It needs no graphics card and no downloads, only 1 restart. If you already have it, you choose: keep both, or replace yours (2026-12-24)
 - Back up all: all models with their photos in 1 file. Import brings them back with their dates, and people in your campaigns keep their faces (2026-12-24)

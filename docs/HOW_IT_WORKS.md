@@ -1,6 +1,17 @@
+# How it works
+
+New models are made with **method v5**. Each step is what you see live on the Outputs page, with its pictures and seconds. Steps 1, 2 and 5 to 8 are those of "Photo skin 4" in the table below. Steps 3 and 4 are different:
+
+| step | in plain words | for engineers |
+|---|---|---|
+| 3 Shape of the head | A network that has practised on hundreds of thousands of random heads looks at all photos at once and says which head this is. It draws its guess, compares it with the photos, and corrects itself. | Our own network, trained only on random heads made from ICT-FaceKit shapes on the game mesh. Input per photo: normals and masks 128x128, 478 points, expression readings. Output: 100 identity numbers, 40 smooth bends, a camera and an expression per photo. 4 looks. |
+| 4 Laying the head on the photos | The shape stays as it is. Camera and expression of every photo are matched, so eyes, nose and mouth land in the right place. | Adam, camera and expression only. |
+
+It takes about 1 minute where Photo skin 4 took 2 to 4, and the player who judges our faces picked it. What changed in each version: `module/FaceLabClone/methods/pipe/VERSIONS.md`.
+
 # How "Photo skin 4" works
 
-The full method without a shape network. It is preselected in the app when the network of "Small network" isn't there. It has the same steps as "Photo skin 3", plus the changes listed in `module/FaceLabClone/methods/photo_skin_v4/NOTES.md`. Each step below is what you see live on the Outputs page, with its pictures and seconds. The numbers are the settings in `module/FaceLabClone/methods/photo_skin_v4`.
+An older method without a shape network, no longer offered. It has the same steps as "Photo skin 3", plus the changes listed in `module/FaceLabClone/methods/photo_skin_v4/NOTES.md`. The numbers are the settings in `module/FaceLabClone/methods/photo_skin_v4`.
 
 ![The 8 steps](steps.jpg)
 
@@ -26,7 +37,7 @@ They work on the finished file in a few seconds, without a graphics card. Each i
 | Forehead | the hair of the game is stiff and fits the game's own skull. Where it covers the head, a taller forehead goes back under it | `refine.py` |
 | Eyes | the iris slides on the eyeball until it sits in the lid opening as in the front photos | `refine.py` |
 
-Clean lids, forehead and eyes only run for methods that ask for them in `method.json`. So far that is Photo skin 4.
+Clean lids, forehead and eyes only run for methods that ask for them in `method.json`. So far that is Photo skin 4 and v5.
 
 ## What changed from "Photo skin 3" to "Photo skin 4"
 

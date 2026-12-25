@@ -59,6 +59,8 @@ namespace FaceLabClone
     public class Method
     {
         public string Id, Folder; public JObject Info; public bool Mine; public string Text(string k) => (string)Info[k] ?? ""; public string Name => Text("name") == "" ? Id : Text("name");
+        /// <summary>The name inside a sentence: "v5" reads as "method v5", every other name stays.</summary>
+        public static string Say(string name) => System.Text.RegularExpressions.Regex.IsMatch(name, @"^v\d") ? "method " + name : name;
         public List<string> Needs => (Info["needs"] as JArray)?.Select(x => (string)x).ToList() ?? new List<string>();
         /// <summary>"trial": true in method.json: can be picked, but isn't preselected.</summary>
         public bool Trial => (bool?)Info["trial"] ?? false;
@@ -68,6 +70,8 @@ namespace FaceLabClone
         public static int Preselected(List<Method> all) { var i = all.FindIndex(x => (bool?)x.Info["preselect"] ?? false); return Math.Max(0, i >= 0 ? i : all.FindIndex(x => !x.Trial)); }
         /// <summary>"only_with": a file in the downloads folder that FaceLab can't download (yet). Without it the method isn't listed.</summary>
         private bool There => Text("only_with") == "" || File.Exists(Path.Combine(Paths.Downloads, Text("only_with").Replace('/', '\\')));
+        /// <summary>"must_have": a file in the downloads folder the method can't do without. It stays listed, and MissingFile holds the full path when the file isn't there, "" otherwise.</summary>
+        public string MissingFile { get { var f = Text("must_have"); if (f == "") return ""; var p = Path.Combine(Paths.Downloads, f.Replace('/', '\\')); return File.Exists(p) ? "" : p; } }
         private static int Number(string folder) => int.TryParse(System.Text.RegularExpressions.Regex.Match(Path.GetFileName(folder), @"\d+").Value, out var n) ? n : 0;
         /// <summary>The app's own methods, the newest first, then the player's.</summary>
         public static List<Method> All()

@@ -1,10 +1,12 @@
-"""Photo skin 4, small network: like Photo skin 4, but the shape of the head comes from a network (netshape.py) and not from fitting step by step. Steps 1, 2 and 5 to 8 are the same."""
+"""The method for new models, v5 and later: photos to 1 head. The shape of the head comes from a network (netshape.py), the skin is painted from the photos. What changed in which version: VERSIONS.md"""
 import os,json,pickle,tempfile,xml.etree.ElementTree as ET
 SMALL,GOOD=55,120      # width of the face in pixels
 WHO,TAG,N='person','_c3',8
 def build(job):
     from PIL import Image,ImageOps; import torch,time
     if not torch.cuda.is_available(): raise job.Tell('This method needs an NVIDIA graphics card.')
+    import netshape
+    if not os.path.exists(os.path.join(job.downloads,netshape.FILE)): raise job.Tell('The network file '+netshape.FILE+' is missing in the downloads folder.')
     import normals as Nm; Nm.early()
     job.stage(1,N,'Finding the face','The face is cut out of every photo and 478 points are placed on the eyes, brows, nose, lips and jaw.','OpenCV YuNet finds all faces, SFace vectors pick the person who is in most photos. 512x512 crop, face = 60% of the side. MediaPipe Face Landmarker, median of 7 shifted and rescaled looks. MediaPipe selfie segmenter for skin, hair and clothes.')
     import photos as P,faces,cv2,numpy as np; fs=[]; os.makedirs(job.work+'/photos')

@@ -14,5 +14,6 @@
   "sface",
   "sapiens_normal_1b",
   "face_shapes"
- ]
+ ],
+ "hidden": true
 }

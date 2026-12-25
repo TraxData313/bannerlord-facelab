@@ -34,7 +34,7 @@ Only importing models that others shared? Then you need just the game: no specia
 The line at the bottom always says what comes next.
 
 1. **Downloads.** Press **Download everything**.
-2. **Photos to 3D.** Press **New model**, give it a name, add photos of 1 person and press **Clone her** or **Clone him**. It takes 2 to 4 minutes, more photos take longer. Under **Outputs** every step appears as soon as it is done.
+2. **Photos to 3D.** Press **New model**, give it a name, add photos of 1 person and press **Clone her** or **Clone him**. It takes about 1 minute, more photos take longer. Under **Outputs** every step appears as soon as it is done.
    Not happy? **Try again as a new model** copies the photos, so you can change them and build another one beside it.
 3. **Customize final appearance** opens the character screen of the game for hair, beard, body, height, age, voice and face. The clothes button switches to simple clothes that show the neck and the shape of the body. **Save** keeps all of it in the model, and **Back to** your model closes the screen.
    You can press it on many models: they wait in a queue, and every row on the left shows its place. The game reads new models only while it starts, so they need 1 restart, and 1 is enough for the whole queue: press **Restart the game now**, and FaceLab opens again on it.
@@ -42,7 +42,7 @@ The line at the bottom always says what comes next.
 
 ### Which photos work best
 
-FaceLab looks at your photos before it builds and warns about dark, small, one-sided or strangely coloured ones. You can go on anyway. The limits come from only 24 people, 1 of them with dark skin, so take them as a hint: `module/FaceLabClone/generator/check_photos.py`.
+FaceLab looks at your photos as soon as you add them. When 1 is dark, small, one-sided or strangely coloured, the warning is written on that photo under Inputs. It never stops you from cloning. The limits come from only 24 people, 1 of them with dark skin, so take them as a hint: `module/FaceLabClone/generator/check_photos.py`.
 
 - 5 to 8 real, sharp photos of 1 person: from the front, turned halfway to both sides, and from both sides. There is no upper limit, and fewer work too, but then more is guessed.
 - Different places and different light. Photos from 1 moment all share the same shadow. Hard shadows and shine can get painted into the skin.
@@ -81,8 +81,9 @@ The **Downloads** tab shows all of them with path and size, and can open or remo
 
 ## Known problems
 
-With **Photo skin 4**, the method that is picked for you as long as the network of **Small network** isn't there. Good places to start if you want to make it better:
+Good places to start if you want to make it better:
 
+- **The network file isn't in the downloads yet.** Without `networks/shape_small.pt` FaceLab can't build a model, and says so. It has to come with the downloads before the first release.
 - **Bad photos give bad heads.** Dark, small, blurry or few photos are the most common reason for a face that looks like somebody else.
 - **The mouth** can come out a little sad, with the corners pulled down.
 - **Stains in the skin.** Photos in different light vote on the skin colour, so most stains drop out. Strong light from 1 side, or the same shadow in every photo, can still leave some.

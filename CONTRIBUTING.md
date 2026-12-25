@@ -10,7 +10,7 @@ Ideas, failed photos and better methods are all welcome. Please don't post photo
 | | |
 |---|---|
 | `module/FaceLabClone` | what goes into the game's `Modules` folder |
-| `module/FaceLabClone/methods/photo_skin_v1`, `photo_skin_v2`, `photo_skin_v3`, `photo_skin_v4` | the first 4 methods. Please leave them as they are, so results stay comparable, and add a new folder |
+| `module/FaceLabClone/methods/photo_skin_v1`, `photo_skin_v2`, `photo_skin_v3`, `photo_skin_v4`, `photo_skin_v4_net_big` | older methods, no longer offered. Please leave them as they are, so results stay comparable, and add a new folder |
 | `src` | the C# part |
 | `tools/make_ui.py` | writes the screens (`GUI/Prefabs`, `GUI/Brushes`): change them here |
 | `tools/deploy.ps1` | copies the mod into the game, and never touches finished heads |

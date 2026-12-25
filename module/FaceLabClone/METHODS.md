@@ -1,12 +1,12 @@
 # Adding a method
 
-A method turns photos of 1 person into 1 head for the game. "Photo skin 1" is the first, and "Photo skin 4" is the newest and the preselected one. If you know a better way for any step, copy it, change that step, and compare.
+A method turns photos of 1 person into 1 head for the game. FaceLab comes with 1, called v5, in the folder `pipe`. Older ones are still in the folder, but not offered. If you know a better way for any step, copy it, change that step, and compare.
 
 ## Start
 
 1. Open `Documents\Mount and Blade II Bannerlord\FaceLab\methods` (button "Open my methods").
-2. Copy the folder `Modules\FaceLabClone\methods\photo_skin_v4` into it and give the copy a new name.
-3. Change `"name"` in its `method.json`. Open **Photos to 3D** again: your method is in the list, with "(yours)" behind it.
+2. Copy the folder `Modules\FaceLabClone\methods\pipe` into it and give the copy a new name.
+3. Change `"name"` in its `method.json`. Open **Photos to 3D** again: with more than 1 method there, arrows appear to pick one, and yours has "(yours)" behind it. In your copy, take `"preselect"` out, or it competes with the original.
 
 Every build keeps its method, notes, seconds and step pictures, so models made with different methods can be compared side by side.
 
@@ -26,6 +26,7 @@ Every build keeps its method, notes, seconds and step pictures, so models made w
 | `preselect` | `true`: this method is picked for the player. Without one, it is the newest that is no trial |
 | `hidden` | `true`: not offered for new models. Models made with it keep working and keep its name. Take the line out to bring it back |
 | `only_with` | a file in the downloads folder, for example `networks/my_network.pt`. The method is only listed when it is there. For networks that have no download yet |
+| `must_have` | like `only_with`, but the method stays listed and the app says which file is missing |
 | `downloads` | more files your method needs: a list of `{"id", "title", "what", "licence", "path", "size", "sha256", "url"}`. `path` must start with `networks/`, `url` with `https://`. They appear in the Downloads tab |
 
 `build.py` has 1 function, `build(job)`. It runs in its own Python 3.12 with PyTorch (CUDA 12.8), NumPy, SciPy, OpenCV, Pillow and MediaPipe. The exact list is `generator\requirements.txt`.
@@ -63,7 +64,7 @@ And what you call, so that people can watch:
 | `monsters.xml` | the `<Monster>` entries of that race |
 | `version.json` | `age`, `weight`, `build`, `voice`, `key` (the 128 digits of the game's face code) and `photos` |
 
-The easiest way is to keep steps 7 and 8 of "Photo skin 4" and hand them your own head shape (5 parts of the game's head mesh, same vertex order) and your own skin picture.
+The easiest way is to keep steps 5 to 8 of v5 and hand them your own head shape (5 parts of the game's head mesh, same vertex order) and your own skin picture.
 
 ## Helpers in `generator\lib`
 

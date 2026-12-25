@@ -50,7 +50,7 @@ def main(mdir,person,version,key):
         v=os.path.join(j.person,'versions',version)
         if os.path.exists(v): raise Tell(f'"{version}" exists already.')
         os.makedirs(os.path.dirname(v),exist_ok=True)
-        d=json.load(open(j.out+'/version.json',encoding='utf-8')); d.update(race=j.race,method=json.load(open(mdir+'/method.json',encoding='utf-8'))['name'],method_id=os.path.basename(mdir),notes=j.st['notes'],seconds=round(time.time()-j.t0),built=time.strftime('%Y-%m-%d %H:%M')); json.dump(d,open(j.out+'/version.json','w',encoding='utf-8'),indent=1,ensure_ascii=False)
+        d=json.load(open(j.out+'/version.json',encoding='utf-8')); d.update(race=j.race,method=(I:=json.load(open(mdir+'/method.json',encoding='utf-8')))['name'],method_version=str(I.get('version','')),method_id=os.path.basename(mdir),notes=j.st['notes'],seconds=round(time.time()-j.t0),built=time.strftime('%Y-%m-%d %H:%M')); json.dump(d,open(j.out+'/version.json','w',encoding='utf-8'),indent=1,ensure_ascii=False)
         j._close(); json.dump(j.stages,open(j.out+'/stages.json','w',encoding='utf-8'),indent=1,ensure_ascii=False)
         j.st['folder']=v; shutil.copytree(j.out,v+'.part',dirs_exist_ok=True)
         for i in range(40):      # a virus scanner may still be looking at the new files

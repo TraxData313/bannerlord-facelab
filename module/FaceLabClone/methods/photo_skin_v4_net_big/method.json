@@ -17,5 +17,6 @@
   "sapiens_normal_1b",
   "face_shapes"
  ],
- "only_with": "networks/shape_big.pt"
+ "only_with": "networks/shape_big.pt",
+ "hidden": true
 }

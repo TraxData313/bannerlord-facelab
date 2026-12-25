@@ -1,5 +1,5 @@
 """Looks at the photos of 1 person before a build and says in plain words what may go wrong: check_photos.py <person folder> <result.json>
-Runs on the processor alone, never on the graphics card. It only warns, the player decides. Result: {usable, warnings:[{kind, files, text}], photos:[measured values]}
+Runs on the processor alone, never on the graphics card. It only warns, the player decides. Result: {usable, warnings:[{kind, files, text}], photos:[measured values, and say: what to tell about this photo]}. A warning without files is about all photos together.
 
 Where the limits come from: 24 people with 89 photos, built with Photo skin 4 and judged by eye by 1 person (2026-12-24). The 5 weakest came
 from dark, coloured, small or few photos. Of the 11 sets of clean studio pictures 10 get no warning, and 1 hears that it has only 2 photos. That is little, so read the
@@ -42,6 +42,11 @@ def judge(o):
     return r
 WORDS=[('unreadable','{n} can\'t be opened as a picture.'),('noface','No face found in {n}. It will be skipped.'),('unclear','Several people in {n}, and not clear which one you mean. It will be skipped.'),('tiny','The face in {n} is too small. It will be skipped.'),
     ('dark','Too dark: {n}. The shadows get painted onto the skin.'),('colour','Strongly coloured light: {n}. The skin takes on that colour.'),('shadow','Half of the face in shadow: {n}. It can leave dark blotches.'),('small','Small face: {n}. The skin gets soft and blurry. At least '+str(SMALL)+' pixels wide is better.')]
+ALONE=dict(unreadable='this photo can\'t be opened, so it will be skipped.',noface='no face found in this photo, so it will be skipped.',unclear='several people are in this photo, and it is not clear which one you mean, so it will be skipped.',tiny='the face in this photo is too small, so it will be skipped.',
+    dark='this photo is too dark and may not work well. The shadows can get painted onto the skin.',colour='the light in this photo is strongly coloured. The skin can take on that colour.',shadow='half of the face is in shadow. That can leave dark blotches on the skin.',small='the face in this photo is small{w}. The skin can get soft and blurry, at least '+str(SMALL)+' pixels wide is better.')
+def say(kinds,o):
+    """the same for 1 photo, shown right at it"""
+    t=[ALONE[k].format(w=f' ({o["width"]} pixels wide)' if o else '') for k,_ in WORDS if k in kinds]; return ' '.join(x if i==0 else x[0].upper()+x[1:] for i,x in enumerate(t))
 def names(fs,total):
     if total>1 and len(fs)==total: return 'all photos' if total>2 else 'both photos'
     cut=[f if len(f)<=30 else f[:18]+'...'+f[-9:] for f in fs]; return ', '.join(cut[:2])+(f' and {len(cut)-2} more' if len(cut)>2 else '')
@@ -67,7 +72,7 @@ def look(person,work):
     for p in ph: o=measure(p); found[p['file'][:-4]]=(judge(o),o)
     for f in fs:
         if f[:-4] not in found: found[f[:-4]]=(['unclear' if f in P.UNCLEAR else 'noface'],None)
-    n,W=verdict({f:found[f] for f in names_},len(names_)); return dict(usable=n,warnings=W,photos=[dict(file=f,problems=k,**(o or {})) for f,(k,o) in found.items()])
+    n,W=verdict({f:found[f] for f in names_},len(names_)); return dict(usable=n,warnings=W,photos=[dict(file=f,problems=k,say=say(k,o),**(o or {})) for f,(k,o) in found.items()])
 if __name__=='__main__':
     sys.stdout.reconfigure(encoding='utf-8',errors='replace'); out=os.path.abspath(sys.argv[2]); r=look(os.path.abspath(sys.argv[1]),os.path.join(os.path.dirname(out),'photos'))
     with open(out+'.new','w',encoding='utf-8') as f: json.dump(r,f,ensure_ascii=False,indent=1)
