@@ -18,6 +18,6 @@ It only shows up in the app when `networks/shape_small.pt` lies in the downloads
 
 ## Before it can go to players
 
-- the eyes: with the networks some people stare, and a pale dot can show above the pupil
+- the eyes: the lids now rest as open as in the photos (switch `rest`), and each iris sits at the same place in its own eye. So far tried on few people
 - the network file needs an address and a checksum: then `downloads` in `method.json` replaces `only_with`
 - its licence: it is trained on readings of Meta Sapiens, which is for non-commercial use only

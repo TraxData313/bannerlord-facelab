@@ -15,7 +15,34 @@ def fair(Pu,Xu,F,Q,gap,reach=.0045,most=.0015):
         if len(j)<6: continue
         k=np.sqrt(np.exp(-(D[i,j]/reach)**2)); A=np.c_[np.ones(len(j)),(Pu[j]-Pu[v])/reach]; R=np.diag([0,.3,.3,.3]); c=np.linalg.lstsq(np.r_[A*k[:,None],R],np.r_[M[j]*k[:,None],np.zeros((4,3))],rcond=None)[0]; d[v]=(c[0]-M[v])*np.clip((.0035-gap[v])/.0025,0,1)
     a=np.linalg.norm(d,axis=1)[:,None]; return d*np.minimum(1,most/np.maximum(a,1e-9))
-def fix(m,X0,B,rounds=60):
+def rest(m,X0,r,ph,most=.35):
+    """how far each lid has to come down (part of a full blink) so that the head at rest looks out of its eyes as open as the person does in the photos. The shape from the network and the squint taken out of it leave them wider.
+    Per photo: opening on the photo / opening of the resting head seen by the same camera, so a turned head doesn't matter. Only photos that show the eye well and open. Never opens an eye"""
+    import fit as F; O={-1:((386,374),(385,380),(387,373),(263,362)),1:((159,145),(158,153),(160,144),(33,133))}; out={}; say=[]
+    op=lambda L,e:float(np.mean([np.linalg.norm(L[a]-L[b]) for a,b in e[:3]]))
+    wide=lambda L,e:float(np.linalg.norm(L[e[3][0]]-L[e[3][1]]))
+    b=m.h.parts['base']; P=b['P'].astype(float); mv={s:torch.as_tensor(b['frames'][CLOSE[s]].astype(float)-P,dtype=X0.dtype,device=X0.device) for s in(1,-1)}; R={1:[],-1:[]}; see=lambda X,c:F.project(m.lms(X),c,512,512)[0].detach().cpu().numpy()
+    for j,i in enumerate(r['use']):
+        c={k:v.to(X0.device) for k,v in r['cams'][j].items()}; L=ph[i]['L'][:,:2]; A=see(X0,c); both=[wide(L,O[s]) for s in(1,-1)]
+        for s,n in((-1,"Left"),(1,"Right")):      # the left eye of the person is at x<0
+            if ph[i]['bs'].get('eyeBlink'+n,0)<.3 and wide(L,O[s])>.6*max(both): R[s].append((op(L,O[s])/wide(L,O[s])/(op(A,O[s])/wide(A,O[s])),c))
+    al=[x[0] for s in R for x in R[s]]
+    if not al: return {1:0.,-1:0.},['no photo shows the eyes well, lids left as they are']
+    for s in(1,-1):
+        g=float(np.median([x[0] for x in R[s]] or al)); g=.5*g+.5*float(np.median(al)); c=(R[s] or R[-s])[0][1]; a0=op(see(X0,c),O[s]); lo,hi=0.,most      # half its own, half both eyes: a face squints with 1 eye by chance
+        if g<1:
+            for _ in range(12): t=(lo+hi)/2; lo,hi=(t,hi) if op(see(X0+t*mv[s],c),O[s])/a0>g else (lo,t)
+        out[s]=(lo+hi)/2 if g<1 else 0.; say.append(f'{g:.0%} as open, blink {out[s]:.0%}')
+    return out,say
+def fix(m,X0,B,rounds=60,down=None):
+    """down: {1:part,-1:part} of a blink the lids rest lower (see rest)"""
+    if not down or not any(down.values()): return fix_(m,X0,B,rounds)
+    global HAVE; b=m.h.parts['base']; P=b['P'].astype(float); low=sum(down[s]*(b['frames'][CLOSE[s]].astype(float)-P) for s in(1,-1)); HAVE=down
+    try: X,d1,say,mv=fix_(m,X0+torch.as_tensor(low,dtype=X0.dtype,device=X0.device),B,rounds)
+    finally: HAVE={}
+    return X,d1-low,say,mv      # the closed frame of the game adds a full blink: take off what is there already
+HAVE={}
+def fix_(m,X0,B,rounds=60):
     """lids of Photo skin 3. Switch corner: only where 1 point of the outer half of a lid clearly sticks out of the line of its neighbours, the even lid line is used around it. Every other eye stays exactly as it is"""
     if not on('corner'): return solve(m,X0,B,rounds,False)
     A,a1,say,mv=solve(m,X0,B,rounds,False); C,c1,say2,_=solve(m,X0,B,rounds,True); b=m.h.parts['base']; inv=np.asarray(m.inv); n=inv.max()+1; first=np.zeros(n,int); first[inv]=np.arange(len(inv)); P=b['P'][first].astype(float); F=np.unique(inv[b['F']],axis=0); F=F[(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2])]; E0=m.h.parts['eye']['P'].astype(float); X=A.detach().cpu().numpy().astype(float)[first]; w=np.zeros(n)
@@ -33,7 +60,7 @@ def solve(m,X0,B,rounds,line):
     """X0 skin, B eyeballs -> (skin at rest, extra for the closed frame), and how deep the ball was in mm (before, after)"""
     b=m.h.parts['base']; P=b['P'].astype(float); inv=np.asarray(m.inv); n=inv.max()+1; first=np.zeros(n,int); first[inv]=np.arange(len(inv)); F=np.unique(inv[b['F']],axis=0); F=F[(F[:,0]!=F[:,1])&(F[:,1]!=F[:,2])&(F[:,0]!=F[:,2])]; Pu=P[first]; Xu=X0.detach().cpu().numpy().astype(float)[first]; E0=m.h.parts['eye']['P'].astype(float); d0=np.zeros((n,3)); d1=np.zeros((n,3)); say=[]
     for sg in(1,-1):
-        k=E0[:,0]*sg>0; Q=E0[k]; fr=Q[:,1]>np.quantile(Q[:,1],.35); G,O=Ball(Q,fr),Ball(B[k],fr); mv=b['frames'][CLOSE[sg]][first].astype(float)-Pu; near=(cKDTree(Q).query(Pu)[0]<.007)&(Pu[:,0]*sg>0); T_=F[near[F].any(1)]; S=lambda V:(V[T_][:,None]*_b[None,:,:,None]).sum(2).reshape(-1,3)
+        k=E0[:,0]*sg>0; Q=E0[k]; fr=Q[:,1]>np.quantile(Q[:,1],.35); G,O=Ball(Q,fr),Ball(B[k],fr); mv=(b['frames'][CLOSE[sg]][first].astype(float)-Pu)*(1-HAVE.get(sg,0.)); near=(cKDTree(Q).query(Pu)[0]<.007)&(Pu[:,0]*sg>0); T_=F[near[F].any(1)]; S=lambda V:(V[T_][:,None]*_b[None,:,:,None]).sum(2).reshape(-1,3)
         need=[]
         for x in STEPS: g,u=G.out(S(Pu+x*mv)); need.append(np.where((g>.00005)&(u[:,1]>.12),np.minimum(g,GAP),-9.))
         # line: the edge of the lid lies as deep on the ball as on the game's own head, in and out, so it runs in 1 even line and no gap opens in the eye corner

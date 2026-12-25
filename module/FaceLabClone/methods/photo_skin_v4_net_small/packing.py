@@ -5,7 +5,9 @@ from switches import on
 def pack(work,out,who,tag,sex,race,n,u8,bump):
     """returns (skin shape as packed, eyeballs, what was done to the lids)"""
     r=dict(pickle.load(open(work+f'/fit_{who}{tag}.pkl','rb'))); m=F.Model(sex); X0=r['X0'].to(F.dev); ball=np.asarray(m.eyes(X0)); say=None; d1=None
-    if on('lids'): X0,d1,say,_=eyelids.fix(m,X0,ball)
+    down=None
+    if on('rest'): down,w=eyelids.rest(m,X0,r,pickle.load(open(work+f'/photosN_{who}.pkl','rb'))[1]); print('lids at rest, left and right:',', '.join(w))
+    if on('lids'): X0,d1,say,_=eyelids.fix(m,X0,ball,down=down)
     D=json.load(open(os.path.join(os.path.dirname(B.__file__),'default_face.json')))[sex]; r['X0']=X0.cpu(); pickle.dump(r,open(work+f'/fit_{who}{tag}p.pkl','wb')); seat=F.Model.eyes; F.Model.eyes=lambda s,X:ball
     try:
         # in the head, frames 60 to 62 are the gaze (right, left, up), not the body sliders: nothing to take out

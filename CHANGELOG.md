@@ -5,6 +5,7 @@ What the player notices, newest on top.
 ## [Unreleased]
 
 - Small network is now the method picked for you, Photo skin 4 stays as the full way without a network. Big network is no longer offered, models made with it stay as they are (2026-12-25)
+- New models: both eyes look the same way. With Small network the eyelids also rest as open as in your photos, so faces no longer stare (2026-12-25)
 - Build many models in 1 go: press Clone on as many as you like. Every row on the left shows what is done, what is being built, or its place, like "queue 2 of 10". If 1 doesn't work, the others go on (2026-12-25)
 - A finished model gets its pictures from the game by itself, as soon as you leave the mouse alone for a moment. Every Save in Customize final appearance still takes new ones (2026-12-25)
 - Cloning is faster: a new model takes about half as long as before, with the same result. While FaceLab is open it gets the next build ready, so that one starts at once (2026-12-25)

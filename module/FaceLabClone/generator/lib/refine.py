@@ -57,16 +57,25 @@ def spread(P,o,Q):
     from scipy.spatial import cKDTree; d,i=cKDTree(P).query(Q,k=3); w=1/(d+1e-6)**2; x=(o[i]*w[...,None]).sum(1)/w.sum(1)[:,None]; x[(d[:,0]>.012)|(np.linalg.norm(x,axis=1)<2e-5)]=0; return x
 # ---------- eyes
 STD,LOW,HIGH=.58,.52,.66        # iris centre in the opening (0 lower lid, 1 upper lid): without a front photo, and the limits
+SIDE=2.                         # mm an iris may go sideways
 KNEE,SOFT=.21,.22               # beyond KNEE the eye picture runs slower, so its red outer half stays out of sight
 N,STEP=300,.00014
-def photo_height(files):
-    """(height, how many front photos)"""
+def points(files):
+    """(name, 478 points) of the person in every photo: the ones this build has found, because it knows who is meant when a photo shows several people. Else read from the photos"""
+    w=os.environ.get('FACELAB_WORK'); k=glob.glob(os.path.join(glob.escape(w),'photosN_*.pkl')) if w else []
+    if len(k)==1:
+        import pickle; return [(p['file'],p['L'][:,:2]/p['scale']) for p in pickle.load(open(k[0],'rb'))[1]]
     import fl; from PIL import Image,ImageOps; o=[]
     for f in files:
         try: r=fl.landmarks(np.array(ImageOps.exif_transpose(Image.open(f)).convert('RGB')),1400)
         except Exception: r=None
-        if r is None: continue
-        L=r[0][:,:2]; a,b=np.linalg.norm(L[1]-L[33]),np.linalg.norm(L[1]-L[263])
+        if r is not None: o.append((f,r[0][:,:2]))
+    return o
+def photo_height(files):
+    """(height, how many front photos)"""
+    o=[]
+    for f,L in points(files):
+        a,b=np.linalg.norm(L[1]-L[33]),np.linalg.norm(L[1]-L[263])
         if abs(a-b)/(a+b)>.12: continue            # head turned aside
         up=(L[10]-L[152])/np.linalg.norm(L[10]-L[152])
         for ic,ring,U,D in((468,(469,471),(160,159,158),(144,145,153)),(473,(474,476),(385,386,387),(373,374,380))): u=(L[list(U)].mean(0)-L[ic])@up; l=(L[ic]-L[list(D)].mean(0))@up; o.append((l/(u+l),min(np.linalg.norm(L[ring[0]]-L[ring[1]]),60.),f)) if u+l>4 else None
@@ -82,25 +91,28 @@ class View:
             D,a,t,w=lay(X,Fe); s.o.append((a,t,w,((D>lay(B,Fb)[0])&(D>-8)).reshape(N,N)))
     def see(s,uv):
         for a,t,w,v in s.o: r=np.full(N*N,9.); r[a]=np.linalg.norm((uv[s.F[t]]*w[...,None]).sum(1)-.5,axis=1); yield r.reshape(N,N),v
-    def height(s,uv):
+    def place(s,uv):
+        """per eye (x>0 first): iris centre across (0 inner, 1 outer corner) and up (0 lower, 1 upper lid), width and height of the opening in mm"""
         o=[]
-        for r,v in s.see(uv):
-            y,x=np.where(r<.07)
-            if not len(y): continue
-            cx=int(x.mean()); z=np.where(v[:,cx-3:cx+4].mean(1)>.5)[0]
-            if len(z): o.append((z.max()-y.mean())/(z.max()-z.min()+1))
-        return float(np.mean(o))
-def slide(X,E,uv0,mm):
-    """picture places of the eyeball with the iris mm lower. uv0: as the game has them"""
+        for (r,v),sg in zip(s.see(uv),(1,-1)):
+            y,x=np.where(r<.07); cx,cy=x.mean(),y.mean(); xs=np.where(v.sum(0)>8)[0]; t=(cx-xs.min())/np.ptp(xs); z=np.where(v[:,int(cx)-3:int(cx)+4].mean(1)>.5)[0]
+            o.append((t if sg>0 else 1-t,(z.max()-cy)/(np.ptp(z)+1),np.ptp(xs)*STEP*1000,(np.ptp(z)+1)*STEP*1000))
+        return o
+def slide(X,E,uv0,mv):
+    """picture places of the eyeball with the iris moved. mv: per eye (x>0 first) mm to +x and mm lower. uv0: as the game has them"""
     u=uv0-.5; Y=X[E['V']['pi'].astype(int)]*1000; o=u.copy()
-    for sg in(1,-1): k=Y[:,0]*sg>0; q=np.linalg.norm(u[k],axis=1)<.2; J=np.linalg.lstsq(np.c_[Y[k][q][:,[0,2]],np.ones(q.sum())],u[k][q],rcond=None)[0]; o[k]=u[k]+mm*J[1]
+    for sg,(dx,dn) in zip((1,-1),mv): k=Y[:,0]*sg>0; q=np.linalg.norm(u[k],axis=1)<.2; J=np.linalg.lstsq(np.c_[Y[k][q][:,[0,2]],np.ones(q.sum())],u[k][q],rcond=None)[0]; o[k]=u[k]-dx*J[0]+dn*J[1]
     r=np.linalg.norm(o,axis=1); return .5+o*(np.where(r>KNEE,KNEE+(r-KNEE)*SOFT,r)/np.maximum(r,1e-9))[:,None]
 def eyes(Ee,Eb,sex,ver,files):
-    """new picture places of the eyeball, and what was done in words. Never slides up"""
-    h=head(sex); w=weights(h,ver); X,B=shown(Ee,w),shown(Eb,w); uv0=[p['E'] for p in h.parts.values() if p['tags']==['face_eye_mesh']][0]['V']['uv0'].astype(float); V=View(X,Ee,B,Eb); now=V.height(Ee['V']['uv0'].astype(float)); goal,n=photo_height(files); lo,hi=0.,8.
-    for _ in range(12): m=(lo+hi)/2; lo,hi=(m,hi) if V.height(slide(X,Ee,uv0,m))>goal else (lo,m)
-    if m<.05: return None,f'eyes already right ({now:.0%})'
-    uv=slide(X,Ee,uv0,m); red=max(r[v].max() for r,v in V.see(uv)); return uv,f'iris {m:.1f} mm lower: from {now:.0%} to {V.height(uv):.0%} of the opening, goal {goal:.0%} from {n} front photo(s), picture edge {red:.2f}'
+    """new picture places of the eyeball, and what was done in words. Each iris goes to the same place in its own lid opening: the height from the photos, and across the middle between both eyes.
+    Every ball is seated in its own lids, so 1 iris can sit high and the other low, and the eyes seem to look different ways. That is why each eye has its own way to go"""
+    h=head(sex); w=weights(h,ver); X,B=shown(Ee,w),shown(Eb,w); uv0=[p['E'] for p in h.parts.values() if p['tags']==['face_eye_mesh']][0]['V']['uv0'].astype(float); V=View(X,Ee,B,Eb); was=V.place(Ee['V']['uv0'].astype(float)); goal,n=photo_height(files); mv=np.zeros((2,2)); at=V.place(uv0)
+    side=float(np.mean([p[0] for p in at]))
+    for _ in range(12):
+        for j,(sg,p) in enumerate(zip((1,-1),at)): mv[j]+=.9*np.array([sg*(side-p[0])*p[2],(p[1]-goal)*p[3]])
+        mv[:,0]=np.clip(mv[:,0],-SIDE,SIDE); mv[:,1]=np.clip(mv[:,1],-2,8); uv=slide(X,Ee,uv0,mv); at=V.place(uv)
+    red=max(r[v].max() for r,v in V.see(uv)); f=lambda o:' and '.join(f'{p[1]:.0%}' for p in o)
+    return uv,f'iris, right and left eye: {mv[0,1]:.1f} and {mv[1,1]:.1f} mm lower, from {f(was)} to {f(at)} of the opening, goal {goal:.0%} from {n} front photo(s), {mv[0,0]:+.1f} and {mv[1,0]:+.1f} mm sideways, picture edge {red:.2f}'
 # ---------- the file
 def blob(e): return bytes(tpac.lz4_decompress(e['stored'],e['raw'])) if e['st']<e['raw'] else e['stored']
 def mesh(I): return [r for r in I if HX(r['type'])==MESH and r['name'].endswith(('_head_f','_head_m'))][0]
