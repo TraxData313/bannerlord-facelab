@@ -19,7 +19,8 @@ namespace FaceLabClone
         /// <summary>How many there should be for women, and as many for men. The variable is for tests.</summary>
         internal static int Each => int.TryParse(Environment.GetEnvironmentVariable("FACELAB_PLACES"), out var n) ? n : Paths.Places < 0 ? Usual : Math.Min(Paths.Places, Choices[Choices.Length - 1]);
         internal static readonly object Lock = new object(); internal static string Version = "";
-        internal static string Cost(int each) => each == 0 ? "Every new model then needs 1 restart." : $"This takes about {each * 22} MB on the disk.";
+        // measured on a laptop with 48 models, where the game took 42 s to its main menu without places: 4 to 5 starts for 5, 10 and 20 each, 2 for 30 and 50
+        internal static string Cost(int each) { if (each == 0) return "Every new model then needs 1 restart."; var (s, gb) = each <= 5 ? (2, "0.3") : each <= 10 ? (4, "0.6") : each <= 20 ? (10, "1.1") : each <= 30 ? (18, "1.7") : (25, "2.8"); return $"Takes about {each * 22} MB on the disk and {gb} GB of memory, and the game starts about {s} seconds later."; }
         internal class Place { public string Race; public bool Female; }
         private static List<Place> _free; private static JObject _filled; private static readonly HashSet<string> _taken = new HashSet<string>(); private static volatile bool _busy;
         private static string Dir => Path.Combine(Paths.Module, "ModuleData", "places"); private static string List => Path.Combine(Dir, "places.json"); internal static string Lists(string race, string what) => Path.Combine(Dir, race + "." + what + ".xml"); private static string Pack(string race) => Path.Combine(Installer.Packs, race + ".tpac");

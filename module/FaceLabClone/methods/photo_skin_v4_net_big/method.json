@@ -6,7 +6,7 @@
  "short": "Skin of Photo skin 4. A big network, trained longer, finds the shape, in seconds.",
  "photos": "1 photo or more, best 5 to 8 from different angles and in different light, hair away from the face",
  "makes": "a head of its own shape, skin colour and bumps, eyebrows, an automatic look",
- "time": "about 2 minutes",
+ "time": "about 1 minute",
  "refine": true,
  "lids": true,
  "needs": [
