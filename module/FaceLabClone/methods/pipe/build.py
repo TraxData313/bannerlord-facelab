@@ -6,7 +6,7 @@ def build(job):
     from PIL import Image,ImageOps; import torch,time
     if not torch.cuda.is_available(): raise job.Tell('This method needs an NVIDIA graphics card.')
     import netshape
-    if not os.path.exists(os.path.join(job.downloads,netshape.FILE)): raise job.Tell('The network file '+netshape.FILE+' is missing in the downloads folder.')
+    if not os.path.exists(netshape.where(job.downloads)): raise job.Tell('The network file '+os.path.basename(netshape.FILE)+' is missing. It comes with FaceLab, so please install the mod again.')
     import normals as Nm; Nm.early()
     job.stage(1,N,'Finding the face','The face is cut out of every photo and 478 points are placed on the eyes, brows, nose, lips and jaw.','OpenCV YuNet finds all faces, SFace vectors pick the person who is in most photos. 512x512 crop, face = 60% of the side. MediaPipe Face Landmarker, median of 7 shifted and rescaled looks. MediaPipe selfie segmenter for skin, hair and clothes.','YuNet, SFace, MediaPipe Face Landmarker')
     import photos as P,faces,cv2,numpy as np; fs=[]; os.makedirs(job.work+'/photos')

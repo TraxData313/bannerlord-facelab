@@ -2,10 +2,12 @@
 import os,torch; import torch.nn.functional as TF; from heads import *; from net import Net; from scipy.spatial.transform import Rotation
 FILE='networks/shape_small.pt'      # the big one sets its own, see photo_skin_v4_net_big
 _kept={}
+def where(downloads):
+    """ours comes with the mod, in this folder. Others lie in the downloads"""
+    f=os.path.join(os.path.dirname(os.path.abspath(__file__)),os.path.basename(FILE)); return f if os.path.exists(f) else os.path.join(downloads,FILE)
 def load(downloads):
     if FILE in _kept: return _kept.pop(FILE)
-    f=os.path.join(os.path.dirname(os.path.abspath(__file__)),os.path.basename(FILE)); f=f if os.path.exists(f) else os.path.join(downloads,FILE)      # ours comes with the mod, in this folder
-    z=torch.load(f,map_location=dev,weights_only=True); A=z['A']; n=Net(A['d'],A['depth'],A['iters']).to(dev); n.load_state_dict(z['net']); n.eval(); n.R=A['R']; n.info=z.get('info',''); return n
+    z=torch.load(where(downloads),map_location=dev,weights_only=True); A=z['A']; n=Net(A['d'],A['depth'],A['iters']).to(dev); n.load_state_dict(z['net']); n.eval(); n.R=A['R']; n.info=z.get('info',''); return n
 def guess(net,h,ph):
     """photos after step 2 -> shape numbers, a camera and an expression for each photo, and the shape after every look"""
     o=photo(ph,net.R,h.exn); V=len(ph)
