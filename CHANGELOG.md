@@ -7,6 +7,7 @@ What the player notices, newest on top.
 - 1 simple screen without tabs. Small buttons open your characters folder, the downloaded models and the How it works page (2026-12-25)
 - The first time, a Download button on that screen gets what method v5 needs, with a progress bar. If something is deleted later, the button comes back (2026-12-25)
 - Inputs, Making of and Outputs replace the list of 8 steps. While a model is built, 1 line says what is happening, and every picture names the technique behind it (2026-12-25)
+- "Try again as a new model" is gone. For another try, press New model and add the photos again (2026-12-25)
 - Put a backed-up character folder back into the characters folder, and it shows up by itself, ready after 1 restart. A damaged or misplaced folder gets a plain message (2026-12-25)
 - Photo warnings no longer pop up. When a photo is too dark, small, one-sided or strangely coloured, the warning is written on that photo under Inputs, before you clone, and you can always go on (2026-12-25)
 - 1 method for new models: v5, the former Small network with better eyes, about 1 minute per model. Every model shows the version it was made with. Photo skin 1 to 4 and Big network are no longer offered, models made with them keep their label (2026-12-25)

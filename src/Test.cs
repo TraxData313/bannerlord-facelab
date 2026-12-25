@@ -129,7 +129,6 @@ namespace FaceLabClone
                 case "h.new": h.New(string.Join(" ", a.Skip(2)), a[1] == "female"); Log("new: " + h.Said); return;
                 case "h.add": h.Added(Directory.GetFiles(rest), Face.All().First(x => x.Name == h.FaceName)); Log("add: " + h.Said); _need = 1.5f; return;
                 case "h.select": Log("select " + rest + " " + h.Select(rest)); _need = 1; return;
-                case "h.again": h.Again(Face.All().First(x => x.Name == h.FaceName), rest); Log("again: " + h.FaceName + " " + h.Said); _need = 1; return;
                 case "h.delete": h.Delete(Face.All().First(x => x.Name == h.FaceName)); Log("delete: " + h.Said); _need = 1; return;
                 case "h.share": h.ShareTo(rest); _need = 1; return;
                 case "h.backup": h.BackupTo(rest); _need = 1; return;

@@ -92,7 +92,6 @@ namespace FaceLabClone
         /// <summary>A free name for another try: Alba, Alba v2, Alba v3.</summary>
         public string NextName() { var m = System.Text.RegularExpressions.Regex.Match(Name, @"^(.*?)(?: v(\d{1,4}))?$"); var n = m.Groups[2].Success ? int.Parse(m.Groups[2].Value) + 1 : 2; var all = new HashSet<string>(All().Where(x => x.Female == Female).Select(x => x.Name), StringComparer.OrdinalIgnoreCase); while (all.Contains($"{m.Groups[1].Value} v{n}")) n++; return $"{m.Groups[1].Value} v{n}"; }
         /// <summary>A new model with the same photos and no head yet.</summary>
-        public Face Again(string name) { var f = Create(name, Female); foreach (var p in Photos()) File.Copy(p, Path.Combine(f.Inputs, Path.GetFileName(p))); if (Cover() != "") f.SetCover(Cover()); return f; }
 
         /// <summary>Newest first, then by name.</summary>
         public static List<Face> All()
@@ -136,7 +135,7 @@ namespace FaceLabClone
             var r = new List<Head>(); foreach (var g in Face.All().OrderBy(x => x.Folder, StringComparer.OrdinalIgnoreCase).Select(x => x.Head()).Where(x => x != null).GroupBy(x => x.Race))
             {
                 var pack = new FileInfo(Path.Combine(Packs, g.Key + ".tpac")); FileInfo f(Head h) => new FileInfo(Path.Combine(h.Folder, "head.tpac")); var one = g.FirstOrDefault(h => pack.Exists && Same(f(h), pack)) ?? g.First(); r.Add(one);
-                foreach (var h in g) if (h != one && f(h).Length != f(one).Length) Bad[h.Folder] = $"{h.Of.Name} has the same id as {one.Of.Name}, but another head. The game can only have 1 of them. Move the folder of 1 of them somewhere else, or press Try again as a new model.";
+                foreach (var h in g) if (h != one && f(h).Length != f(one).Length) Bad[h.Folder] = $"{h.Of.Name} has the same id as {one.Of.Name}, but another head. The game can only have 1 of them. Move the folder of 1 of them somewhere else.";
             }
             return r;
         }

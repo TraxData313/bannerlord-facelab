@@ -58,7 +58,7 @@ right=panel(558,'*',[f'<ListPanel DataSource="{{Pages}}" WidthSizePolicy="Stretc
         col('*','c',[button('Customize final appearance','ExecuteSee',506,54,24,b='FaceLab.Main',MarginTop=10),text('@TouchState',18,b='FaceLab.SmallText',MarginTop=6),
             text('To meet this character in the game: in a campaign, open anybody in the encyclopedia (N), also yourself, and press FaceLab on their page.',18,b='FaceLab.SmallText',MarginTop=6)],IsVisible='@CanSee'),
         button('Share this model','ExecuteShare',506,46,20,on='@CanShare',MarginTop=12),
-        text('Not happy with it? Try again with other photos. This model stays as it is.',18,b='FaceLab.SmallText',MarginTop=14),button('Try again as a new model','ExecuteAgain',506,46,20,MarginTop=6),text('@Notes',18,MarginTop=12)],IsVisible='@HasHead'),
+        text('@Notes',18,MarginTop=12)],IsVisible='@HasHead'),
     row('*',42,[button('Rename','ExecuteRename',165,42,18),button('Delete','ExecuteDelete',165,42,18,on='@NotBuilding',MarginLeft=5),button('Open the folder','ExecuteOpenFace',166,42,18,MarginLeft=5)],MarginTop=22,MarginBottom=10)],MarginLeft=22,MarginRight=8,MarginTop=176,MarginBottom=18)],MarginLeft=1322,IsVisible='@IsPhotosFace')
 # ---- the photo guide, over the middle and the right. Its pictures are of Neya, who is not a real person. The prompts come from docs/PHOTO_PROMPT.md
 PROMPT=3      # the version shown in the guide
