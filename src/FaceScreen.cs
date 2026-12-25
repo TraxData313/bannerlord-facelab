@@ -33,6 +33,19 @@ namespace FaceLabClone
         /// <summary>Opens a model from the main menu. fresh: with the look the method made, without what was changed here.</summary>
         internal static void Show(Model m, bool fresh = false) { if (m == null) return; _want = m; _fresh = fresh; _session = true; _map = _end = false; if (Game.Current == null) MBGameManager.StartNewGame(new CustomGameManager()); }
 
+        /// <summary>Takes the pictures of finished models that have none yet, 1 after the other, and comes back to the same page. A key or a mouse button stops it after the current one.</summary>
+        internal static void TakePictures() { var m = PictureNext(); if (m == null) return; _back = HomeScreen.Person; _auto = true; _took = new List<string>(); Try(m); }
+        private static List<string> _took; private static void Try(Model m) { _tries.TryGetValue(m.Folder, out var n); _tries[m.Folder] = n + 1; _took.Add(m.Label); Show(m); }
+        private static bool _auto; private static string _back; private static readonly Dictionary<string, int> _tries = new Dictionary<string, int>();
+        internal static bool TakingPictures => _auto;
+        /// <summary>The next model without a picture from the game. One that failed twice is left alone.</summary>
+        internal static Model PictureNext() => Models.All.FirstOrDefault(m => (!_tries.TryGetValue(m.Folder, out var n) || n < 2) && !Snap.Files.Take(1).Concat(new[] { "picture.jpg" /* came with a shared model */ }).Any(x => System.IO.File.Exists(System.IO.Path.Combine(m.Folder, x))));
+        private static void Auto()
+        {
+            if (Snap.Running || _ready == null || _ready != View) return; 
+            Snap.Start(View, Shown.Folder, () => { var next = Idle.Seconds < 2 ? null : PictureNext(); if (next != null) Try(next); else Close(); }, true);
+        }
+
         /// <summary>FaceLab from the main menu, with the game's characters and clothes loaded.</summary>
         internal static bool Loaded => _session && Game.Current != null; private static bool _end;
         /// <summary>Loads them. FaceLab opens again by itself, at the same model.</summary>
@@ -107,14 +120,14 @@ namespace FaceLabClone
             if (Game.Current == null) { Wake(); return; } PutBack(); Snap.Tick();
             if (_map) { if (Open) Prepare(); else { _map = false; _ready = null; Wake(); if (!(ScreenManager.TopScreen is SandBox.View.Map.MapScreen)) LoadingWindow.DisableGlobalLoadingWindow(); /* the inventory would keep the loading picture forever */ var a = _after; _after = null; a?.Invoke(); } return; }
             if (!_session) return;
-            if (Open) { if (_want != null) { ScreenManager.PopScreen(); return; } Prepare(); return; }
+            if (Open) { if (_want != null) { ScreenManager.PopScreen(); return; } Prepare(); if (_auto) Auto(); return; }
             if (ScreenManager.TopScreen is HomeScreen) { if (_want != null || _end) ScreenManager.PopScreen(); return; }
             if (!(ScreenManager.TopScreen is CustomBattleScreen)) return;
             if (_end) { _end = _session = false; Game.Current.GameStateManager.PopState(); return; }
             var m = _want; _want = null; BasicCharacterObject c = null;
             if (m != null && Models.Values(m, out var p, _fresh)) { c = Models.Character(m, Game.Current.ObjectManager.GetObject<BasicCharacterObject>("model_" + m.Race), Models.Grown(p), Pressed); if (c == null) HomeScreen.Say = m.Label + " can't be shown. Restart the game and try again."; }
             if (c != null) { Shown = m; Whom = null; _changed = _fresh && m.Look != null; HomeScreen.Person = m.Id; ScreenManager.PushScreen(ViewCreator.CreateMBFaceGeneratorScreen(c)); }
-            else { HomeScreen.OpenTab = "1"; ScreenManager.PushScreen(new HomeScreen()); LoadingWindow.DisableGlobalLoadingWindow(); /* Custom Battle would only do it once it is on top for a while */ }
+            else { if (_auto) { _auto = false; HomeScreen.Person = _back; HomeScreen.Say = (_took.Count == 1 ? _took[0] + " is" : $"{_took.Count} models are") + " finished, with pictures from the game."; } HomeScreen.OpenTab = "1"; ScreenManager.PushScreen(new HomeScreen()); LoadingWindow.DisableGlobalLoadingWindow(); /* Custom Battle would only do it once it is on top for a while */ }
         }
 
         // real people: always clothed here, without weapons and helmet (it would hide the hair), never younger than MinAge (below that the game swaps in its own child heads)
@@ -166,10 +179,10 @@ namespace FaceLabClone
         internal void Go(Model m) { IsOpen = false; if (m.Id != Now.Id) FaceScreen.Ask(() => FaceScreen.Show(Models.Find(m.Id))); }
         [DataSourceProperty] public string BackText => "<   Back to " + Now.Label; public void ExecuteBack() => FaceScreen.Leave();
         public void ExecuteFresh() => InformationManager.ShowInquiry(new InquiryData("Go back to the first appearance?", $"{Now.Label} is shown again the way it came out of the photos. It is only kept when you press Save.", true, true, "Show it", "Cancel", () => FaceScreen.Show(Now, true), null));
-        public void ExecuteCopy() => InformationManager.ShowTextInquiry(new TextInquiryData("Save as a copy", $"A new model with the same photos, the same head and what you see now. {Now.Label} stays as it was last saved.", true, true, "Save the copy", "Cancel", Copy, null, false, s => Tuple.Create(Face.NameProblem(s, Now.Female) == null, Face.NameProblem(s, Now.Female) ?? ""), "", Now.Face.NextName()));
+        public void ExecuteCopy() => InformationManager.ShowTextInquiry(new TextInquiryData("Save as a copy", $"A new model with the same photos, the same head and what you see now. {Now.Label} stays as it was last saved.", true, true, "Save the copy", "Cancel", Copy, null, false, s => Tuple.Create(Face.NameProblem(s) == null, Face.NameProblem(s) ?? ""), "", Now.Face.NextName()));
         internal void Copy(string s)
         {
-            var v = FaceScreen.View; if (v == null || Face.NameProblem(s, Now.Female) != null) return;
+            var v = FaceScreen.View; if (v == null || Face.NameProblem(s) != null) return;
             try { var f = Models.Copy(Now, s, FaceScreen.Current(v)); Models.Load(); FaceScreen.Show(Models.Find(f.Folder)); } catch (Exception e) { Said = "Not copied: " + e.Message; }
         }
     }

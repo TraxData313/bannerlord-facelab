@@ -342,21 +342,27 @@
                                         </ListPanel>
                                       </Children>
                                     </ListPanel>
-                                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="42" DoNotAcceptEvents="true" StackLayout.LayoutMethod="HorizontalLeftToRight" MarginTop="22" MarginBottom="10">
+                                    <TextWidget Brush.FontColor="@Light" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@NoteText" Brush="FaceLab.Said" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="16"/>
+                                    <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="42" DoNotAcceptEvents="true" StackLayout.LayoutMethod="HorizontalLeftToRight" MarginTop="10" MarginBottom="10">
                                       <Children>
-                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="165" SuggestedHeight="42" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteRename" UpdateChildrenStates="true" IsEnabled="@NotBuilding">
+                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="110" SuggestedHeight="42" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteRename" UpdateChildrenStates="true">
                                           <Children>
                                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Rename" Brush="FaceLab.ButtonText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
                                           </Children>
                                         </ButtonWidget>
-                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="165" SuggestedHeight="42" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteDelete" UpdateChildrenStates="true" IsEnabled="@NotBuilding" MarginLeft="5">
+                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="130" SuggestedHeight="42" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteNote" UpdateChildrenStates="true" MarginLeft="5">
                                           <Children>
-                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Delete" Brush="FaceLab.ButtonText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@NoteButton" Brush="FaceLab.ButtonText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
                                           </Children>
                                         </ButtonWidget>
-                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="166" SuggestedHeight="42" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteOpenFace" UpdateChildrenStates="true" MarginLeft="5">
+                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="146" SuggestedHeight="42" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteOpenFace" UpdateChildrenStates="true" MarginLeft="5">
                                           <Children>
                                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Open the folder" Brush="FaceLab.ButtonText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                                          </Children>
+                                        </ButtonWidget>
+                                        <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="105" SuggestedHeight="42" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteDelete" UpdateChildrenStates="true" IsEnabled="@NotBuilding" MarginLeft="5">
+                                          <Children>
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Delete" Brush="FaceLab.ButtonText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
                                           </Children>
                                         </ButtonWidget>
                                       </Children>
@@ -606,7 +612,35 @@
                 </ListPanel>
               </Children>
             </Widget>
-            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" MarginTop="220">
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="104" DoNotAcceptEvents="true" VerticalAlignment="Top" MarginTop="218">
+              <Children>
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#17120EF2" DoNotAcceptEvents="true"/>
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="2" Sprite="BlankWhiteSquare_9" Color="#A8772BFF" VerticalAlignment="Top" DoNotAcceptEvents="true"/>
+                <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="1130" DoNotAcceptEvents="true" StackLayout.LayoutMethod="VerticalTopToBottom" MarginLeft="24" VerticalAlignment="Center">
+                  <Children>
+                    <TextWidget Brush.FontColor="#E0B567FF" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="Empty places for new models" Brush="FaceLab.Head" Brush.FontSize="22" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="A new model takes one and opens at once, without a restart of the game. For a long queue, choose more." Brush="FaceLab.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@PlacesCost" Brush="FaceLab.SmallText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
+                  </Children>
+                </ListPanel>
+                <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="440" SuggestedHeight="44" DoNotAcceptEvents="true" StackLayout.LayoutMethod="HorizontalLeftToRight" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="24">
+                  <Children>
+                    <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="50" SuggestedHeight="44" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteFewerPlaces" UpdateChildrenStates="true" IsEnabled="@HasFewer">
+                      <Children>
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="&lt;" Brush="FaceLab.ButtonText" Brush.FontSize="22" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                      </Children>
+                    </ButtonWidget>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@PlacesNumber" Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                    <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="50" SuggestedHeight="44" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteMorePlaces" UpdateChildrenStates="true" IsEnabled="@HasMore">
+                      <Children>
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="&gt;" Brush="FaceLab.ButtonText" Brush.FontSize="22" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                      </Children>
+                    </ButtonWidget>
+                  </Children>
+                </ListPanel>
+              </Children>
+            </Widget>
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" MarginTop="334">
               <Children>
                 <ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="14" AutoHideScrollBars="true" ClipRect="Clip4" InnerPanel="Clip4\Inner4" VerticalScrollbar="..\Bar4">
                   <Children>
@@ -676,9 +710,9 @@
                           <Children>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="Making a character" Brush="FaceLab.Title" Brush.FontSize="30" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="1.  Downloads: press Download everything. This is needed only once." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
-                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="2.  Photos to 3D: press New model, give it a name, add 5 to 8 sharp photos of 1 person and press Clone her or Clone him. Photo guide shows which ones work. It takes 3 to 7 minutes, more photos take longer. Under Outputs you see every step while it happens." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="2.  Photos to 3D: press New model, give it a name, add 5 to 8 sharp photos of 1 person and press Clone her or Clone him. Photo guide shows which ones work. It takes 3 to 7 minutes, more photos take longer. You can press it on many models: they wait in a queue. Under Outputs you see every step while it happens." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="     Not happy? &quot;Try again as a new model&quot; copies the photos, so you can change them and build another one beside it." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
-                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="3.  Customize final appearance opens the character screen for hair, beard, body, height, age, voice and face. Save keeps everything in the model. Each start of the game has room for 5 new women and 5 new men. After that, and on the very first start, a new model needs 1 restart, and a button does it for you." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="3.  Customize final appearance opens the character screen for hair, beard, body, height, age, voice and face. Save keeps everything in the model. Each start of the game has room for 10 new women and 10 new men, and you can change the number on the Downloads page. After that, and on the very first start, a new model needs 1 restart, and a button does it for you." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="4.  Share this model puts it into 1 small file for a friend, who presses Import a model. Back up all puts all your models into 1 file. Import a model reads that one too." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="5.  In a campaign, open anybody in the encyclopedia (N) and press FaceLab. That gives them, or your own character, the model. Customize final appearance is there too." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="What to expect" Brush="FaceLab.Title" Brush.FontSize="30" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="26"/>
@@ -700,7 +734,7 @@
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text=".tpac with slider frames, level-of-detail meshes, skin and bumps" Brush="FaceLab.SmallText" Brush.FontSize="17" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="30"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="8.  The finished head:  A picture of the head without hair." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="our own simple renderer" Brush="FaceLab.SmallText" Brush.FontSize="17" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="30"/>
-                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="9.  In the game:  Customize final appearance also takes pictures of the character, the first time and with every Save. You can also turn it here in 3D." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="9.  In the game:  Customize final appearance also takes pictures of the character, by itself when the model is finished and with every Save. You can also turn it here in 3D." Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="screenshots of the face screen, and the character view of the game" Brush="FaceLab.SmallText" Brush.FontSize="17" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="30"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="For engineers: adding a better method" Brush="FaceLab.Title" Brush.FontSize="30" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="26"/>
                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="A method is a folder with method.json and build.py. It gets the photos and returns a head, and says what each step does and shows its picture. Put your own into this folder and it appears in the method list:" Brush="FaceLab.Text" Brush.FontSize="21" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="8"/>

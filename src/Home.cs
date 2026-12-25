@@ -93,7 +93,7 @@ namespace FaceLabClone
 
         internal HomeVM()
         {
-            _methods = Method.All(); _method = Math.Max(0, _methods.FindIndex(x => !x.Trial)); _all = Face.All(); try { _gpu = TaleWorlds.Engine.Utilities.GetGPUMemoryMB(); } catch (Exception) { }
+            _methods = Method.All(); _method = Math.Max(0, _chosen != null ? _methods.FindIndex(x => x.Folder == _chosen) : _methods.FindIndex(x => !x.Trial)); _all = Face.All(); try { _gpu = TaleWorlds.Engine.Utilities.GetGPUMemoryMB(); } catch (Exception) { }
             var f = Builder.Running && HomeScreen.OpenTab == null ? Builder.For?.Folder : HomeScreen.Person; _face = _all.FirstOrDefault(x => x.Folder == f) ?? _all.FirstOrDefault(); if (_face != null) _female = _face.Female; Load(); if (HomeScreen.OpenTab != null) { _tab = int.Parse(HomeScreen.OpenTab); HomeScreen.OpenTab = null; } else _tab = NeedsDownload && !Builder.Running ? 0 : 1; _said = HomeScreen.Say ?? Installer.Problem ?? ""; HomeScreen.Say = null;
             if (LiveHere || _head != null) Outputs(true); FillStore(); Refresh();
         }
@@ -106,20 +106,23 @@ namespace FaceLabClone
             Pick.Tick(); PhotoCheck.Tick(); Work.Tick(); var news = Builder.Tick(); var ended = news && !Builder.Running;
             if (news && Builder.For?.Folder == _face?.Folder) { if (!Builder.Running) BuildEnded(); else if (_outputs) LoadShots(); }
             else if (news && !Builder.Running) { _all = Face.All(); FillFaces(); }
-            if (ended && (string)Builder.Status["state"] != "done") _armed = false; if (_armed && !Busy && !Pick.Open && !InformationManager.IsAnyInquiryActive()) { _armed = false; if (Setup.Error == "" && _waiting.Count > 0) { Restart.Now(_face?.Folder); return; } }
-            if ((_fast -= dt) <= 0) { _fast = .25f; if (_thumbs != Thumbs.Count) _thumbs = Thumbs.Count; var c = Setup.Count * 1000 + Builder.Count; if (c != _seen) { _seen = c; FillStore(); } if (_tab == 0) StoreStates(); Refresh(); }
-            if ((_slow -= dt) <= 0) { _slow = 1.5f; var s = State(); if (s != _folderState) { _folderState = s; Load(); Refresh(); } }      // photos put into the folder with the Windows Explorer show up by themselves
+            if (ended && (string)Builder.Status["state"] != "done" && Builder.Total == 1) _armed = false; if (_armed && !Busy && !Pick.Open && !InformationManager.IsAnyInquiryActive()) { _armed = false; if (Setup.Error == "" && _waiting.Count > 0) { Restart.Now(_face?.Folder); return; } }
+            if ((_fast -= dt) <= 0) { _fast = .25f; if (_thumbs != Thumbs.Count) _thumbs = Thumbs.Count; var c = Setup.Count * 1000 + Builder.Count; if (c != _seen) { _seen = c; FillStore(); FillFaces(); } if (_tab == 0) StoreStates(); Refresh(); }
+            if ((_slow -= dt) <= 0) { _slow = 1.5f; var s = State(); if (s != _folderState) { _folderState = s; Load(); Refresh(); } if (CanTakePictures) { FaceScreen.TakePictures(); return; } NextCheck(); }      // photos put into the folder with the Windows Explorer show up by themselves
         }
+        /// <summary>A finished model gets its pictures from the game by itself, as soon as the player leaves the mouse and the keys alone for a moment.</summary>
+        private bool CanTakePictures => AutoPictures && IsPhotos && !IsGuide && !IsSheet && !IsWorking && !_armed && !Pick.Open && !InformationManager.IsAnyInquiryActive() && FaceScreen.PictureNext() != null && Idle.Seconds > 4 && !Idle.Minimised;
+        internal static bool AutoPictures = true;
         private string State() { try { return string.Join("|", Face.All().Select(x => x.Folder)) + "|" + (_face == null ? "" : string.Join("|", _face.Photos())); } catch (Exception) { return ""; } }
 
         private void Load()
         {
-            _all = Face.All(); if (_face != null && !_all.Any(x => x.Folder == _face.Folder)) { _face = _all.FirstOrDefault(x => x.Female == _female); _photo = 0; } HomeScreen.Person = _face?.Folder; FillFaces();
+            _all = Face.All(); if (_face != null) { var same = _all.FirstOrDefault(x => x.Folder == _face.Folder); if (same == null) _photo = 0; _face = same ?? _all.FirstOrDefault(x => x.Female == _female); } HomeScreen.Person = _face?.Folder; FillFaces();
             _photos = _face?.Photos() ?? new List<string>(); _photo = Math.Max(0, Math.Min(_photo, _photos.Count - 1)); _head = _face?.Head(); LoadShots(); if (_folderState == "") _folderState = State();
         }
         private void FillFaces()
         {
-            _waiting = _all.Where(x => x.Head() is Head h && !h.InGame).ToList(); Faces.Clear(); foreach (var f in _all.Where(x => x.Female == _female)) { var h = f.Head(); Faces.Add(RowVM.Of(f, Building && Builder.For.Folder == f.Folder ? "building now" : h != null ? (h.Info["shared"] != null ? "shared, " : "") + (h.InGame ? "ready" : h.Info["shared"] != null ? "needs restart" : "needs a restart") : "", f.Folder == _face?.Folder, () => { _face = f; _photo = 0; _said = ""; _follow = true; Load(); Outputs(LiveHere || _head != null); })); }
+            _waiting = _all.Where(x => x.Head() is Head h && !h.InGame).ToList(); Faces.Clear(); foreach (var f in _all.Where(x => x.Female == _female)) { var h = f.Head(); Faces.Add(RowVM.Of(f, Building && Builder.For.Folder == f.Folder ? "building now" + (Builder.Total > 1 ? $", {Builder.Number} of {Builder.Total}" : "") : Builder.PlaceOf(f) is var q && q > 0 ? $"queue {q} of {Builder.Total}" + (Builder.NoPlace(f) ? ", needs a restart" : "") : h == null && Builder.Failed.ContainsKey(f.Folder) ? "didn't work" : h != null ? (h.Info["shared"] != null ? "shared, " : "") + (h.InGame ? "ready" : h.Info["shared"] != null ? "needs restart" : "needs a restart") : "", f.Folder == _face?.Folder, () => Go(f))); }
         }
         private Head Head => _head; private bool Building => Builder.Running; private bool LiveHere => Builder.For != null && Builder.For.Folder == _face?.Folder && Builder.Status != null && (Builder.Running || (string)Builder.Status["state"] != "done"); private bool ShowLive => LiveHere && (Builder.Running || _head == null || _live); private bool _live;
 
@@ -168,7 +171,7 @@ namespace FaceLabClone
         public void ExecuteStore() => Tab(0); public void ExecutePhotos() => Tab(1); public void ExecuteHelp() => Tab(3);
         public void ExecuteClose() { if (!(ScreenManager.TopScreen is HomeScreen)) return; if (FaceScreen.Loaded) FaceScreen.End(); else ScreenManager.PopScreen(); }
         // a restart reads all finished models at once. While something is being built or downloaded it would stop that, so it can be left waiting for the end
-        private List<Face> _waiting = new List<Face>(); private bool _armed; private bool Busy => Building || Setup.Running; private string BusyWith => Building ? Builder.For.Name : "the download";
+        private List<Face> _waiting = new List<Face>(); private static bool _armed; private bool Busy => Building || Builder.Queue.Count > 0 || Setup.Running; private string BusyWith => Builder.Total > 1 && (Building || Builder.Queue.Count > 0) ? "the queue" : Building ? Builder.For.Name : "the download";
         private string RestartButton => !Busy ? "Restart the game now" : _armed ? "Don't restart by itself" : "Restart when " + BusyWith + " is finished";
         private void RestartOrWait() { if (!Busy) { Restart.Now(_face?.Folder); return; } _armed = !_armed; Refresh(); }
         [DataSourceProperty] public bool WaitsForRestart => HasHead && !Head.InGame; [DataSourceProperty] public string RestartText => !WaitsForRestart ? "" : $"{_face.Name} is finished, but the game reads new models only while it starts. " + (!Busy ? "Restart it, and FaceLab opens again right here. Then you can customize the final appearance." : _armed ? $"The game restarts by itself as soon as {BusyWith} is finished. Stay on this screen until then." : $"A restart now would stop {BusyWith}, so it has to wait for that. Press the button, and the game restarts by itself.") + (_waiting.Count > 1 ? $" 1 restart is enough for all {_waiting.Count} waiting models." : "");
@@ -178,10 +181,10 @@ namespace FaceLabClone
             _tab == 0 ? (NeedsDownload ? Fetching ? "While this runs, you can already add models and photos in the next tab." : "Start here: press Download everything. It is needed only once." : "Everything is here. Next: make a model from photos.")
             : NoDownloads && _head == null ? "First FaceLab needs its downloads, only once."
             : _tab == 3 ? "Ready to start? Go to Photos to 3D."
-            : Building && LiveHere ? _armed ? $"The game restarts by itself as soon as {_face.Name} is finished. Stay on this screen until then." : _waiting.Count > 0 ? $"{_face.Name} is being built. {(_waiting.Count == 1 ? _waiting[0].Name + " is" : _waiting.Count + " models are")} finished and can be opened after a restart." : $"{_face.Name} is being built. You can close FaceLab and play on. If you exit the game, the build stops."
+            : Building && LiveHere ? _armed ? $"The game restarts by itself as soon as {_face.Name} is finished. Stay on this screen until then." : _waiting.Count > 0 ? $"{_face.Name} is being built. {(_waiting.Count == 1 ? _waiting[0].Name + " is" : _waiting.Count + " models are")} finished and can be opened after a restart." : $"{_face.Name} is being built. You can add more models to the queue, or close FaceLab and play on. If you exit the game, the build stops."
             : _face == null ? "Press New model to begin."
             : _head != null ? !_head.InGame ? _armed ? $"The game restarts by itself as soon as {BusyWith} is finished." : $"{_face.Name} needs 1 restart of the game before you can customize the final appearance." : $"{_face.Name} is ready. Customize the final appearance, or give the model to somebody in a campaign."
-            : _photos.Count == 0 ? $"Add 5 to 8 sharp photos of {_face.Name}. Photo guide shows which ones work." : NeedsDownload ? "The photos are in. Building needs the downloads first." : Building ? "Another model is being built. This one can be built after it." : $"The photos are in. Press {CloneText}.";
+            : _photos.Count == 0 ? $"Add 5 to 8 sharp photos of {_face.Name}. Photo guide shows which ones work." : NeedsDownload ? "The photos are in. Building needs the downloads first." : Queued ? $"{_face.Name} is in the queue, {Builder.PlaceOf(_face)} of {Builder.Total}. " + (Builder.NoPlace(_face) ? "It is built like the others, but there is no empty place left for it, so it shows after 1 restart." : "You can add more models, or leave the computer alone until all are done.") : Building || Builder.Queue.Count > 0 ? $"The photos are in. Press {CloneText}, and {_face.Name} joins the queue." : $"The photos are in. Press {CloneText}.";
         [DataSourceProperty] public string NextButton => NoDownloads && _tab == 0 ? "" : NoDownloads && _head == null ? "Go to Downloads" : _tab == 0 || _tab == 3 ? "Next: Photos to 3D" : _face == null ? "" : Building && LiveHere ? _waiting.Count > 0 ? RestartButton : "" : _head != null ? _head.InGame ? "Customize final appearance" : RestartButton : NeedsDownload ? "Go to Downloads" : "";
         [DataSourceProperty] public bool HasNext => NextButton != "";
         public void ExecuteNextStep() { var b = NextButton; if (b == RestartButton) { RestartOrWait(); return; } switch (b) { case "": return; case "Customize final appearance": ExecuteSee(); return; case "Go to Downloads": Tab(0); return; default: Tab(1); return; } }
@@ -198,9 +201,10 @@ namespace FaceLabClone
         [DataSourceProperty] public string NoFacesText => _female ? "No women yet. Press New model." : "No men yet. Press New model.";
         private void Sex(bool f) { if (_female == f) return; _female = f; _face = _all.FirstOrDefault(x => x.Female == f); _said = ""; _photo = 0; Load(); Outputs(LiveHere || _head != null); }
         public void ExecuteWomen() => Sex(true); public void ExecuteMen() => Sex(false); public void ExecuteOpenFaces() { Directory.CreateDirectory(Paths.Faces); Paths.Show(Paths.Faces); }
-        public void ExecuteNew() { var f = _female; InformationManager.ShowTextInquiry(new TextInquiryData(f ? "New woman" : "New man", "Who is it?", true, true, "Add", "Cancel", s => New(s, f), null, false, s => Tuple.Create(Face.NameProblem(s, f) == null, Face.NameProblem(s, f) ?? ""))); }
-        internal void New(string s, bool female) { if (Face.NameProblem(s, female) != null) return; try { _face = Face.Create(s, female); _female = female; _photo = 0; _said = "Now add 5 to 8 sharp photos."; Load(); Outputs(false); if (!Paths.GuideSeen) ExecuteGuide(); } catch (Exception e) { Say(e.Message); } }
-        internal bool Select(string name) { var f = _all.FirstOrDefault(x => x.Name == name); if (f == null) return false; _female = f.Female; _face = f; _photo = 0; Load(); Outputs(_head != null); return true; }
+        public void ExecuteNew() { var f = _female; InformationManager.ShowTextInquiry(new TextInquiryData(f ? "New woman" : "New man", "Who is it?", true, true, "Add", "Cancel", s => New(s, f), null, false, s => Tuple.Create(Face.NameProblem(s) == null, Face.NameProblem(s) ?? ""))); }
+        internal void New(string s, bool female) { if (Face.NameProblem(s) != null) return; try { _face = Face.Create(s, female); _female = female; _photo = 0; _said = "Now add 5 to 8 sharp photos."; Load(); Outputs(false); if (!Paths.GuideSeen) ExecuteGuide(); } catch (Exception e) { Say(e.Message); } }
+        internal bool Select(string name) { var f = _all.FirstOrDefault(x => x.Name == name); if (f == null) return false; _female = f.Female; Go(f); return true; }
+        private void Go(Face f) { _face = f; _photo = 0; _said = Builder.Failed.TryGetValue(f.Folder, out var e) && f.Head() == null ? e : ""; _follow = true; Load(); Outputs(LiveHere || _head != null); }
 
         // ---- middle: the pictures
         [DataSourceProperty] public bool HasFace => _face != null; [DataSourceProperty] public bool NoFace => _face == null; [DataSourceProperty] public string FaceName => _face?.Name ?? ""; [DataSourceProperty] public bool IsInputs => !_outputs; [DataSourceProperty] public bool IsOutputs => _outputs;
@@ -235,30 +239,30 @@ namespace FaceLabClone
         public void ExecuteGuide() { if (IsWorking) return; CloseSheet(); _guide = true; _prompted = ""; Refresh(); } public void ExecuteGuideClose() { _guide = false; Paths.GuideSeen = true; Refresh(); }
         public void ExecuteCopyPrompt() { try { Input.SetClipboardText(PromptText.Replace("\n", "\r\n")); _prompted = "Copied. Paste it into the chat with Ctrl + V."; } catch (Exception e) { _prompted = "Not copied: " + e.Message; } Refresh(); }
         private Method M => _methods.Count == 0 ? null : _methods[Math.Min(_method, _methods.Count - 1)]; [DataSourceProperty] public string MethodName => M == null ? "No method found" : M.Name + (M.Mine ? " (yours)" : M.Trial ? " (new, to try)" : ""); [DataSourceProperty] public string MethodText => M == null ? "" : M.Text("description"); [DataSourceProperty] public string MethodFacts => M == null ? "" : (M.Text("short") == "" ? "" : M.Text("short") + " ") + $"By {M.Text("author")}. Takes {M.Text("time")}. Photos: {M.Text("photos")}."; [DataSourceProperty] public bool CanSwitchMethod => _methods.Count > 1;
-        public void ExecuteMethodBack() { _method = (_method + _methods.Count - 1) % _methods.Count; Refresh(); } public void ExecuteMethodNext() { _method = (_method + 1) % _methods.Count; Refresh(); }
+        public void ExecuteMethodBack() { _method = (_method + _methods.Count - 1) % _methods.Count; _chosen = M?.Folder; Refresh(); } private static string _chosen; public void ExecuteMethodNext() { _method = (_method + 1) % _methods.Count; _chosen = M?.Folder; Refresh(); }
         public void ExecuteAdd() { var f = _face; if (f != null) Pick.Photos(x => Added(x, f)); }
         internal void Added(string[] x, Face f) { var bad = Pick.Copy(x, f); if (f.Folder == _face?.Folder) { Load(); _photo = Math.Max(0, _photos.Count - 1); Outputs(false); } Say(bad.Count > 0 ? "Could not be read as a picture: " + string.Join(", ", bad) : $"{x.Length} photo{(x.Length == 1 ? "" : "s")} added."); }
         public void ExecuteRemovePhoto() { if (!CanRemovePhoto) return; var p = _photos[_photo]; var e = Manage.ToBin(p, _face.Inputs); Load(); Say(e ?? Path.GetFileName(p) + " is in the Recycle Bin."); }
         [DataSourceProperty] public bool CanRemovePhoto => !_outputs && _head == null && _photos.Count > 0;
-        [DataSourceProperty] public bool CanBuild => _face != null && _head == null && !Building && !Setup.Running && !PhotoCheck.Running && _photos.Count > 0 && M != null; [DataSourceProperty] public string BuildText => Setup.Running && !Building ? "Waiting for the download" : PhotoCheck.Running ? "Looking at the photos..." : CloneText; private string CloneText => _face == null ? "Clone this person" : _face.Female ? "Clone her" : "Clone him";
+        [DataSourceProperty] public bool CanBuild => _face != null && _head == null && !(Building && LiveHere) && (Queued || !Setup.Running && _photos.Count > 0 && M != null); private bool Queued => _face != null && Builder.PlaceOf(_face) > 0; [DataSourceProperty] public string BuildText => Queued ? "Take out of the queue" : Setup.Running && !Building ? "Waiting for the download" : CloneText; private string CloneText => _face == null ? "Clone this person" : _face.Female ? "Clone her" : "Clone him";
         [DataSourceProperty] public bool IsBuilding => Building; [DataSourceProperty] public bool NotBuilding => !(Building && LiveHere); [DataSourceProperty] public bool CanEdit => _face != null && _head == null && !(Building && LiveHere);
         public void ExecuteBuild()
         {
-            if (!CanBuild) return; var miss = Setup.Missing(M); if (miss.Count == 1 && miss[0].Kind == "prepared") { Say("The game was updated, so its heads are measured again first. This takes about 1 minute, then press " + CloneText + " again."); Setup.Start(miss); return; }
+            if (!CanBuild) return; if (Queued) { Builder.Remove(_face); _check.RemoveAll(x => x.Folder == _face.Folder); FillFaces(); Refresh(); return; } var miss = Setup.Missing(M); if (miss.Count == 1 && miss[0].Kind == "prepared") { Say("The game was updated, so its heads are measured again first. This takes about 1 minute, then press " + CloneText + " again."); Setup.Start(miss); return; }
             if (miss.Count > 0) { InformationManager.ShowInquiry(new InquiryData("Something is still missing", $"The method \"{M.Name}\" needs {miss.Count} more thing{(miss.Count == 1 ? "" : "s")}: {string.Join(", ", miss.Select(x => x.Title))}.", true, true, "Show me", "Cancel", ExecuteStore, null)); return; }
-            var f = _face; var m = M; if (PhotoCheck.Accepted(f)) { Build(f, m); return; }
-            try { PhotoCheck.Start(f, w => Looked(f, m, w)); Refresh(); } catch (Exception) { Build(f, m); }
+            var first = !Building && Builder.Queue.Count == 0; Builder.Add(_face, M); _follow = true; _live = true; _said = ""; if (!PhotoCheck.Accepted(_face)) { _check.Add(_face); NextCheck(); } if (first) Outputs(true); FillFaces(); Refresh();
         }
-        private void Looked(Face f, Method m, List<string> bad)
+        // the photos are looked at while the model is already in the queue, so the player can go on. Only when that player is still there, it asks
+        private static readonly List<Face> _check = new List<Face>();
+        private void NextCheck() { if (PhotoCheck.Running || _check.Count == 0) return; var f = _check[0]; _check.RemoveAt(0); if (Builder.PlaceOf(f) > 0 || Building && Builder.For.Folder == f.Folder) try { PhotoCheck.Start(f, w => Looked(f, w)); } catch (Exception) { } }
+        private void Looked(Face f, List<string> bad)
         {
-            if (f.Folder != _face?.Folder || _tab != 1) { Refresh(); return; }      // the player went on to something else
-            if (bad.Count == 0) { PhotoCheck.Accept(f); Build(f, m); return; }
-            Refresh(); InformationManager.ShowInquiry(new InquiryData("These photos may not work well", string.Join("\n\n", bad) + "\n\nYou can go on, but the model may look wrong. The photo guide shows what works.", true, true, "Clone anyway", "Change the photos", () => { PhotoCheck.Accept(f); Build(f, m); }, null));
+            if (bad.Count == 0) { PhotoCheck.Accept(f); return; } if (f.Folder != _face?.Folder || _tab != 1 || Idle.Seconds > 20 || InformationManager.IsAnyInquiryActive()) return;
+            Refresh(); InformationManager.ShowInquiry(new InquiryData("These photos may not work well", string.Join("\n\n", bad) + "\n\nYou can go on, but the model may look wrong. The photo guide shows what works.", true, true, "Clone anyway", "Change the photos", () => PhotoCheck.Accept(f), () => { Builder.Remove(f); if (Building && Builder.For.Folder == f.Folder) Builder.Stop(); if (_face?.Folder == f.Folder) Outputs(false); FillFaces(); Refresh(); }));
         }
-        private void Build(Face f, Method m) { if (_head != null || Building || Setup.Running || f.Folder != _face?.Folder) return; try { _follow = true; _live = true; _said = ""; Builder.Start(f, m); Outputs(true); FillFaces(); } catch (Exception e) { Say("The build could not start: " + e.Message); } }
         public void ExecuteStop() { Builder.Stop(); }
         private double Since(string k) => Builder.Status?[k] == null ? 0 : Math.Max(0, (DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalSeconds - (double)Builder.Status[k]); private int Step => (int?)Builder.Status?["step"] ?? 0; private int Steps => Math.Max(1, (int?)Builder.Status?["steps"] ?? 1);
-        [DataSourceProperty] public string NowTitle => !Building ? "" : Step == 0 ? $"{Builder.For.Name}: starting" : $"{Builder.For.Name}: step {Step} of {Steps}, {(Builder.Status["stages"] as JArray)?.LastOrDefault()?["title"]}"; [DataSourceProperty] public string NowTime => !Building || Step == 0 ? "" : $"{(int)Since("stage_started")} s on this step, {(int)Since("started")} s in all"; [DataSourceProperty] public string NowProgress => !Building ? "" : (string)Builder.Status?["progress"] ?? "";
+        private string NowName => Builder.For.Name + (Builder.Total > 1 ? $", {Builder.Number} of {Builder.Total}" : ""); [DataSourceProperty] public string NowTitle => !Building ? "" : Step == 0 ? $"{NowName}: starting" : $"{NowName}: step {Step} of {Steps}, {(Builder.Status["stages"] as JArray)?.LastOrDefault()?["title"]}"; [DataSourceProperty] public string NowTime => !Building || Step == 0 ? "" : $"{(int)Since("stage_started")} s on this step, {(int)Since("started")} s in all"; [DataSourceProperty] public string NowProgress => !Building ? "" : (string)Builder.Status?["progress"] ?? "";
         [DataSourceProperty] public float NowBar => !Building ? 0 : 500f * Math.Max(0, Step - 1) / Steps + 8;
 
         // ---- right: the finished model
@@ -266,12 +270,23 @@ namespace FaceLabClone
         [DataSourceProperty] public string HeadText => Head == null ? "" : (Head.Info["shared"] == null ? "" : Head.Text("by") == "" ? "A shared model. " : $"Shared by {Head.Text("by")}. ") + $"Made with {Head.Text("method")} from {Head.Text("photos")} photo{(Head.Text("photos") == "1" ? "" : "s")} in {Head.Text("seconds")} s, {Head.Text("built")}.";
         [DataSourceProperty] public string Notes => _outputs || Head == null || !(Head.Info["notes"] is JArray n) || n.Count == 0 ? "" : "About these photos:\n" + string.Join("\n", n.Select(x => "- " + (string)x));
         public void ExecuteSee() { if (!CanSee) return; Models.Load(); var m = Models.Find(_face.Folder); if (m != null) FaceScreen.Show(m); }
-        public void ExecuteAgain() { var f = _face; if (f == null) return; InformationManager.ShowTextInquiry(new TextInquiryData("Try again as a new model", $"The photos of {f.Name} are copied. Then you can add or remove some and build. {f.Name} stays as it is.", true, true, "Make the new model", "Cancel", s => Again(f, s), null, false, s => Tuple.Create(Face.NameProblem(s, f.Female) == null, Face.NameProblem(s, f.Female) ?? ""), "", f.NextName())); }
-        internal void Again(Face f, string s) { if (Face.NameProblem(s, f.Female) != null) return; try { _face = f.Again(s); _photo = 0; _tab = 1; Load(); Outputs(false); Say("The photos are copied. Change them as you like, then press " + CloneText + "."); } catch (Exception e) { Say(e.Message); } }
-        public void ExecuteRename() { var f = _face; if (f == null || Building && LiveHere) return; InformationManager.ShowTextInquiry(new TextInquiryData("Rename", "New name for " + f.Name + ":", true, true, "Rename", "Cancel", s => Rename(f, s), null, false, s => Tuple.Create(Face.NameProblem(s, f.Female) == null, Face.NameProblem(s, f.Female) ?? ""), "", f.Name)); }
-        internal void Rename(Face f, string s) { if (Face.NameProblem(s, f.Female) != null) return; try { var to = Path.Combine(Path.GetDirectoryName(f.Folder), s.Trim()); Directory.Move(f.Folder, to); _face = Face.All().FirstOrDefault(x => x.Folder == to); Models.Load(); Load(); Say("Renamed."); } catch (Exception e) { Say("Not renamed: " + e.Message); } }
+        public void ExecuteAgain() { var f = _face; if (f == null) return; InformationManager.ShowTextInquiry(new TextInquiryData("Try again as a new model", $"The photos of {f.Name} are copied. Then you can add or remove some and build. {f.Name} stays as it is.", true, true, "Make the new model", "Cancel", s => Again(f, s), null, false, s => Tuple.Create(Face.NameProblem(s) == null, Face.NameProblem(s) ?? ""), "", f.NextName())); }
+        internal void Again(Face f, string s) { if (Face.NameProblem(s) != null) return; try { _face = f.Again(s); _photo = 0; _tab = 1; Load(); Outputs(false); Say("The photos are copied. Change them as you like, then press " + CloneText + "."); } catch (Exception e) { Say(e.Message); } }
+        public void ExecuteRename() { var f = _face; if (f == null) return; InformationManager.ShowTextInquiry(new TextInquiryData("Rename", "New name for " + f.Name + ":", true, true, "Rename", "Cancel", s => Rename(f, s), null, false, s => Tuple.Create(Face.NameProblem(s) == null, Face.NameProblem(s) ?? ""), "", f.Name)); }
+        internal void Rename(Face f, string s)
+        {
+            if (Face.NameProblem(s) != null) return; try
+            {
+                var old = f.Folder; f.Rename(s, !(Building && Builder.For.Folder == old)); foreach (var q in Builder.Queue.Where(x => x.Face.Folder == old)) q.Face = f; if (Building && Builder.For.Folder == old) Builder.For = f; if (Builder.Failed.TryGetValue(old, out var e)) { Builder.Failed.Remove(old); Builder.Failed[f.Folder] = e; }
+                _face = f; Models.Load(); Load(); Say("Renamed.");
+            }
+            catch (Exception e) { Say("Not renamed: " + e.Message); }
+        }
+        [DataSourceProperty] public string NoteText => string.IsNullOrEmpty(_face?.Note) ? "" : "Your note: " + _face.Note; [DataSourceProperty] public string NoteButton => string.IsNullOrEmpty(_face?.Note) ? "Add a note" : "Edit the note";
+        public void ExecuteNote() { var f = _face; if (f == null) return; InformationManager.ShowTextInquiry(new TextInquiryData("Your note", $"Anything you want to remember about {f.Name}. Only you see it. It goes into your backup, and into a shared file only if you tick it there.", true, true, "Save", "Cancel", s => WriteNote(f, s), null, false, s => Tuple.Create((s ?? "").Length <= Face.LongestNote, $"At most {Face.LongestNote} characters."), "", f.Note)); }
+        internal void WriteNote(Face f, string s) { try { f.Note = s; Load(); Say(f.Note == "" ? "The note is gone." : "The note is saved."); } catch (Exception e) { Say("Not saved: " + e.Message); } }
         public void ExecuteDelete() { var f = _face; if (f == null || Building && LiveHere) return; InformationManager.ShowInquiry(new InquiryData("Delete " + f.Name + "?", $"The model and its {f.Photos().Count} photos go to the Windows Recycle Bin. Characters in a campaign who wear it get their own look back.", true, true, "Delete", "Cancel", () => Delete(f), null)); }
-        internal void Delete(Face f) { var e = Manage.ToBin(f.Folder, Paths.Faces); Installer.Sync(); Models.Load(); Load(); Outputs(_head != null); Say(e ?? f.Name + " is in the Recycle Bin."); }
+        internal void Delete(Face f) { Builder.Remove(f); var e = Manage.ToBin(f.Folder, Paths.Faces); Installer.Sync(); Models.Load(); Load(); Outputs(_head != null); Say(e ?? f.Name + " is in the Recycle Bin."); }
 
         [DataSourceProperty] public bool IsPhotosFace => IsPhotos && HasFace && !IsGuide && !IsSheet; [DataSourceProperty] public bool ShowNobody => IsModels && NoFace && !IsGuide && !IsSheet;
         [DataSourceProperty] public string TouchState => !CanSee ? "" : File.Exists(Path.Combine(_head.Folder, "look.xml")) ? "Your final appearance is saved in this model." : "This model still looks the way it came out of the photos.";
@@ -280,6 +295,10 @@ namespace FaceLabClone
 
         // ---- downloads and storage
         [DataSourceProperty] public MBBindingList<StoreVM> Store { get; } = new MBBindingList<StoreVM>();
+        // the empty places. What they cost was measured, see Places.Cost
+        private int Rooms => Places.Each; private void Room(int d) { var c = Places.Choices; var i = Array.FindLastIndex(c, x => x <= Rooms); Paths.Places = c[Math.Max(0, Math.Min(c.Length - 1, i + d))]; Places.TopUp(); Refresh(); }
+        public void ExecuteFewerPlaces() => Room(-1); public void ExecuteMorePlaces() => Room(1); [DataSourceProperty] public bool HasFewer => Rooms > 0; [DataSourceProperty] public bool HasMore => Rooms < Places.Choices[Places.Choices.Length - 1];
+        [DataSourceProperty] public string PlacesNumber => Rooms == 0 ? "None" : $"{Rooms} women, {Rooms} men"; [DataSourceProperty] public string PlacesCost => Places.Cost(Rooms) + $" A change counts from the next start of the game. Still empty in this one: {Places.Left(true)} for women, {Places.Left(false)} for men.";
         private void FillStore()
         {
             Store.Clear(); foreach (var c in Setup.All()) Store.Add(new StoreVM(this, c, c.Title, c.What + (c.Licence == "" ? "" : " Licence: " + c.Licence + "."), c.FullPath));

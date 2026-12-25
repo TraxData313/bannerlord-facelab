@@ -15,7 +15,11 @@ namespace FaceLabClone
     /// </summary>
     internal static class Places
     {
-        internal const int Each = 5; internal static readonly object Lock = new object(); internal static string Version = "";
+        internal const int Usual = 10; internal static readonly int[] Choices = { 0, 5, 10, 20, 30, 50 };
+        /// <summary>How many there should be for women, and as many for men. The variable is for tests.</summary>
+        internal static int Each => int.TryParse(Environment.GetEnvironmentVariable("FACELAB_PLACES"), out var n) ? n : Paths.Places < 0 ? Usual : Math.Min(Paths.Places, Choices[Choices.Length - 1]);
+        internal static readonly object Lock = new object(); internal static string Version = "";
+        internal static string Cost(int each) => each == 0 ? "Every new model then needs 1 restart." : $"This takes about {each * 22} MB on the disk.";
         internal class Place { public string Race; public bool Female; }
         private static List<Place> _free; private static JObject _filled; private static readonly HashSet<string> _taken = new HashSet<string>(); private static volatile bool _busy;
         private static string Dir => Path.Combine(Paths.Module, "ModuleData", "places"); private static string List => Path.Combine(Dir, "places.json"); internal static string Lists(string race, string what) => Path.Combine(Dir, race + "." + what + ".xml"); private static string Pack(string race) => Path.Combine(Installer.Packs, race + ".tpac");
@@ -35,6 +39,10 @@ namespace FaceLabClone
 
         /// <summary>The name for a new head, or null when no place is left that the running game knows.</summary>
         internal static string Take(bool female) { lock (Lock) { var p = Free().FirstOrDefault(x => x.Female == female && Installer.Loaded.Contains(x.Race) && !_taken.Contains(x.Race)); if (p == null) return null; _taken.Add(p.Race); return p.Race.Substring(8); } }
+        /// <summary>How many new models of this sex can still open without a restart.</summary>
+        internal static int Left(bool female) { lock (Lock) return Free().Count(x => x.Female == female && Installer.Loaded.Contains(x.Race) && !_taken.Contains(x.Race)); }
+        /// <summary>At the start: gives back the places the player no longer wants.</summary>
+        internal static void Trim() { lock (Lock) { Read(); var n = 0; foreach (var female in new[] { true, false }) foreach (var p in _free.Where(x => x.Female == female).OrderByDescending(x => Installer.Loaded.Contains(x.Race)).Skip(Each).ToList()) { _free.Remove(p); n++; } if (n > 0) { Save(); Setup.Log($"{n} empty places are no longer wanted"); } } }
         /// <summary>A build that was stopped or failed gives its place back.</summary>
         internal static void GiveBack(string key) { lock (Lock) _taken.Remove("facelab_" + key); }
 

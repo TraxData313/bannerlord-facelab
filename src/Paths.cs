@@ -40,6 +40,9 @@ namespace FaceLabClone
         /// <summary>The photo guide opens by itself with the first new model, until the player has closed it once.</summary>
         public static bool GuideSeen { get { try { return (bool?)Settings()["guide_seen"] == true; } catch (Exception) { return false; } } set { try { Set("guide_seen", value); } catch (Exception) { } } }
 
+        /// <summary>How many empty places the player wants for new women, and as many for new men. -1: not chosen.</summary>
+        public static int Places { get { try { return (int?)Settings()["places"] ?? -1; } catch (Exception) { return -1; } } set { try { Set("places", value); } catch (Exception) { } } }
+
         /// <summary>The name the player gave for the models they share, or "".</summary>
         public static string Author { get { try { return (string)Settings()["author"] ?? ""; } catch (Exception) { return ""; } } set { try { Set("author", value); } catch (Exception) { } } }
 

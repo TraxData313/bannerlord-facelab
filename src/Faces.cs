@@ -19,7 +19,27 @@ namespace FaceLabClone
     /// <summary>One model = faces\female or male\&lt;name&gt;\ with the photos in inputs\.</summary>
     public class Face
     {
-        public string Folder; public bool Female; public string Name => Path.GetFileName(Folder); public string Inputs => Path.Combine(Folder, "inputs"); public string Versions => Path.Combine(Folder, "versions");
+        public string Folder; public bool Female;
+        // model.json is what the player says about the model. The name is normally the name of the folder, so it is easy to find in Windows; it stands in here only when the folder can't have it (another model has the same name, or the folder is in use).
+        // Nothing points to the name: a campaign and the game know a model by the id of its head (the race), and the id here tells apart 2 models with the same head
+        private string CardFile => Path.Combine(Folder, "model.json"); private JObject _card; private JObject Card { get { if (_card == null) try { _card = File.Exists(CardFile) ? JObject.Parse(File.ReadAllText(CardFile)) : new JObject(); } catch (Exception) { _card = new JObject(); } return _card; } }
+        private void Write(params (string k, string v)[] all) { _card = null; var c = Card; foreach (var x in all) if (string.IsNullOrEmpty(x.v)) c.Remove(x.k); else c[x.k] = x.v; if (c.Count == 0) { File.Delete(CardFile); return; } File.WriteAllText(CardFile + ".new", c.ToString()); File.Delete(CardFile); File.Move(CardFile + ".new", CardFile); }
+        public string Name { get { var f = Path.GetFileName(Folder); return (string)Card["folder"] == f && !string.IsNullOrEmpty((string)Card["name"]) ? (string)Card["name"] : f; } }
+        /// <summary>What the player wrote down about the model.</summary>
+        public const int LongestNote = 500; public string Note { get => (string)Card["note"] ?? ""; set => Write(("note", (value ?? "").Trim())); }
+        public string Id => (string)Card["id"] ?? ""; public string NeedId() { if (Id == "") Write(("id", Guid.NewGuid().ToString("N").Substring(0, 12))); return Id; }
+        /// <param name="move">false = the folder is in use, only the name changes</param>
+        public void Rename(string name, bool move = true)
+        {
+            name = name.Trim(); var to = FreeFolder(name, Female, Folder); if (move && !string.Equals(to, Folder, StringComparison.OrdinalIgnoreCase)) try { Directory.Move(Folder, to); Folder = to; } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { }
+            Named(name);
+        }
+        private void Named(string name) { var f = Path.GetFileName(Folder); if (f == name) Write(("name", null), ("folder", null)); else Write(("name", name), ("folder", f)); }
+        /// <summary>The folder for a model of this name: the name itself, or with a number behind it.</summary>
+        internal static string FreeFolder(string name, bool female, string mine = null) { var d = Path.Combine(Paths.Faces, female ? "female" : "male"); var r = Path.Combine(d, name); for (var n = 2; Directory.Exists(r) && !string.Equals(r, mine, StringComparison.OrdinalIgnoreCase); n++) r = Path.Combine(d, $"{name} ({n})"); return r; }
+        /// <summary>What came with a model from a file. id: only when nobody here has it.</summary>
+        internal void Came(string name, string note, string id) { Named(name); Write(("note", note), ("id", id)); }
+        public string Inputs => Path.Combine(Folder, "inputs"); public string Versions => Path.Combine(Folder, "versions");
         /// <summary>When the model was added, to the minute. Renaming and building keep it, so a model stays at its place in the lists.</summary>
         public DateTime Made { get { try { var t = Directory.GetCreationTime(Folder); return new DateTime(t.Year, t.Month, t.Day, t.Hour, t.Minute, 0); } catch (Exception) { return DateTime.MinValue; } } }
         public string MadeText => Made.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
@@ -53,7 +73,7 @@ namespace FaceLabClone
             var s = new string(Name.ToLowerInvariant().Select(c => c < 128 && char.IsLetterOrDigit(c) ? c : '_').ToArray()); while (s.Contains("__")) s = s.Replace("__", "_"); s = s.Trim('_'); if (s.Length > 20) s = s.Substring(0, 20).Trim('_'); return (s == "" ? "face" : s) + "_" + Guid.NewGuid().ToString("N").Substring(0, 8);
         }
         /// <summary>A free name for another try: Alba, Alba v2, Alba v3.</summary>
-        public string NextName() { var m = System.Text.RegularExpressions.Regex.Match(Name, @"^(.*?)(?: v(\d{1,4}))?$"); var n = m.Groups[2].Success ? int.Parse(m.Groups[2].Value) + 1 : 2; while (NameProblem($"{m.Groups[1].Value} v{n}", Female) == "This name is already there.") n++; return $"{m.Groups[1].Value} v{n}"; }
+        public string NextName() { var m = System.Text.RegularExpressions.Regex.Match(Name, @"^(.*?)(?: v(\d{1,4}))?$"); var n = m.Groups[2].Success ? int.Parse(m.Groups[2].Value) + 1 : 2; var all = new HashSet<string>(All().Where(x => x.Female == Female).Select(x => x.Name), StringComparer.OrdinalIgnoreCase); while (all.Contains($"{m.Groups[1].Value} v{n}")) n++; return $"{m.Groups[1].Value} v{n}"; }
         /// <summary>A new model with the same photos and no head yet.</summary>
         public Face Again(string name) { var f = Create(name, Female); foreach (var p in Photos()) File.Copy(p, Path.Combine(f.Inputs, Path.GetFileName(p))); if (Cover() != "") f.SetCover(Cover()); return f; }
 
@@ -64,12 +84,13 @@ namespace FaceLabClone
             foreach (var s in new[] { "female", "male" }) { var d = Path.Combine(Paths.Faces, s); if (Directory.Exists(d)) r.AddRange(Directory.GetDirectories(d).Select(x => new Face { Folder = x, Female = s == "female" })); }
             return r.OrderByDescending(x => x.Made).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ToList();
         }
-        public static string NameProblem(string s, bool female)
+        /// <summary>Null = the name is fine. 2 models may have the same one.</summary>
+        public static string NameProblem(string s)
         {
             s = (s ?? "").Trim(); if (s == "") return "Please type a name."; if (s.Length > 40) return "At most 40 characters."; if (s.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || s.EndsWith(".")) return "These characters can't be in a name: \\ / : * ? \" < > |";
-            if (new[] { "con", "prn", "aux", "nul" }.Contains(s.ToLowerInvariant())) return "Windows doesn't allow this name."; return Directory.Exists(Path.Combine(Paths.Faces, female ? "female" : "male", s)) ? "This name is already there." : null;
+            if (new[] { "con", "prn", "aux", "nul" }.Contains(s.ToLowerInvariant())) return "Windows doesn't allow this name."; return null;
         }
-        public static Face Create(string name, bool female) { var f = new Face { Folder = Path.Combine(Paths.Faces, female ? "female" : "male", name.Trim()), Female = female }; Directory.CreateDirectory(f.Inputs); return f; }
+        public static Face Create(string name, bool female) { name = name.Trim(); var f = new Face { Folder = FreeFolder(name, female), Female = female }; Directory.CreateDirectory(f.Inputs); f.Named(name); return f; }
     }
 
     /// <summary>Puts every built head into this module, where the game reads them when it starts.</summary>

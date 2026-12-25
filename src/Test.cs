@@ -19,7 +19,7 @@ namespace FaceLabClone
         private const BindingFlags F = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private readonly string _d; private readonly Queue<string> _s; private float _t, _all; internal float _need = 6f; private int _shot; private string _key0, _tag; private int _fpsN; private float _fpsT, _fpsLog, _slow;
         private static readonly string[] Any = { "quit", "wait", "shot", "waitfile", "answer", "exit", "top", "restart" }; private static TaleWorlds.MountAndBlade.Mission Mission => TaleWorlds.MountAndBlade.Mission.Current;
-        internal Test(string d, bool again) { _d = d; _shot = again ? 100 : 0; _s = new Queue<string>(File.ReadAllLines(Path.Combine(d, again ? "steps_after.txt" : "steps.txt")).Where(x => x.Trim() != "")); Log("loaded, " + _s.Count + " steps"); }
+        internal Test(string d, bool again) { HomeVM.AutoPictures = false; _d = d; _shot = again ? 100 : 0; _s = new Queue<string>(File.ReadAllLines(Path.Combine(d, again ? "steps_after.txt" : "steps.txt")).Where(x => x.Trim() != "")); Log("loaded, " + _s.Count + " steps"); }
         internal void Log(string s) => File.AppendAllText(Path.Combine(_d, "studio.log"), DateTime.Now.ToString("HH:mm:ss.fff") + "  " + s + "\r\n");
         internal void Shot(string n) { Utilities.TakeScreenshotAsPng(Path.Combine(_d, $"{_shot++:000}_{n.Replace("/", "-")}.png")); }
         private static string Key(object v) { var g = v.GetType().GetProperty("BodyGen", F).GetValue(v); return g.GetType().GetField("CurrentBodyProperties", F).GetValue(g).ToString(); }
@@ -111,12 +111,19 @@ namespace FaceLabClone
             switch (a[0])
             {
                 case "h.state": Log("screen mode " + SubModule.ScreenMode()); foreach (var p in typeof(HomeVM).GetProperties().Where(x => x.DeclaringType == typeof(HomeVM) && !typeof(IMBBindingList).IsAssignableFrom(x.PropertyType))) { var x = Convert.ToString(p.GetValue(h)).Replace("\n", " / "); if (x != "" && x != "False") Log("  " + p.Name + " = " + x); } Log("  people " + string.Join("; ", h.Faces.Select(x => x.Text + "," + x.Small + "," + x.IsOn)) + "  steps " + string.Join("; ", h.Stages.Select(x => x.Text + "," + x.Small))); foreach (var s in h.Store) Log($"  store {s.Title} | {s.State} | {s.Size} | {s.CanRemove} | {s.PathText}"); return;
+                case "h.method": for (var i = 0; i < 20 && !h.MethodName.StartsWith(rest); i++) h.ExecuteMethodNext(); Log("method " + h.MethodName); return;
+                case "h.rename": { var o = h.FaceName; h.Rename(Face.All().First(x => x.Folder == HomeScreen.Person), rest); Log("rename " + o + " to " + h.FaceName + ", folder " + Path.GetFileName(HomeScreen.Person) + ": " + h.Said); return; }
+                case "h.note": h.WriteNote(Face.All().First(x => x.Folder == HomeScreen.Person), rest); Log("note: " + h.NoteText + " | " + h.Said); return;
+                case "h.list": Log("list: " + string.Join("; ", Face.All().Select(x => $"{x.Name} [{Path.GetFileName(x.Folder)}] id {x.Id} note {x.Note} race {x.Head()?.Race}"))); return;
+                case "h.auto": HomeVM.AutoPictures = true; Log("pictures by themselves"); return;
+                case "h.queue": Log($"queue: building {(Builder.Running ? Builder.For.Name : "nothing")} | waiting {string.Join(", ", Builder.Queue.Select(x => x.Face.Name))} | {Builder.Number} of {Builder.Total} | " + string.Join("; ", h.Faces.Select(x => x.Text + "=" + x.Small)) + " | failed " + string.Join("; ", Builder.Failed.Select(x => Path.GetFileName(x.Key) + ": " + x.Value))); return;
+                case "h.empty":      // waits until everything is built and photographed
+                    if (Builder.Running || Builder.Queue.Count > 0 || HomeVM.AutoPictures && FaceScreen.PictureNext() != null) { var q = _s.ToArray(); _s.Clear(); _s.Enqueue("h.empty"); foreach (var x in q) _s.Enqueue(x); _need = 1; if (_n++ % 20 == 0) { Log("... " + h.NowTitle + " | " + string.Join("; ", h.Faces.Select(x => x.Text + "=" + x.Small))); if (_n % 100 == 1) Shot("queue"); } } else Log("all done"); return;
                 case "h.do": typeof(HomeVM).GetMethod("Execute" + a[1]).Invoke(h, null); Log("did " + a[1] + "  " + h.Said); _need = 1; return;
                 case "h.new": h.New(string.Join(" ", a.Skip(2)), a[1] == "female"); Log("new: " + h.Said); return;
                 case "h.add": h.Added(Directory.GetFiles(rest), Face.All().First(x => x.Name == h.FaceName)); Log("add: " + h.Said); _need = 1.5f; return;
                 case "h.select": Log("select " + rest + " " + h.Select(rest)); _need = 1; return;
                 case "h.again": h.Again(Face.All().First(x => x.Name == h.FaceName), rest); Log("again: " + h.FaceName + " " + h.Said); _need = 1; return;
-                case "h.rename": h.Rename(Face.All().First(x => x.Name == h.FaceName), rest); Log("rename: " + h.FaceName + " " + h.Said); _need = 1; return;
                 case "h.delete": h.Delete(Face.All().First(x => x.Name == h.FaceName)); Log("delete: " + h.Said); _need = 1; return;
                 case "h.share": h.ShareTo(rest); _need = 1; return;
                 case "h.backup": h.BackupTo(rest); _need = 1; return;

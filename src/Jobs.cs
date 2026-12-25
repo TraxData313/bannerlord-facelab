@@ -206,11 +206,29 @@ namespace FaceLabClone
     /// <summary>Runs 1 method for 1 person. The method writes what it is doing into a status file, which Status holds.</summary>
     public static class Builder
     {
-        public static JObject Status { get; private set; } public static Face For { get; private set; } public static string Version { get; private set; } public static bool Running => _p != null; public static string Log { get; private set; } public static int Count { get; private set; }
+        public static JObject Status { get; private set; } public static Face For { get; internal set; } public static string Version { get; private set; } public static bool Running => _p != null; public static string Log { get; private set; } public static int Count { get; private set; }
         private static Proc _p; private static string _work, _file; private static DateTime _read; private static bool _stop; private static string _key;
         internal static Dictionary<string, string> Env() => new Dictionary<string, string> { ["FACELAB_GAME"] = Paths.Game, ["FACELAB_DOWNLOADS"] = Paths.Downloads, ["PYTHONNOUSERSITE"] = "1", ["PYTHONDONTWRITEBYTECODE"] = "1", ["PYTHONUTF8"] = "1" };
 
-        public static void Start(Face f, Method m)
+        /// <summary>What waits to be built, the next one first. It is gone when the game closes; the photos stay, of course.</summary>
+        internal class Waiting { public Face Face; public Method Method; }
+        internal static readonly List<Waiting> Queue = new List<Waiting>(); private static int _ended;
+        /// <summary>What went wrong since the game started, by folder of the model.</summary>
+        internal static readonly Dictionary<string, string> Failed = new Dictionary<string, string>();
+        /// <summary>How many there are in this round, and which of them is being built.</summary>
+        internal static int Total => _ended + (Running ? 1 : 0) + Queue.Count; internal static int Number => _ended + 1;
+        internal static int PlaceOf(Face f) { var i = Queue.FindIndex(x => x.Face.Folder == f.Folder); return i < 0 ? 0 : _ended + (Running ? 1 : 0) + i + 1; }
+        /// <summary>The empty places will be used up before it is this model's turn, so it only shows after a restart.</summary>
+        internal static bool NoPlace(Face f) { var i = Queue.FindIndex(x => x.Face.Folder == f.Folder); return i >= 0 && Queue.Take(i + 1).Count(x => x.Face.Female == f.Female) > Places.Left(f.Female); }
+        internal static void Add(Face f, Method m) { if (PlaceOf(f) > 0 || Running && For.Folder == f.Folder) return; if (!Running && Queue.Count == 0) _ended = 0; Failed.Remove(f.Folder); Queue.Add(new Waiting { Face = f, Method = m }); Count++; }
+        internal static void Remove(Face f) { if (Queue.RemoveAll(x => x.Face.Folder == f.Folder) > 0) Count++; }
+        private static void Next()
+        {
+            if (Queue.Count == 0 || Setup.Running) return; var q = Queue[0]; Queue.RemoveAt(0); if (!Directory.Exists(q.Face.Folder) || q.Face.Head() != null) { Count++; return; }
+            try { Start(q.Face, q.Method); } catch (Exception e) { _p = null; _ended++; Failed[q.Face.Folder] = "The build could not start: " + e.Message; Setup.Log("build: " + e); Count++; }
+        }
+
+        private static void Start(Face f, Method m)
         {
             if (Running || Setup.Running) return; var key = Places.Take(f.Female) ?? f.Key(); _key = key; Tidy(); For = f; Version = f.NextVersion(); _stop = false; _work = Path.Combine(Paths.Work, key); Directory.CreateDirectory(_work); _file = Path.Combine(_work, "status.json"); Status = null; Log = Path.Combine(Paths.Logs, $"{DateTime.Now:yyyy-MM-dd_HHmmss}_{key}.log");
             var e = Env(); e["FACELAB_WORK"] = _work; e["FACELAB_STATUS"] = _file; e["FACELAB_PREP"] = Paths.FromGame; _p = new Proc(Paths.Python, new[] { "-B", Path.Combine(Paths.Generator, "run_method.py"), m.Folder, f.Folder, Version, key }, Log, e, m.Folder); Count++;
@@ -222,11 +240,11 @@ namespace FaceLabClone
         /// <summary>Called every frame. True when something new can be shown.</summary>
         public static bool Tick()
         {
-            if (_p == null) return false; var done = _p.Exited; var news = done; try { var t = File.GetLastWriteTimeUtc(_file); if (File.Exists(_file) && (done || t != _read)) { string s; using (var f = new FileStream(_file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var r = new StreamReader(f)) s = r.ReadToEnd(); Status = JObject.Parse(s); _read = t; news = true; } } catch (Exception) { }
+            if (_p == null) { Next(); return false; } var done = _p.Exited; var news = done; try { var t = File.GetLastWriteTimeUtc(_file); if (File.Exists(_file) && (done || t != _read)) { string s; using (var f = new FileStream(_file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var r = new StreamReader(f)) s = r.ReadToEnd(); Status = JObject.Parse(s); _read = t; news = true; } } catch (Exception) { }
             if (!done) return news;
             _p.Wait(); var last = _p.Last; _p.Dispose(); _p = null; if (Status == null) Status = new JObject(); if (_stop) { Status["state"] = "stopped"; Status["error"] = "Stopped."; } else if ((string)Status["state"] == "working" || Status["state"] == null) { Status["state"] = "error"; Status["error"] = "The method ended unexpectedly: " + last; }
             var part = Path.Combine(For.Versions, Version + ".part"); try { if (Directory.Exists(part)) Directory.Delete(part, true); } catch (Exception) { }
-            if ((string)Status["state"] == "done") { Installer.Sync(); Models.Load(); Tidy(); } else Places.GiveBack(_key); Count++; return true;
+            if ((string)Status["state"] == "done") { Installer.Sync(); Models.Load(); Tidy(); } else { Places.GiveBack(_key); if (!_stop) { Failed[For.Folder] = (string)Status["error"]; Setup.Log(For.Name + ": " + Failed[For.Folder]); } } _ended++; Count++; return true;
         }
     }
 }

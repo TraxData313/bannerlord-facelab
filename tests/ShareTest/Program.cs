@@ -29,7 +29,7 @@ namespace FaceLabClone
                 {
                     if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FACELAB_HOME"))) { Console.WriteLine("Set FACELAB_HOME to a folder with copies first."); return 1; }
                     Sharing.Game = g.Game; bool Say(string s, float p) => true; bool Has(string w) => a.Skip(1).Contains(w);
-                    if (a[0] == "share") Sharing.Share(Face.All().First(x => x.Name == a[1]), a[2], Has("photos"), Has("steps"), "Tester", "v0.1.0", Say); if (a[0] == "backup") Sharing.BackUp(a[1], Has("photos"), Has("steps"), "v0.1.0", Say);
+                    if (a[0] == "share") Sharing.Share(Face.All().First(x => x.Name == a[1]), a[2], Has("photos"), Has("steps"), Has("note"), "Tester", "v0.1.0", Say); if (a[0] == "backup") Sharing.BackUp(a[1], Has("photos"), Has("steps"), "v0.1.0", Say);
                     if (a[0] == "import") { var bad = new List<string>(); var l = Sharing.Look(a[1], out var b); foreach (var p in l) { p.Do = (Sharing.Twice)Enum.Parse(typeof(Sharing.Twice), a[2]); if (l.Count < 5) Console.WriteLine($"  in the file: {p.M.Name}, by '{p.M.By}', {p.M.Photos} photos, {p.M.Steps} steps, here: {p.Here?.Name ?? "no"}"); } Console.WriteLine($"  added {Sharing.Import(l, b, Say, bad).Count}, trouble {bad.Count} {string.Join("; ", bad.Take(3))}"); }
                     foreach (var f in Face.All()) { var h = f.Head(); if (a[0] == "list" || a[0] == "import" && Face.All().Count < 8) Console.WriteLine($"  {(f.Female ? "woman" : "man")} {f.Name} | {f.MadeText} | {f.Photos().Count} photos | {h?.Race ?? "no head"} | shared {h?.Text("shared")} by {h?.Text("by")}"); } Console.WriteLine($"{a[0]}: {t.ElapsedMilliseconds} ms"); return 0;
                 }
