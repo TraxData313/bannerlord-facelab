@@ -14,7 +14,7 @@ Ideas, failed photos and better methods are all welcome. Please don't post photo
 | `src` | the C# part |
 | `tools/make_ui.py` | writes the screens (`GUI/Prefabs`, `GUI/Brushes`): change them here |
 | `tools/deploy.ps1` | copies the mod into the game, and never touches finished heads |
-| `tools/package.ps1` | builds and makes the zip for players, and refuses to pack game files or networks |
+| `tools/package.ps1` | builds and makes the zip for players, and refuses to pack game files or other networks than our own |
 | `tools/game_test.ps1` | runs the game with a list of test steps, muted, with its own faces folder |
 | `tests/ShareTest` | sharing and importing without starting the game, `bad_files.py` makes broken and hostile files for it |
 

@@ -5,6 +5,7 @@
 | what | where | licence |
 |---|---|---|
 | Parts of [bannerlord-editor-free-sdk](https://github.com/theartur2000/bannerlord-editor-free-sdk), which reads and writes the game's `.tpac` files | `module/FaceLabClone/generator/sdk` | MIT, see `LICENSE` in that folder |
+| `shape_small.pt`, our own network for the shape of a head. Trained on random heads made from ICT-FaceKit shapes. Some of them were painted and read by Meta Sapiens, so that it learns the mistakes Sapiens makes. No photos of real people | `module/FaceLabClone/methods/pipe` | non-commercial use only, like Meta Sapiens (CC BY-NC 4.0) |
 
 ## Downloaded by the player, from their makers
 

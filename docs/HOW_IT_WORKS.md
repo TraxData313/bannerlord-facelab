@@ -21,7 +21,7 @@ The last column has names you can search for on the internet. If you know someth
 | 7 Packing for the game | Head, skin and brows become 1 file. | Bannerlord `.tpac`, morph targets, BC1 and BC5 textures |
 | 8 The finished head | A picture of the head without hair. After 1 restart you see it in the game, with hair and clothes. | Lambert shading |
 
-Our network in step 3 was trained only on random heads, never on photos of real people.
+Our network in step 3 was trained only on random heads, never on photos of real people. It comes with the mod, 54 MB.
 
 ## Where things are
 
@@ -39,10 +39,11 @@ Your photos never leave your computer. FaceLab only goes online to get its parts
 
 - Meta Sapiens (step 2) is licensed for non-commercial use only (CC BY-NC 4.0). So use FaceLab and its heads for free things only.
 - A new model needs 1 restart, because the game reads the shape of a head only while it starts. 1 restart is enough for a whole queue.
-- Better photos help more than anything else: [which ones work best](../README.md#which-photos-work-best).
+- Better photos help more than anything else: [which ones work best](HOW_TO_USE.md#which-photos-work-best).
 
 ## If you want to make it better
 
+- [For developers and AIs](DEVELOPERS.md): the whole project in depth
 - [Adding a method](../module/FaceLabClone/METHODS.md): copy v5, change 1 step, and compare. Your methods go into `Documents\Mount and Blade II Bannerlord\FaceLab\methods`.
 - [What changed in each version of v5](../module/FaceLabClone/methods/pipe/VERSIONS.md)
 - [Older methods, and what we learned](HISTORY.md): what we tried, what didn't help, and where the likeness gets lost.

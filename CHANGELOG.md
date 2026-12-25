@@ -4,6 +4,7 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
+- The network for the shape of the head comes with the mod now, so a fresh install can build models right after the download (2026-12-25)
 - 1 simple screen without tabs. Small buttons open your characters folder, the downloaded models and the How it works page (2026-12-25)
 - The first time, a Download button on that screen gets what method v5 needs, with a progress bar. If something is deleted later, the button comes back (2026-12-25)
 - Inputs, Making of and Outputs replace the list of 8 steps. While a model is built, 1 line says what is happening, and every picture names the technique behind it (2026-12-25)

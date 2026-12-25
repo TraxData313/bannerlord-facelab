@@ -17,6 +17,5 @@
   "sapiens_normal_1b",
   "face_shapes"
  ],
- "preselect": true,
- "must_have": "networks/shape_small.pt"
+ "preselect": true
 }
