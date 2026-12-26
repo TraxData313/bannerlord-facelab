@@ -1,6 +1,6 @@
 # Method v5: notes
 
-The method for new models. What changed in which version is in `VERSIONS.md`.
+The method for new models. What changed in which version is in `docs/METHOD_CHANGELOG.md` of the repository.
 
 The shape of the head (steps 3 and 4) comes from a network. Skin, look and packing began as the files of Photo skin 4.
 

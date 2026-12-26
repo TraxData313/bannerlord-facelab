@@ -45,6 +45,6 @@ Your photos never leave your computer. FaceLab only goes online to get its parts
 
 - [For developers and AIs](DEVELOPERS.md): the whole project in depth
 - [Adding a method](../module/FaceLabClone/METHODS.md): copy v5, change 1 step, and compare. Your methods go into `Documents\Mount and Blade II Bannerlord\FaceLab\methods`.
-- [What changed in each version of v5](../module/FaceLabClone/methods/pipe/VERSIONS.md)
+- [What changed in each version of the method](METHOD_CHANGELOG.md)
 - [Older methods, and what we learned](HISTORY.md): what we tried, what didn't help, and where the likeness gets lost.
 - The code of v5 is in `module/FaceLabClone/methods/pipe/build.py`, step by step. The network sizes and settings are written there too.

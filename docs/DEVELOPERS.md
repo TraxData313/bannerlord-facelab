@@ -71,7 +71,7 @@ The screens in `GUI/Prefabs` are written by `tools/make_ui.py`. Change them ther
 | `bake.py`, `even.py`, `skin.py` | photos to 1 skin picture |
 | `eyelids.py`, `packing.py`, `iriscolour.py` | lids, eyes, packing |
 | `switches.py` | 1 switch for every change of the skin and packing |
-| `VERSIONS.md`, `NOTES.md` | what changed in which version, and what is open |
+| `NOTES.md` | what is open. What changed in which version: [METHOD_CHANGELOG.md](METHOD_CHANGELOG.md) |
 
 The other folders in `methods` are older ones, hidden. They stay as they are, so that old models can be compared.
 
@@ -163,7 +163,7 @@ quit
 
 - Nothing of the game, no finished heads and no photos of real people in the repository. The example person, Neya, doesn't exist.
 - Never change or delete a player's models, photos or saves. Deleting goes to the Recycle Bin.
-- A change that can alter a finished head gets a new method version: `method.json` and `VERSIONS.md`.
+- A change that can alter a finished head gets a new method version: `method.json` and [METHOD_CHANGELOG.md](METHOD_CHANGELOG.md).
 - Something the player notices gets a line in `CHANGELOG.md`.
 - Texts for players: short, plain words, digits for numbers. Technical names go in brackets or into these pages.
 - Characters are always clothed.

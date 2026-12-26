@@ -1,4 +1,4 @@
-"""The method for new models, v5 and later: photos to 1 head. The shape of the head comes from a network (netshape.py), the skin is painted from the photos. What changed in which version: VERSIONS.md"""
+"""The method for new models, v5 and later: photos to 1 head. The shape of the head comes from a network (netshape.py), the skin is painted from the photos. What changed in which version: docs/METHOD_CHANGELOG.md"""
 import os,json,pickle,tempfile,xml.etree.ElementTree as ET
 SMALL,GOOD=55,120      # width of the face in pixels
 WHO,TAG,N='person','_c3',8
