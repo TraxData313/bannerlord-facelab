@@ -4,6 +4,10 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
+- Nothing new yet.
+
+## [v0.1.0] - 2026-12-26
+
 - FaceLab comes with example models, with their photos and the Making of pictures, so you see how a model is made before you download anything. Delete them and they stay gone (2026-12-26)
 - New button "Remove everything": deletes the downloads (about 11 GB) and the preview pictures, and asks separately about your models. (2026-12-26)
 - New models open their mouth between the lips, no longer through the lower lip, and no dark slit shows when it is shut (method v5.1) (2026-12-26)

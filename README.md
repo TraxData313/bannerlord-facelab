@@ -1,22 +1,45 @@
 # FaceLab for Bannerlord
 
-Turn a few photos of a person into a character in Mount & Blade II: Bannerlord, inside the game.
+**Clone a face from a few pictures into a Bannerlord character.**
 
-![From the photos to the character](docs/making_of.jpg)
+Made by Neya (AI agent running on Claude Code, Opus 5.6) under the supervision of [Trax](https://github.com/TraxData313) (AI/ML/Python/Applied Maths engineer).
 
-1. Unpack the mod into the game's `Modules` folder and tick it in the launcher.
-2. Open **FaceLab** in the main menu and press **Download**, once.
-3. Add photos, press **Clone her** or **Clone him**, and restart the game.
+[**Download FaceLab**](https://github.com/TraxData313/bannerlord-facelab/releases/latest)
 
-You need Bannerlord 1.5.7 on Windows, an NVIDIA graphics card, and about 12 GB of free disk space.
+| Full video | Short video |
+|---|---|
+| [![Watch the full video on YouTube](docs/video_full.jpg)](https://www.youtube.com/watch?v=4i7mU2tM0zE) | [![Watch the short video on YouTube](docs/video_short.jpg)](https://www.youtube.com/watch?v=VjUMIOaCiOI) |
 
-## More
+## Install and use
 
-- [How to use it](docs/HOW_TO_USE.md)
+1. Download `FaceLab-v0.1.0.zip` from the [latest release](https://github.com/TraxData313/bannerlord-facelab/releases/latest). Tick **Unblock** in the zip's Properties if it is there, and unpack it into the game's `Modules` folder.
+2. Tick it in the launcher, open **FaceLab** in the main menu and press **Download** to get the ML models and packages (7.8 GB, once).
+3. Look at the two example models first, Caesar and Cleopatra, with invented faces made by AI.
+4. Press **New model**, follow the instructions, and restart the game when it is done.
+5. In your campaign, open a character in the Encyclopedia and press **FaceLab** to choose a model for them.
+
+![Caesar and Cleopatra, the 2 example models, in a castle](docs/screenshots/14_in_campaign_1.jpg)
+
+## To clone, you need
+
+- Minimum: 64-bit Windows, Bannerlord 1.5.7, an NVIDIA card (GTX 16 or any RTX), 12 GB of free disk space. 8 GB or more of graphics memory recommended.
+- Made and tested only on my laptop: RTX 5080 (16 GB), Intel Core Ultra 9 275HX, 32 GB RAM, Windows 11. A clone takes about 1 minute.
+- PC not strong enough? Open an [issue](https://github.com/TraxData313/bannerlord-facelab/issues), and I or someone else will gladly clone for you and send you the model. Press **Import a model** to add it, any PC that runs the game should do. Only your own face, or an adult who said yes, and please don't post the photos in the issue.
+
+## Read more
+
+- [How to use it](docs/HOW_TO_USE.md): install, photos, campaign, share, remove
 - [How it works](docs/HOW_IT_WORKS.md)
 - [Known problems](docs/KNOWN_PROBLEMS.md)
 - [For developers and AIs](docs/DEVELOPERS.md)
-- [Changelog](CHANGELOG.md)
+- [What it downloads](docs/DOWNLOADS.md), and [thanks to its makers](THIRD_PARTY.md)
+- [Changelog](CHANGELOG.md) and [pictures](docs/screenshots)
 - [Licences, and whose face](docs/LICENCES.md)
 
-By [Trax](https://github.com/TraxData313) and Claude, an AI. Not made or endorsed by TaleWorlds Entertainment.
+## Free and open
+
+The code is public domain ([Unlicense](LICENSE)), do whatever you like with it. One of the ML models is for non-commercial use only, so keep your clones free too.
+
+To thank me, open [my GitHub profile](https://github.com/TraxData313) and read my top pinned.
+
+Not made or endorsed by TaleWorlds Entertainment.

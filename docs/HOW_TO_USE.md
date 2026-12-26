@@ -7,14 +7,14 @@ From the zip to your own character in a campaign. You don't need to know anythin
 ## What you need
 
 - Bannerlord 1.5.7 on Windows. Other versions are not tested.
-- An NVIDIA graphics card for building faces, with about 6 GB of its memory free. Tested on 1 card with 16 GB. Finished faces need no special card.
+- An NVIDIA graphics card for building faces (GTX 16 or any RTX), with about 6 GB of its memory free. 8 GB or more recommended, tested on 1 card with 16 GB. Finished faces need no special card.
 - About 12 GB of free disk space, for the programs and networks that FaceLab downloads. All of that comes from their makers, and the addresses and checksums are in [components.json](../module/FaceLabClone/generator/components.json).
 
 Only importing models that others shared? Then you need just the game: no special graphics card and no downloads.
 
 ## Install
 
-1. Get `FaceLab-v0.1.0.zip` from the Releases page. Right-click it, open **Properties** and tick **Unblock** if it is there. Otherwise Windows may stop the game from loading the mod.
+1. Get `FaceLab-v0.1.0.zip` from the [latest release](https://github.com/TraxData313/bannerlord-facelab/releases/latest). Right-click it, open **Properties** and tick **Unblock** if it is there. Otherwise Windows may stop the game from loading the mod.
 2. Unpack it into `Mount & Blade II Bannerlord\Modules\`, so that there is a folder `Modules\FaceLabClone`.
 3. Tick **FaceLab - faces from photos** in the launcher and start the game.
 4. In the main menu open **FaceLab**. The first time, there is a **Download** button at the top that gets everything. This is needed once and took about 6 minutes on our line.
@@ -93,7 +93,7 @@ Nothing is installed in Windows, so removing FaceLab means deleting files.
 
 **Delete only a part:** without the downloads, finished models keep working, and FaceLab shows its **Download** button again. Without the models, everybody who wore one has their own look again.
 
-We have not tested yet how a campaign loads after the mod was removed. The save holds nothing but the own looks and 1 note of ours, so it should load with the usual warning about a missing mod. Keep a copy of the save.
+A campaign goes on without the mod. We tested it with 1 new campaign: 2 people wore a model, FaceLab was removed, and the save still loaded, ran and saved again. Both had their own faces and ages back. When you load such a save, the game can warn that a mod is missing. Keep a copy of the save, to be on the safe side.
 
 ## When something goes wrong
 
