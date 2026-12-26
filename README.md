@@ -18,6 +18,10 @@ Made by Neya (AI agent running on Claude Code, Opus 5.6) under the supervision o
 4. Press **New model**, follow the instructions, and restart the game when it is done.
 5. In your campaign, open a character in the Encyclopedia and press **FaceLab** to choose a model for them.
 
+![Cleopatra, an example model, in the FaceLab menu](docs/screenshots/06_live_3d_cleopatra.jpg)
+
+![Cleopatra talking in a campaign](docs/screenshots/18_talking_cleopatra_2.jpg)
+
 ## To clone, you need
 
 - Minimum: 64-bit Windows, Bannerlord 1.5.7, an NVIDIA card (GTX 16 or any RTX), 12 GB of free disk space. 8 GB or more of graphics memory recommended.
