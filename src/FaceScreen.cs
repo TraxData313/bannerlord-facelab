@@ -52,10 +52,19 @@ namespace FaceLabClone
         internal static void LoadLive() { if (_session || Game.Current != null) return; _want = null; _session = true; _map = _end = false; MBGameManager.StartNewGame(new LiveGame()); }
         /// <summary>Closes FaceLab: back to the main menu.</summary>
         internal static void End() { _want = null; _end = true; }
+        /// <summary>The character a model is shown on: its own one from facelab_models.xml. Big mods can delete all characters they don't know, or bring other clothes: then anybody of the game who is dressed. Null: it can't be shown, and setup.log says why.</summary>
+        private static BasicCharacterObject Template(Model m)
+        {
+            bool Dressed(BasicCharacterObject x) { try { return x?.Equipment != null && x.Equipment[EquipmentIndex.Body].Item != null; } catch (Exception) { return false; } }
+            var own = Game.Current.ObjectManager.GetObject<BasicCharacterObject>("model_" + m.Race); var races = TaleWorlds.Core.FaceGen.GetRaceNames(); var known = Array.IndexOf(races, m.Race) >= 0; if (known && Dressed(own)) return own;
+            var all = Game.Current.ObjectManager.GetObjectTypeList<BasicCharacterObject>(); var other = !known ? null : all.FirstOrDefault(x => x.Race == 0 && x.IsFemale == m.Female && Dressed(x)) ?? all.FirstOrDefault(x => x.Race == 0 && Dressed(x));
+            Setup.Log($"{m.Race}: {(known ? "the head is there" : "THE HEAD IS MISSING")} ({races.Length} heads), {(own == null ? "its character is missing" : Dressed(own) ? "its character is there" : "its character has no clothes")} ({all.Count} characters), shown on {other?.StringId ?? "nobody"}. Mods: {string.Join(", ", TaleWorlds.Engine.Utilities.GetModulesNames())}");
+            if (other == null) HomeScreen.Say = m.Label + " can't be shown here, probably because of another mod. The reason is in setup.log, in the folder logs of the downloads."; return other;
+        }
         /// <summary>A model as 1 text for FaceLabCharacterWidget: race, sex, clothes, look.</summary>
         internal static string Describe(Model m)
         {
-            if (!Loaded || m == null || !Models.Values(m, out var p)) return ""; var c = Game.Current.ObjectManager.GetObject<BasicCharacterObject>("model_" + m.Race); var race = Array.IndexOf(TaleWorlds.Core.FaceGen.GetRaceNames(), m.Race); if (c?.Equipment == null || race < 0) return "";
+            if (!Loaded || m == null || !Models.Values(m, out var p)) return ""; var c = Template(m); if (c == null) return ""; var race = Array.IndexOf(TaleWorlds.Core.FaceGen.GetRaceNames(), m.Race);
             var e = c.Equipment.Clone(false); for (var i = 0; i < 12; i++) if (i < 6 || i > 9) e[(EquipmentIndex)i] = EquipmentElement.Invalid; return string.Join("\n", race, m.Female ? 1 : 0, e.CalculateEquipmentCode(), Models.Grown(p).ToString());
         }
 
@@ -125,7 +134,7 @@ namespace FaceLabClone
             if (!(ScreenManager.TopScreen is CustomBattleScreen)) return;
             if (_end) { _end = _session = false; Game.Current.GameStateManager.PopState(); return; }
             var m = _want; _want = null; BasicCharacterObject c = null;
-            if (m != null && Models.Values(m, out var p, _fresh)) { c = Models.Character(m, Game.Current.ObjectManager.GetObject<BasicCharacterObject>("model_" + m.Race), Models.Grown(p), Pressed); if (c == null) HomeScreen.Say = m.Label + " can't be shown. Restart the game and try again."; }
+            if (m != null && Models.Values(m, out var p, _fresh)) { c = Models.Character(m, Template(m), Models.Grown(p), Pressed); }
             if (c != null) { Shown = m; Whom = null; _changed = _fresh && m.Look != null; HomeScreen.Person = m.Id; ScreenManager.PushScreen(ViewCreator.CreateMBFaceGeneratorScreen(c)); }
             else { if (_auto) { _auto = false; HomeScreen.Person = _back; HomeScreen.Say = (_took.Count == 1 ? _took[0] + " is" : $"{_took.Count} models are") + " finished, with pictures from the game."; } ScreenManager.PushScreen(new HomeScreen()); LoadingWindow.DisableGlobalLoadingWindow(); /* Custom Battle would only do it once it is on top for a while */ }
         }
