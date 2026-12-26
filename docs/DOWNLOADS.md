@@ -14,12 +14,12 @@
 
 ## When a file is gone
 
-FaceLab asks the maker first. If that fails, it tries our own copy on the [release page](https://github.com/TraxData313/bannerlord-facelab/releases) by itself. **The copies are not uploaded yet.**
+FaceLab asks the maker first. If that fails, it tries our own copy on the [release page](https://github.com/TraxData313/bannerlord-facelab/releases/tag/files-1) by itself. Only PyTorch has no copy there, because the NVIDIA parts in it have their own rules for sharing. If it is ever gone, somebody who has the file can give it to you, see below.
 
 ## Put the files in by hand
 
 1. In FaceLab press **Open Downloaded Models**, and make a folder there with the name `by hand`.
-2. Put the files from the list below into it. Get them from the release page, from their makers, or from a friend. A big file that comes in pieces (`.1`, `.2`, `.3`) can stay in pieces.
+2. Put the files from the list below into it. Get them from the [release page](https://github.com/TraxData313/bannerlord-facelab/releases/tag/files-1), from their makers, or from a friend. A big file that comes in pieces (`.1`, `.2`, `.3`) can stay in pieces.
 3. Press **Download** again. FaceLab takes what is in the folder and loads only the rest. The Python files are only used from there when all of them are there.
 4. When it is done, you can delete the folder.
 
@@ -64,4 +64,4 @@ FaceLab asks the maker first. If that fails, it tries our own copy on the [relea
 | `sapiens_normal_1b.pt2` | 4.7 GB |
 | `ICT-FaceKit-FaceXModel.zip` | 121.4 MB |
 
-For developers: `python tools/archive.py <folder>` makes a full copy of all these files and writes the list `generator/spare.json`. Run it after every change of `requirements.txt` or `components.json`.
+For developers: `python tools/archive.py <folder>` makes a full copy of all these files and writes the list `generator/spare.json`. Run it after every change of `requirements.txt` or `components.json`, and upload the new files as a new release (`files-2`, set in `HOMES`). Never change `files-1`, older versions of FaceLab need it.
