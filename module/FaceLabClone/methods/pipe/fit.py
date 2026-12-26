@@ -37,7 +37,7 @@ class Model:
         s.cont=T((d[inv]<.03)&(P[:,2]<1.70))             # skin that can form the cheek / jaw outline
         dq=cKDTree(lb[LIPS+EYES]).query(Pw)[0]; s.soft=T(.15+.85*np.clip(dq/.012,0,1)**2)
         wl=1/(.0018+np.minimum(eb['spread'],.02)); wl[eb['spread']>.012]=0; wl[OVAL]=0; wl[IRIS]=0; wl/=np.median(wl[wl>0]); wl[LIPS]*=LIPW; wl[EYES]*=LIPW; wl=np.clip(wl,0,3*LIPW); s.wl=T(wl)
-        s.off={r:s._attach(h.parts[r]['P']) for r in h.parts if r!='base'}; Model.made[sex]=dict(s.__dict__)
+        s.off={r:s._attach(h.parts[r]['P']) for r in h.parts if r!='base'}; s.off['mouth']=s._teeth(*s.off['mouth']); Model.made[sex]=dict(s.__dict__)
     B=jaw=None
     def gentle(s):
         """from now on the free movement D is not 1 offset per point but MODES smooth bends of the inner face"""
@@ -54,6 +54,15 @@ class Model:
     def _attach(s,Q):
         """smooth blend of the skin offsets around each point (mouth, lashes)"""
         d=torch.cdist(T(Q),s.P); v,i=d.topk(10,largest=False); w=1/(v+3e-4)**2; w=w/w.sum(1,keepdim=True); return i,w
+    def _teeth(s,i,w):
+        """the teeth follow the edge where the lips touch, not the nearest skin: else they hang below the upper lip and show in a shut mouth. Fades out 5 to 12 mm away from that edge"""
+        from switches import on
+        if not on('mouth_line'): return i,w
+        from scipy.spatial import cKDTree
+        P=s.P.cpu().numpy(); Q=np.asarray(s.h.parts['mouth']['P']); e=np.where(cKDTree(Q).query(P)[0]<.0007)[0]; sewn=cKDTree(P).query(Q)[0]<.0007
+        dx=np.abs(Q[:,None,0]-P[e][None,:,0]); j=np.argsort(dx,axis=1)[:,:10]; g=np.exp(-(np.take_along_axis(dx,j,1)/.004)**2)+1e-9; g/=g.sum(1,keepdims=True)
+        t=np.clip((.012-np.abs(Q[:,2]-(P[e[j],2]*g).sum(1)))/.007,0,1); t=t*t*(3-2*t); t[sewn]=0; t=T(t)[:,None]
+        return torch.cat([i,T(e[j],torch.long)],1),torch.cat([w*(1-t),T(g)*t],1)
     def ident(s,q):
         c=s.P.new_tensor([0,.10,1.66]); d=s.mean+torch.einsum('k,kic->ic',q['a'],s.ID); g=q['lg'].exp()-1
         return s.P+d+g*(s.M@(s.P+d-c))+s.one*q['T']+(s.WM@s.fine(q['D']) if s.B is not None else (s.WM@q['D'])*s.free)

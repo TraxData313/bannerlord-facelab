@@ -69,6 +69,7 @@ The screens in `GUI/Prefabs` are written by `tools/make_ui.py`. Change them ther
 | `net.py`, `netshape.py`, `heads.py`, `shape_small.pt` | the network for the shape. `net.py` and `heads.py` must stay the ones it was trained with |
 | `fit.py` | the head model, and matching camera and expression of each photo |
 | `bake.py`, `even.py`, `skin.py` | photos to 1 skin picture |
+| `lipline.py` | puts the opening of the mouth between the lips |
 | `eyelids.py`, `packing.py`, `iriscolour.py` | lids, eyes, packing |
 | `switches.py` | 1 switch for every change of the skin and packing |
 | `NOTES.md` | what is open. What changed in which version: [METHOD_CHANGELOG.md](METHOD_CHANGELOG.md) |

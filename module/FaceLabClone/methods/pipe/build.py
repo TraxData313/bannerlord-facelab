@@ -45,7 +45,10 @@ def build(job):
     for i,x in enumerate(G,1): job.show(f'Look {i} of {len(G)}',F.draw(m,x,F.mkcam(0,0,1.,17),900,900,plain=True)[0])
     job.value('each look changed the shape by '+', '.join(f'{float((b-a).norm(dim=1).mean())*1000:.1f} mm' for a,b in zip(G,G[1:])))
     job.stage(4,N,'Laying the head on the photos','The shape stays as it is. For every photo the camera and the expression are matched exactly, so eyes, nose and mouth of the photo land in the right place on the head.','Adam, 80 steps, only camera, focal length and expression of each photo.','Adam optimizer, camera pose estimation')
-    c,e=netshape.lay(m,ph,q,c,e)
+    from switches import on
+    if on('mouth_line'):      # a copy of the head: the network itself needs its lip points where it learned them
+        import copy,lipline; m=lipline.place(copy.copy(m)); c,e=netshape.lay(m,ph,q,c,e); X0,up=lipline.raise_(m,X0,ph,c,e); X0,back=lipline.tuck(m,X0); job.value(f'the opening of the mouth moved up by {np.median(up):.1f} mm to the line between the lips, its edge back by up to {back.max() if len(back) else 0:.1f} mm')
+    else: c,e=netshape.lay(m,ph,q,c,e)
     for j in use: job.show(f'Seen as in photo {j+1}',F.draw(m,F.shapeof(m,X0,e[j]),{k:v.detach() for k,v in c[j].items()},900,900,plain=True)[0])
     job.show('The head at rest',F.draw(m,X0,F.mkcam(0,0,1.,17),900,900,plain=True)[0]); job.show('The head at rest, turned',F.draw(m,X0,F.mkcam(35,0,1.,17),900,900,plain=True)[0])
     for j in use:

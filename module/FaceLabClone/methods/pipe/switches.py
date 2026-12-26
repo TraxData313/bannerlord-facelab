@@ -1,6 +1,6 @@
 """Photo skin 4 = Photo skin 3 + the switches in NEW. 1 switch per change; without NEW it gives Photo skin 3 again."""
 ALL=('pale','fill','eyes','shine','lids','iris','gaze','lash','whole','neck','rim','brow','ear')
-NEW=('nostril','even','seam','corner','flecks','beard','mouth','liner','rest','lashes')      # new in Photo skin 4; flecks, beard, mouth and liner need even
+NEW=('nostril','even','seam','corner','flecks','beard','mouth','liner','rest','lashes','mouth_line')      # new in Photo skin 4; flecks, beard, mouth and liner need even
 #   pale  : the eyeball uses only the pale part of the game's own eye picture, no blood red corners
 #   fill  : skin no photo shows takes its colour from plain skin only, never from eyebrows, eye make-up or lips
 #   eyes  : around each eye the photo with that eye open paints; closed eyes only fill what the others do not show
@@ -22,6 +22,7 @@ NEW=('nostril','even','seam','corner','flecks','beard','mouth','liner','rest','l
 #   liner : eyeliner drawn out past the eye corner, shown by every photo, is make-up: those eyes stay as in Photo skin 3
 #   rest  : the lids rest as open as in the photos, not wider (network methods only)
 #   lashes: beside the bridge of the nose, a photo that is much darker than another one shows eyelashes in front of the skin (side views): the other one paints
+#   mouth_line: the 3D mouth opens where the photos show the line between the lips, and the inside of the mouth stays behind shut lips, teeth included
 #   corner: a lid pushed out in front of the eyeball moves as 1 soft line, not as 1 sharp peak beside the eye corner
 #   seam : the mirrored copy of the other cheek takes the tone of the skin beside it, so no edge shows where it begins
 ON=set(ALL+NEW)

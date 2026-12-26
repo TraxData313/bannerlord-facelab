@@ -11,6 +11,14 @@ Every model keeps the exact version it was built with: the name in the lists, an
 
 Paths start in `module/FaceLabClone`.
 
+## v5.1, 2026-12-26
+
+| what | why | where |
+|---|---|---|
+| The mouth opens where the photos show the line between the lips | the lip points on the game's head sat about 3 mm too high, so the line was painted on the upper lip and the lower lip split | `methods/pipe/lipline.py` (`place`, `raise_`), `build.py`, switch `mouth_line` |
+| The inside of the mouth stays behind shut lips | the network flattens the upper lip of men, and a dark slit showed | `methods/pipe/lipline.py` (`tuck`), switch `mouth_line` |
+| The teeth follow the edge of the lips | they followed the nearest skin and hung about 1 mm too low, so they showed in a shut mouth | `methods/pipe/fit.py` (`_teeth`), switch `mouth_line` |
+
 ## v5, 2026-12-25
 
 The only method for new models since then. The former "Small network" with better eyes and skin.
