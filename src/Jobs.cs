@@ -238,7 +238,13 @@ namespace FaceLabClone
                     {
                         if (byHand || Spare.Test != "") throw new IOException(byHand ? "they were put in by hand" : "a test without the makers");
                         Run(uv, d, env, null, "venv", "--python", "3.12", "--allow-existing", Path.Combine(d, "env"));
-                        Run(uv, d, env, null, "pip", "install", "--python", Paths.Python, "--require-hashes", "--torch-backend", "cu128", "-r", Path.Combine(Paths.Generator, "requirements.txt")); break;
+                        Run(uv, d, env, null, "pip", "install", "--python", Paths.Python, "rocm-bootstrap");
+var target = "";
+Run(Path.Combine(d, "env", "Scripts", "rocm-bootstrap-detect.exe"), d, env, s => { if (target == "" && !string.IsNullOrWhiteSpace(s) && s.Trim().StartsWith("gfx")) target = s.Trim(); });
+if (target == "") throw new IOException("No supported AMD ROCm GPU was detected (RX 7000 or RX 9000 series on Windows 11 required).");
+
+Run(uv, d, env, null, "pip", "install", "--python", Paths.Python, "--index-url", "https://stable.repo.amd.com/rocm/whl-next/", $"torch[device-{target}]");
+Run(uv, d, env, null, "pip", "install", "--python", Paths.Python, "mediapipe==1.2.2", "numpy==2.5.3", "scipy==1.18.1", "pillow==12.3.0", "opencv-contrib-python==5.0.0.93"); break;
                     }
                     catch (IOException e) when (n < 5) { Log("try " + n + " failed: " + e.Message); Text = what + ", trying again"; for (var i = 0; i < 15 * n; i++) { Check(); Thread.Sleep(200); } }
                     catch (IOException e) { Log("the libraries from their makers failed: " + e.Message); Text = what; try { Offline(uv, d, env, what); break; } catch (Exception f) when (!(f is Stopped)) { Log("our copies of the libraries failed: " + f.Message); throw new IOException(Lost(e.Message, "the Python libraries")); } }
