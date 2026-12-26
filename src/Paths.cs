@@ -42,6 +42,9 @@ namespace FaceLabClone
         /// <summary>The photo guide opens by itself with the first new model, until the player has closed it once.</summary>
         public static bool GuideSeen { get { try { return (bool?)Settings()["guide_seen"] == true; } catch (Exception) { return false; } } set { try { Set("guide_seen", value); } catch (Exception) { } } }
 
+        /// <summary>The example models that were added once already, also those the player has deleted since.</summary>
+        public static List<string> Examples { get { try { return (Settings()["examples"] as JArray)?.Select(x => (string)x).ToList() ?? new List<string>(); } catch (Exception) { return new List<string>(); } } set { try { Set("examples", new JArray(value)); } catch (Exception) { } } }
+
         /// <summary>The name the player gave for the models they share, or "".</summary>
         public static string Author { get { try { return (string)Settings()["author"] ?? ""; } catch (Exception) { return ""; } } set { try { Set("author", value); } catch (Exception) { } } }
 

@@ -8,7 +8,7 @@ From the zip to your own character in a campaign. You don't need to know anythin
 
 - Bannerlord 1.5.7 on Windows. Other versions are not tested.
 - An NVIDIA graphics card for building faces, with about 6 GB of its memory free. Tested on 1 card with 16 GB. Finished faces need no special card.
-- About 10 GB of disk space, for the programs and networks that FaceLab downloads. All of that comes from their makers, and the addresses and checksums are in [components.json](../module/FaceLabClone/generator/components.json).
+- About 12 GB of free disk space, for the programs and networks that FaceLab downloads. All of that comes from their makers, and the addresses and checksums are in [components.json](../module/FaceLabClone/generator/components.json).
 
 Only importing models that others shared? Then you need just the game: no special graphics card and no downloads.
 
@@ -26,6 +26,8 @@ Only importing models that others shared? Then you need just the game: no specia
 ## Make a character
 
 The line at the bottom always says what comes next.
+
+FaceLab comes with example models. Look at their **Inputs**, **Making of** and **Outputs** to see how a model is made. You can do that before any download. To wear one in a campaign, restart the game once. An example that you delete doesn't come back.
 
 1. The first time, press **Download**.
 2. Press **New model**, give it a name, add photos of 1 person and press **Clone her** or **Clone him**. It takes about 1 minute, more photos take longer. The bar says what is happening, and **Making of** shows the pictures as they are made. **Outputs** has the finished character.

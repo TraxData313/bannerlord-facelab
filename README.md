@@ -8,7 +8,7 @@ Turn a few photos of a person into a character in Mount & Blade II: Bannerlord, 
 2. Open **FaceLab** in the main menu and press **Download**, once.
 3. Add photos, press **Clone her** or **Clone him**, and restart the game.
 
-You need Bannerlord 1.5.7 on Windows, an NVIDIA graphics card, and about 10 GB of disk space.
+You need Bannerlord 1.5.7 on Windows, an NVIDIA graphics card, and about 12 GB of free disk space.
 
 ## More
 

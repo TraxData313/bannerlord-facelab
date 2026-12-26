@@ -175,3 +175,7 @@ quit
 - [Older methods, and what we learned](HISTORY.md)
 - [The .facelab file](SHARING.md) and [the photo prompt](PHOTO_PROMPT.md)
 - [Known problems](KNOWN_PROBLEMS.md), [helping](../CONTRIBUTING.md), [parts of others](../THIRD_PARTY.md)
+
+## Example models
+
+Every `.facelab` file in `module/FaceLabClone/examples` is added once, at the first start after it came (`src/Examples.cs`), through the same import as a shared model, so no head of the game is in the zip. `settings.json` remembers the file names under `examples`. To make one: put the finished model into a folder of copies, set `FACELAB_HOME` to it and `FACELAB_BY` to `FaceLab`, and run `ShareTest share "<name>" <file> photos steps`. About 4 MB each. Only use photos of nobody real.
