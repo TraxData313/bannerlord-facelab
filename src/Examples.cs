@@ -25,7 +25,9 @@ namespace FaceLabClone
                     try
                     {
                         var l = Sharing.Look(f, out _); foreach (var p in l) p.Do = Sharing.Twice.Skip;      // one that is here already, from a backup, stays as it is
-                        foreach (var to in Sharing.Import(l, false, Work.Say, new List<string>())) { var v = Path.Combine(to, "versions", "version 1", "version.json"); var j = JObject.Parse(File.ReadAllText(v)); j["example"] = true; File.WriteAllText(v, j.ToString()); }
+                        foreach (var to in Sharing.Import(l, false, Work.Say, new List<string>())) { var v = Path.Combine(to, "versions", "version 1", "version.json"); var j = JObject.Parse(File.ReadAllText(v)); j["example"] = true; File.WriteAllText(v, j.ToString());
+                            // the pictures from the game lie beside the file, so Outputs has something to show before the restart
+                            for (var i = 0; i < Snap.Files.Length; i++) { var p = f.Substring(0, f.Length - 8) + (i == 0 ? "_front.jpg" : "_half.jpg"); if (File.Exists(p)) Thumbs.Convert(p, Path.Combine(Path.GetDirectoryName(v), Snap.Files[i]), 0); } }
                         done.Add(Path.GetFileNameWithoutExtension(f));
                     }
                     catch (Exception e) { Setup.Log("example " + Path.GetFileName(f) + ": " + e.Message); }      // tried again at the next start
