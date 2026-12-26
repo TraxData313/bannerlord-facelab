@@ -4,6 +4,10 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
+- Nothing new yet.
+
+## [v0.1.2] - 2026-12-26
+
 - Models can now also be shown in 3D and customized when a big mod removes the characters that FaceLab brings along. If a model still can't be shown, FaceLab says so, and its log says why. (2026-12-26)
 
 ## [v0.1.1] - 2026-12-26

@@ -2,7 +2,7 @@
 <Module>
   <Name value="FaceLab - faces from photos" />
   <Id value="FaceLabClone" />
-  <Version value="v0.1.1" />
+  <Version value="v0.1.2" />
   <DefaultModule value="false" />
   <ModuleCategory value="Singleplayer" />
   <ModuleType value="Community" />

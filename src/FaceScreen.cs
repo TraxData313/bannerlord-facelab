@@ -57,9 +57,9 @@ namespace FaceLabClone
         {
             bool Dressed(BasicCharacterObject x) { try { return x?.Equipment != null && x.Equipment[EquipmentIndex.Body].Item != null; } catch (Exception) { return false; } }
             var own = Game.Current.ObjectManager.GetObject<BasicCharacterObject>("model_" + m.Race); var races = TaleWorlds.Core.FaceGen.GetRaceNames(); var known = Array.IndexOf(races, m.Race) >= 0; if (known && Dressed(own)) return own;
-            var all = Game.Current.ObjectManager.GetObjectTypeList<BasicCharacterObject>(); var other = !known ? null : all.FirstOrDefault(x => x.Race == 0 && x.IsFemale == m.Female && Dressed(x)) ?? all.FirstOrDefault(x => x.Race == 0 && Dressed(x));
+            var all = Game.Current.ObjectManager.GetObjectTypeList<BasicCharacterObject>(); var other = !known ? null : all.FirstOrDefault(x => x.Race == 0 && x.IsFemale == m.Female && Dressed(x)) ?? all.FirstOrDefault(x => x.Race == 0 && Dressed(x)) ?? all.FirstOrDefault(Dressed);
             Setup.Log($"{m.Race}: {(known ? "the head is there" : "THE HEAD IS MISSING")} ({races.Length} heads), {(own == null ? "its character is missing" : Dressed(own) ? "its character is there" : "its character has no clothes")} ({all.Count} characters), shown on {other?.StringId ?? "nobody"}. Mods: {string.Join(", ", TaleWorlds.Engine.Utilities.GetModulesNames())}");
-            if (other == null) HomeScreen.Say = m.Label + " can't be shown here, probably because of another mod. The reason is in setup.log, in the folder logs of the downloads."; return other;
+            if (other == null) HomeScreen.Say = m.Label + " can't be shown here, probably because of another mod. The reason is in " + System.IO.Path.Combine(Paths.Logs, "setup.log"); return other;
         }
         /// <summary>A model as 1 text for FaceLabCharacterWidget: race, sex, clothes, look.</summary>
         internal static string Describe(Model m)
