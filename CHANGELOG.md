@@ -4,7 +4,7 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
-- Nothing new yet.
+- Fixed a crash after the restart when another installed mod only works in campaigns ("Unable to cast BasicGameStarter to CampaignGameStarter"). FaceLab now leaves that mod out while it shows characters, and writes its name into its log. (2026-12-26)
 
 ## [v0.1.0] - 2026-12-26
 

@@ -31,7 +31,7 @@ namespace FaceLabClone
         internal static bool Changed { get { var v = View; return v != null && _ready == v && (_changed || Current(v).ToString() != _opened); } }
 
         /// <summary>Opens a model from the main menu. fresh: with the look the method made, without what was changed here.</summary>
-        internal static void Show(Model m, bool fresh = false) { if (m == null) return; _want = m; _fresh = fresh; _session = true; _map = _end = false; if (Game.Current == null) MBGameManager.StartNewGame(new CustomGameManager()); }
+        internal static void Show(Model m, bool fresh = false) { if (m == null) return; _want = m; _fresh = fresh; _session = true; _map = _end = false; if (Game.Current == null) MBGameManager.StartNewGame(new LiveGame()); }
 
         /// <summary>Takes the pictures of finished models that have none yet, 1 after the other, and comes back to the same page. A key or a mouse button stops it after the current one.</summary>
         internal static void TakePictures() { var m = PictureNext(); if (m == null) return; _back = HomeScreen.Person; _auto = true; _took = new List<string>(); Try(m); }
@@ -49,7 +49,7 @@ namespace FaceLabClone
         /// <summary>FaceLab from the main menu, with the game's characters and clothes loaded.</summary>
         internal static bool Loaded => _session && Game.Current != null; internal static bool FromMenu => _session; private static bool _end;
         /// <summary>Loads them. FaceLab opens again by itself, at the same model.</summary>
-        internal static void LoadLive() { if (_session || Game.Current != null) return; _want = null; _session = true; _map = _end = false; MBGameManager.StartNewGame(new CustomGameManager()); }
+        internal static void LoadLive() { if (_session || Game.Current != null) return; _want = null; _session = true; _map = _end = false; MBGameManager.StartNewGame(new LiveGame()); }
         /// <summary>Closes FaceLab: back to the main menu.</summary>
         internal static void End() { _want = null; _end = true; }
         /// <summary>A model as 1 text for FaceLabCharacterWidget: race, sex, clothes, look.</summary>
