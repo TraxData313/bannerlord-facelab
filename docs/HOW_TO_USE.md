@@ -9,14 +9,14 @@ From the zip to your own character in a campaign. You don't need to know anythin
 - Bannerlord 1.5.7 on Windows. Other versions are not tested.
 - A graphics card for building faces, with about 6 GB of its memory free. 8 GB or more recommended. Finished faces need no special card.
   - **NVIDIA:** GTX 16 or any RTX. Tested on 1 card with 16 GB.
-  - **AMD, new and little tested:** RX 7000, RX 9000 or a newer Ryzen with graphics, on Windows 11, with AMD's newest driver. RX 6000 is not officially supported by AMD, but may work. FaceLab sees by itself which card you have. With both, it uses the NVIDIA card.
+  - **AMD, still new:** RX 7000, RX 9000 or a newer Ryzen with graphics, on Windows 11, with AMD's newest driver. RX 6000 is not officially supported by AMD, but may work. FaceLab sees by itself which card you have. With both, it uses the NVIDIA card.
 - About 12 GB of free disk space, for the programs and networks that FaceLab downloads. All of that comes from their makers, and the addresses and checksums are in [components.json](../module/FaceLabClone/generator/components.json).
 
 Only importing models that others shared? Then you need just the game: no special graphics card and no downloads.
 
 ## Install
 
-1. Get `FaceLab-v0.1.2.zip` from the [latest release](https://github.com/TraxData313/bannerlord-facelab/releases/latest) or from [Nexus Mods](https://www.nexusmods.com/mountandblade2bannerlord/mods/15961). Right-click it, open **Properties** and tick **Unblock** if it is there. Otherwise Windows may stop the game from loading the mod.
+1. Get `FaceLab-v0.2.0.zip` from the [latest release](https://github.com/TraxData313/bannerlord-facelab/releases/latest) or from [Nexus Mods](https://www.nexusmods.com/mountandblade2bannerlord/mods/15961). Right-click it, open **Properties** and tick **Unblock** if it is there. Otherwise Windows may stop the game from loading the mod.
 2. Unpack it into `Mount & Blade II Bannerlord\Modules\`, so that there is a folder `Modules\FaceLabClone`.
 3. Tick **FaceLab - faces from photos** in the launcher and start the game.
 4. In the main menu open **FaceLab**. The first time, there is a **Download** button at the top that gets everything. This is needed once and took about 6 minutes on our line.
@@ -105,7 +105,8 @@ A campaign goes on without the mod. We tested it with 1 new campaign: 2 people w
 | The download stops | Press **Download** again. Finished parts are kept |
 | The download keeps failing | [Put the files in by hand](DOWNLOADS.md#put-the-files-in-by-hand) |
 | "No graphics card that can build was found" | Building needs an NVIDIA card, or an AMD card from the RX 6000 series on. Models that others shared work without it |
-| "AMD's PyTorch is installed, but it can't use your card" | Install AMD's newest driver, restart the computer and press **Download** again. If Smart App Control of Windows is on, it blocks parts of AMD's PyTorch. Think twice before you turn it off: it protects the whole computer, and older versions of Windows can't turn it on again |
+| "AMD's PyTorch is installed, but it can't use your card" | Install AMD's newest driver, restart the computer and press the download button again. What is downloaded already is kept. If Smart App Control of Windows is on, it blocks parts of AMD's PyTorch. Think twice before you turn it off: it protects the whole computer, and older versions of Windows can't turn it on again |
+| "The folder is too deep" | Only with AMD cards: their files have very long names, so the path of the downloads folder can have 64 letters at most. Press **Use the standard folder**, or choose a short one like `D:\FaceLab` |
 | The graphics card ran out of memory | Close other programs that use it, or lower the texture quality of the game, and press **Clone** again |
 | A new model looks like nobody, or isn't there | It needs 1 restart of the game |
 | It looks like somebody else | Mostly the photos: [which ones work best](#which-photos-work-best). Press **New model** and try others |

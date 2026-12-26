@@ -67,6 +67,11 @@ namespace FaceLabClone
             return "";
         }
 
+        /// <summary>How long the path of the downloads folder may be with this card: Windows takes 259 letters, the longest file of AMD has 164, and "\\python\\env\\Lib\\site-packages\\" is between them.</summary>
+        internal const int Longest = 64;
+        /// <summary>What is wrong with a folder for the downloads, or "". Only AMD's files have names this long.</summary>
+        internal static string TooDeep(string downloads) { var n = Path.GetFullPath(downloads).TrimEnd('\\').Length; return Amd == null || n <= Longest ? "" : $"AMD's files have very long names, so the path of the downloads folder can have {Longest} letters at most. This one has {n}:\n{downloads}"; }
+
         // ---- what is installed: card.txt beside Python says "amd <chip> <number of the card>". Without it, it is the one for NVIDIA cards
         private static string Note => Path.Combine(Paths.PythonDir, "card.txt");
         private static string[] Noted { get { try { return File.Exists(Note) ? File.ReadAllText(Note).Trim().Split(' ') : null; } catch (Exception) { return null; } } }
@@ -84,11 +89,13 @@ namespace FaceLabClone
             var s = memory > 0 && memory < 7500 ? $"Your graphics card has {memory / 1024.0:0} GB of memory. Building was tested with 16 GB and needs about 6 GB free, so it may run out of memory." : ""; if (Nvidia) return s;
             return (s + (Amd.Official ? " Building with AMD cards is new. It needs Windows 11 and AMD's newest driver." : $" AMD doesn't officially support building with cards like yours ({Amd.Cards}), so it may not work.")).Trim();
         }
+        /// <summary>The last answer of Help, so the screen knows this error from others.</summary>
+        internal static string Said { get; private set; }
         /// <summary>Why AMD's PyTorch may not run although it is there.</summary>
         internal static string Help()
         {
             var sac = false; try { using (var k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\CI\Policy")) sac = (k?.GetValue("VerifiedAndReputablePolicyState") as int? ?? 0) == 1; } catch (Exception) { }
-            return "AMD's PyTorch is installed, but it can't use your card. " + (sac ? "Smart App Control of Windows is on, and it blocks parts of AMD's PyTorch." : "Install AMD's newest driver (Adrenalin), restart the computer and press Download again.") + $" FaceLab needs Windows 11 for AMD cards. More in {Path.Combine(Paths.Logs, "setup.log")}";
+            return Said = "AMD's PyTorch is installed, but it can't use your card. " + (sac ? "Smart App Control of Windows is on, and it blocks parts of AMD's PyTorch." : "Install AMD's newest driver (Adrenalin), restart the computer and press the button again.") + $" FaceLab needs Windows 11 for AMD cards. More in {Path.Combine(Paths.Logs, "setup.log")}";
         }
 
         // ---- the graphics cards Windows knows: name and device id

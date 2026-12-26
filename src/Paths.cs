@@ -31,10 +31,12 @@ namespace FaceLabClone
         public static string Logs => Path.Combine(Downloads, "logs");
         public static string Generator => Path.Combine(Module, "generator");
 
+        /// <summary>Where the downloads go when the player chooses nothing.</summary>
+        internal static string Standard => string.IsNullOrEmpty(Home) ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Mount and Blade II Bannerlord", "FaceLab") : Path.Combine(Home, "downloads");
         private static string ReadDownloads()
         {
             try { var s = File.Exists(SettingsFile) ? (string)JObject.Parse(File.ReadAllText(SettingsFile))["downloads"] : null; if (!string.IsNullOrWhiteSpace(s) && Path.IsPathRooted(s)) return s; } catch (Exception) { }
-            return string.IsNullOrEmpty(Home) ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Mount and Blade II Bannerlord", "FaceLab") : Path.Combine(Home, "downloads");
+            return Standard;
         }
         public static void SetDownloads(string d) { Directory.CreateDirectory(d); Set("downloads", d); Downloads = d; }
         private static JObject Settings() { try { return File.Exists(SettingsFile) ? JObject.Parse(File.ReadAllText(SettingsFile)) : new JObject(); } catch (Exception) { return new JObject(); } }

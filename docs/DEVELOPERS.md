@@ -124,6 +124,7 @@ A campaign remembers a face by its **race id** (`race` in `version.json`). Never
 - **WPF makes the process DPI aware** with its first picture, which shrinks the game with Windows scaling. `KeepScreenSize` in `SubModule.cs` stops that.
 - **NVIDIA's cache:** each build uses `gpu_cache`. The shared one of the driver is often full, and then every build loses about 13 seconds.
 - **2 AMD chips in 1 computer** are common, because many Ryzen processors have graphics too. PyTorch only has the code for the chip in `card.txt`, and `HIP_VISIBLE_DEVICES` hides the other one. To try an install for another card: `FACELAB_CARD` = `nvidia`, `none` or a chip like `gfx1201`.
+- **AMD's file names are up to 164 letters long**, and Windows takes 259 with the folder. `Card.TooDeep` has the limit for the downloads folder, `Longest`. `tools/amd_packages.py` prints the longest names, so look at them when AMD's version changes.
 - **2 builds of the same photos are never exactly the same.** Part of the skin is random.
 - **Fit errors and face recognition scores mislead.** Better numbers gave worse faces several times. Judge by eye, in the game.
 

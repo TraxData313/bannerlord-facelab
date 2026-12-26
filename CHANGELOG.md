@@ -4,7 +4,9 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
-- FaceLab can build with AMD cards too: RX 7000 and RX 9000 on Windows 11, and maybe RX 6000. It sees by itself which card you have. Nothing changes for NVIDIA cards. Thanks to kaidome, who got it working first. New and little tested. (2026-12-26)
+- FaceLab can build with AMD cards too: RX 7000 and RX 9000 on Windows 11, and maybe RX 6000. It sees by itself which card you have. Nothing changes for NVIDIA cards. Thanks to kaidome, who got it working first. kaidome also tested this version, on an RX 9070 XT. (2026-12-26)
+- With an AMD card, FaceLab tells you before the download if the folder you chose is too deep for the long file names of AMD, and offers the standard one. (2026-12-26)
+- When a model can't be shown, FaceLab now always says so, tells you if moving it to the end of the load order helps, and writes the exact reason into its log. (2026-12-26)
 
 ## [v0.1.2] - 2026-12-26
 
