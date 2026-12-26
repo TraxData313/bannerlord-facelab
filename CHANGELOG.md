@@ -4,7 +4,7 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
-- Nothing new yet.
+- When a model can't be shown, FaceLab now always says so, tells you if moving it to the end of the load order helps, and writes the exact reason into its log. (2026-12-26)
 
 ## [v0.1.2] - 2026-12-26
 
