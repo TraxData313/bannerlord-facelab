@@ -42,7 +42,7 @@ namespace FaceLabClone
             Module.CurrentModule.OverrideInitialStateOption("Exit", new InitialStateOption("Exit", o.Name, o.OrderIndex, () =>
             {
                 if (!Builder.Running && !Setup.Running) { o.DoAction(); return; } var b = Builder.Running;
-                InformationManager.ShowInquiry(new InquiryData(b ? Builder.Queue.Count > 0 ? $"{Builder.For.Name} is still being built, and {Builder.Queue.Count} more {(Builder.Queue.Count == 1 ? "is" : "are")} in the queue" : $"{Builder.For.Name} is still being built" : "The download is still running", b ? "The build stops when the game closes, and starts again from step 1 next time. The queue is forgotten, the photos stay." : "The download stops when the game closes. Finished parts are kept, so you can go on later.", true, true, "Exit anyway", "Stay", o.DoAction, null));
+                InformationManager.ShowInquiry(new InquiryData(b ? Builder.Queue.Count > 0 ? $"{Builder.For.Name} is still being built, and {Builder.Queue.Count} more {(Builder.Queue.Count == 1 ? "is" : "are")} in the queue" : $"{Builder.For.Name} is still being built" : Setup.Wiping ? "The downloads are still being removed" : "The download is still running", b ? "The build stops when the game closes, and starts again from step 1 next time. The queue is forgotten, the photos stay." : Setup.Wiping ? "It stops when the game closes. Press Remove everything again next time." : "The download stops when the game closes. Finished parts are kept, so you can go on later.", true, true, "Exit anyway", "Stay", o.DoAction, null));
             }, o.IsDisabledAndReason, o.EnabledHint, o.IsHidden));
         }
 

@@ -77,13 +77,17 @@ The file holds nothing of the game, and nothing in it is ever run: [what is insi
 
 ## Remove FaceLab
 
-Nothing is installed in Windows, so removing FaceLab means deleting folders. Close the game first.
+Nothing is installed in Windows, so removing FaceLab means deleting files.
 
 1. In your campaigns, press **Back to the own look** for everybody who wears a model, and save. This is only to be on the safe side: a save always keeps everybody's own look.
-2. Delete the mod: `Modules\FaceLabClone`. If a mod manager removes it, look if the folder is still there. The heads that FaceLab made in it are not part of the download, so they can stay behind.
-3. Delete the downloads, about 11 GB: `C:\ProgramData\Mount and Blade II Bannerlord\FaceLab`, or the folder you chose. `ProgramData` is hidden in Windows, so paste the path into the address bar of the Explorer.
-4. Delete the small preview pictures, some of them show your photos: `%TEMP%\FaceLab`.
-5. Only if you don't want your models any more: `Documents\Mount and Blade II Bannerlord\FaceLab`. **This also deletes the copies of your photos in there**, and it can't be downloaded again. **Back up all** in FaceLab puts everything into 1 file first.
+2. In the main menu open **FaceLab** and press **Remove everything**. It deletes the downloads and the small preview pictures, and asks separately if your models should go too. They go to the Recycle Bin. Then close the game, and only the next step is left.
+3. Delete the mod: `Modules\FaceLabClone`. If a mod manager removes it, look if the folder is still there. The heads that FaceLab made in it are not part of the download, so they can stay behind.
+
+**By hand,** if the mod is already gone, delete these folders with the game closed:
+
+- The downloads, about 11 GB: `C:\ProgramData\Mount and Blade II Bannerlord\FaceLab`, or the folder you chose. `ProgramData` is hidden in Windows, so paste the path into the address bar of the Explorer.
+- The small preview pictures, some of them show your photos: `%TEMP%\FaceLab`.
+- Only if you don't want your models any more: `Documents\Mount and Blade II Bannerlord\FaceLab`. **This also deletes the copies of your photos in there**, and it can't be downloaded again. **Back up all** in FaceLab puts everything into 1 file first.
 
 **Delete only a part:** without the downloads, finished models keep working, and FaceLab shows its **Download** button again. Without the models, everybody who wore one has their own look again.
 

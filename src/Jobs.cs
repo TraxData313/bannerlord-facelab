@@ -145,6 +145,25 @@ namespace FaceLabClone
             }
             catch (Exception e) { Log("describe: " + e.Message); }
         }
+        /// <summary>The parts of the downloads folder that FaceLab makes. The player may have chosen a folder with other things in it, so nothing else in there is ever deleted.</summary>
+        private static readonly string[] Parts = { "python", "networks", "face_shapes", "from_your_game", "gpu_cache", "logs", "work", "What is in here.txt" };
+        internal static List<string> Made() => Parts.Select(x => Path.Combine(Paths.Downloads, x)).Where(x => Directory.Exists(x) || File.Exists(x)).ToList();
+        public static bool Wiping { get; private set; }
+        /// <summary>Deletes the downloads and the preview pictures for good, in the background. then runs there too, with "" or what went wrong.</summary>
+        internal static bool Wipe(Action<string> then)
+        {
+            if (Running || Builder.Running || PhotoCheck.Running) return false; Builder.StopHelper(); Running = Wiping = true; _stop = false; Error = ""; Got = Of = 0; Text = "Removing the downloads"; Count++; var left = new List<string>();
+            new Thread(() =>
+            {
+                try
+                {
+                    foreach (var c in All()) try { if (Paths.Inside(c.Done, Paths.Downloads)) File.Delete(c.Done); } catch (Exception) { }      // first, so that a half deleted part never counts as complete
+                    foreach (var p in Made().Concat(new[] { Thumbs.Dir })) for (var i = 0; ; i++) try { if (Directory.Exists(p)) Directory.Delete(p, true); else if (File.Exists(p)) File.Delete(p); break; } catch (Exception) { if (i < 4) { Thread.Sleep(500); continue; } left.Add(p); break; }      // a program that has just ended can hold a file for a moment
+                    try { if (Directory.Exists(Paths.Downloads) && !Directory.EnumerateFileSystemEntries(Paths.Downloads).Any()) Directory.Delete(Paths.Downloads); } catch (Exception) { }
+                }
+                finally { Thumbs.Forget(); Text = ""; Wiping = Running = false; Count++; then(left.Count == 0 ? "" : "Windows still uses a part of " + string.Join(" and ", left) + ". Delete it by hand when the game is closed."); }
+            }) { IsBackground = true, Name = "FaceLab removal" }.Start(); return true;
+        }
         public static void Stop() { _stop = true; _proc?.Stop(); }
         private static void Check() { if (_stop) throw new Stopped(); }
         internal static void Log(string s) { try { Directory.CreateDirectory(Paths.Logs); File.AppendAllText(Path.Combine(Paths.Logs, "setup.log"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ") + s + "\r\n"); } catch (Exception) { } }

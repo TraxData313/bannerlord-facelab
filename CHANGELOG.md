@@ -4,6 +4,7 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
+- New button "Remove everything": deletes the downloads (about 11 GB) and the preview pictures, and asks separately about your models. (2026-12-26)
 - New models open their mouth between the lips, no longer through the lower lip, and no dark slit shows when it is shut (method v5.1) (2026-12-26)
 - A person in the same town or castle as you wears a new face at once when you walk there. Before, companions walked around with their old face until you left and came back (2026-12-26)
 - The download is safer: when a file is gone at its maker, FaceLab gets just that file another way, from our own page or from a folder "by hand" that you fill yourself (2026-12-26)

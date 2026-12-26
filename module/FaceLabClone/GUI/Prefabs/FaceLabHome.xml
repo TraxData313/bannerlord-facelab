@@ -590,6 +590,11 @@
                     <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="How it works" Brush="FaceLab.ButtonText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
                   </Children>
                 </ButtonWidget>
+                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="180" SuggestedHeight="40" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteRemoveAll" UpdateChildrenStates="true" VerticalAlignment="Center" MarginRight="8">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Remove everything" Brush="FaceLab.ButtonText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                  </Children>
+                </ButtonWidget>
                 <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="170" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteClose" UpdateChildrenStates="true" VerticalAlignment="Center" MarginLeft="16" MarginRight="40">
                   <Children>
                     <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Close" Brush="FaceLab.ButtonText" Brush.FontSize="24" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>

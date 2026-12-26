@@ -15,7 +15,7 @@ namespace FaceLabClone
     /// <summary>Small, upright copies of the photos, so that big ones show at once and phone photos are not on their side.</summary>
     internal static class Thumbs
     {
-        private static readonly ConcurrentDictionary<string, string> _have = new ConcurrentDictionary<string, string>(); private static readonly string Dir = Path.Combine(Path.GetTempPath(), "FaceLab"); internal static int Count; internal const string Small = "small_";
+        private static readonly ConcurrentDictionary<string, string> _have = new ConcurrentDictionary<string, string>(); internal static readonly string Dir = Path.Combine(Path.GetTempPath(), "FaceLab"); internal static void Forget() { _have.Clear(); Interlocked.Increment(ref Count); } internal static int Count; internal const string Small = "small_";
         /// <summary>The picture to show for a photo, or "" while it is being made.</summary>
         internal static string Of(string f, bool small = false)
         {

@@ -93,7 +93,7 @@ namespace FaceLabClone
 
         internal void Tick(float dt)
         {
-            Pick.Tick(); if (PhotoCheck.Tick()) { LookAtPhotos(); Refresh(); } Work.Tick(); var news = Builder.Tick(); var ended = news && !Builder.Running;
+            Pick.Tick(); var later = _later; if (later != null) { _later = null; later(); } if (PhotoCheck.Tick()) { LookAtPhotos(); Refresh(); } Work.Tick(); var news = Builder.Tick(); var ended = news && !Builder.Running;
             if (news && Builder.For?.Folder == _face?.Folder) { if (!Builder.Running) BuildEnded(); else LoadShots(); }
             else if (news && !Builder.Running) { _all = Face.All(); FillFaces(); }
             if (ended && (string)Builder.Status["state"] != "done" && Builder.Total == 1) _armed = false; if (_armed && !Busy && !Pick.Open && !InformationManager.IsAnyInquiryActive()) { _armed = false; if (Setup.Error == "" && _waiting.Count > 0) { Restart.Now(_face?.Folder); return; } }
@@ -159,10 +159,36 @@ namespace FaceLabClone
         internal const string Repo = "https://github.com/TraxData313/bannerlord-facelab", Trax = "https://github.com/TraxData313";
         public void ExecuteCharacters() { foreach (var s in new[] { "female", "male" }) Directory.CreateDirectory(Path.Combine(Paths.Faces, s)); Paths.Show(Paths.Faces); }
         public void ExecuteModels() { Setup.Describe(); Paths.Show(Paths.Downloads); }
+        private static volatile Action _later; private static volatile bool _counting;
+        /// <summary>Asks twice, the downloads first and the models separately, and touches nothing before both answers.</summary>
+        public void ExecuteRemoveAll()
+        {
+            if (Busy || PhotoCheck.Running) { Say("Not while " + (Busy ? BusyWith : "the photos are being looked at") + " is running."); return; } if (_counting) return; _counting = true; Say("Looking how much space everything takes...");
+            System.Threading.ThreadPool.QueueUserWorkItem(_ =>
+            {
+                long store = 0, small = 0, mine = 0; try { store = Setup.Made().Sum(Paths.Size); small = Paths.Size(Thumbs.Dir); mine = Paths.Size(Paths.Faces); } catch (Exception) { }
+                _later = () => { _counting = false; Say(""); AskRemove(store, small, mine); };
+            });
+        }
+        private void AskRemove(long store, long small, long mine)
+        {
+            var n = Face.All().Count;
+            InformationManager.ShowInquiry(new InquiryData("Remove everything?", $"Deleted for good:\n\nDownloads, {Paths.Mb(store)}, in {Paths.Downloads}\nSmall preview pictures, {Paths.Mb(small)}\n\nFinished models keep working without them. To build new ones, FaceLab downloads its parts again." + (n == 0 ? "" : "\n\nYour models are asked about next."), true, true, n == 0 ? "Remove" : "Go on", "Cancel", () =>
+            {
+                if (n == 0) { Remove(false); return; }
+                _later = () => InformationManager.ShowInquiry(new InquiryData(n == 1 ? "Remove your model too?" : $"Remove your {n} models too?", $"{(n == 1 ? "It goes" : "They go")} to the Windows Recycle Bin, together with the copies of the photos in {(n == 1 ? "it" : "them")}, {Paths.Mb(mine)}. Characters in a campaign who wear {(n == 1 ? "it" : "one")} get their own look back.\n\nThe downloads are removed with both answers.", true, true, "Remove too", "Keep my models", () => Remove(true), () => Remove(false)));
+            }, null));
+        }
+        internal void Remove(bool models)
+        {
+            if (Busy || PhotoCheck.Running) { Say("Nothing was removed, because FaceLab is busy. Try again in a moment."); return; } var wrong = "";
+            if (models) { foreach (var f in Face.All()) { var e = Manage.ToBin(f.Folder, Paths.Faces); if (e != null) wrong = f.Name + ": " + e + " "; } Installer.Sync(); Models.Load(); Load(); Open(Best()); }
+            if (!Setup.Wipe(e => _later = () => { _missing = null; Say(wrong + e + (wrong + e == "" ? (models ? "Everything is removed, and your models are in the Recycle Bin." : "The downloads are removed, and your models are still here.") + " To remove the mod itself, close the game and delete the folder Modules\\FaceLabClone." : "")); })) Say("Nothing was removed, because FaceLab is busy."); Refresh();
+        }
         public void ExecuteHow() => Paths.Web(Repo + "/blob/main/docs/HOW_IT_WORKS.md"); public void ExecuteTrax() => Paths.Web(Trax);
         public void ExecuteClose() { if (!(ScreenManager.TopScreen is HomeScreen)) return; if (FaceScreen.Loaded) FaceScreen.End(); else ScreenManager.PopScreen(); }
         // a restart reads all finished models at once. While something is being built or downloaded it would stop that, so it can be left waiting for the end
-        private List<Face> _waiting = new List<Face>(); private static bool _armed; private bool Busy => Building || Builder.Queue.Count > 0 || Setup.Running; private string BusyWith => Builder.Total > 1 && (Building || Builder.Queue.Count > 0) ? "the queue" : Building ? Builder.For.Name : "the download";
+        private List<Face> _waiting = new List<Face>(); private static bool _armed; private bool Busy => Building || Builder.Queue.Count > 0 || Setup.Running; private string BusyWith => Builder.Total > 1 && (Building || Builder.Queue.Count > 0) ? "the queue" : Building ? Builder.For.Name : Setup.Wiping ? "the removal" : "the download";
         private string RestartButton => !Busy ? "Restart the game now" : _armed ? "Don't restart by itself" : "Restart when " + BusyWith + " is finished";
         private void RestartOrWait() { if (!Busy) { Restart.Now(_face?.Folder); return; } _armed = !_armed; Refresh(); }
         [DataSourceProperty] public bool WaitsForRestart => HasHead && !Head.InGame; [DataSourceProperty] public string RestartText => !WaitsForRestart ? "" : $"{_face.Name} is finished, but the game reads new models only while it starts. " + (!Busy ? "Restart it, and FaceLab opens again right here. Then you can customize the final appearance." : _armed ? $"The game restarts by itself as soon as {BusyWith} is finished. Stay on this screen until then." : $"A restart now would stop {BusyWith}, so it has to wait for that. Press the button, and the game restarts by itself.") + (_waiting.Count > 1 ? $" 1 restart is enough for all {_waiting.Count} waiting models." : "");
@@ -184,9 +210,9 @@ namespace FaceLabClone
         // the download, above the 3 columns for as long as something is missing
         private List<Component> _missing; private int _missingAt = -1; private List<Component> Missing { get { var c = Setup.Count; if (_missing == null || _missingAt != c) { _missing = Setup.Missing(M); _missingAt = c; } return _missing; } }
         private bool Fetching => Setup.Running; private long ToGet => Missing.Sum(x => x.Download);
-        [DataSourceProperty] public bool NeedsDownload => Missing.Count > 0; [DataSourceProperty] public float InputsRoom => ShowFirst ? 480 : 612; [DataSourceProperty] public float OutputsRoom => ShowFirst ? 384 : 516; [DataSourceProperty] public bool ShowFirst => NeedsDownload || Setup.Running; [DataSourceProperty] public bool IsDownloading => Setup.Running; [DataSourceProperty] public bool CanDownload => !Setup.Running && !Building && Missing.Count > 0; [DataSourceProperty] public bool NotDownloading => !Setup.Running;
-        [DataSourceProperty] public string FirstTitle => Fetching ? "The download is running" : Setup.Error != "" ? "The download stopped" : ToGet == 0 ? "FaceLab has to look at the heads of your game" : _all.Any(x => x.Head() != null) ? "A part of the download is missing" : "First, FaceLab needs its download";
-        [DataSourceProperty] public string FirstText => Fetching ? DownloadState + "\nYou can already add models and photos." : Setup.Error != "" ? Setup.Error : (Setup.Text.StartsWith("Stopped") ? Setup.Text + " " : "") + (ToGet == 0 ? "This is needed once, and again after a game update. It takes about 1 minute." : $"{Paths.Mb(ToGet)} to download, {Paths.Mb(Missing.Sum(x => x.Bytes))} on the disk, needed only once. It goes to {Paths.Downloads}, where {Paths.Mb(Paths.Free(Paths.Downloads))} is free.") + (Missing.Any(x => x.Licence.Contains("non-commercial")) ? "\n" + NonCommercial : "") + (CardText == "" ? "" : "\n" + CardText);
+        [DataSourceProperty] public bool NeedsDownload => Missing.Count > 0; [DataSourceProperty] public float InputsRoom => ShowFirst ? 480 : 612; [DataSourceProperty] public float OutputsRoom => ShowFirst ? 384 : 516; [DataSourceProperty] public bool ShowFirst => NeedsDownload || Setup.Running; [DataSourceProperty] public bool IsDownloading => Setup.Running && !Setup.Wiping; [DataSourceProperty] public bool CanDownload => !Setup.Running && !Building && Missing.Count > 0; [DataSourceProperty] public bool NotDownloading => !Setup.Running;
+        [DataSourceProperty] public string FirstTitle => Setup.Wiping ? "Removing the downloads" : Fetching ? "The download is running" : Setup.Error != "" ? "The download stopped" : ToGet == 0 ? "FaceLab has to look at the heads of your game" : _all.Any(x => x.Head() != null) ? "A part of the download is missing" : "First, FaceLab needs its download";
+        [DataSourceProperty] public string FirstText => Setup.Wiping ? "This can take a minute." : Fetching ? DownloadState + "\nYou can already add models and photos." : Setup.Error != "" ? Setup.Error : (Setup.Text.StartsWith("Stopped") ? Setup.Text + " " : "") + (ToGet == 0 ? "This is needed once, and again after a game update. It takes about 1 minute." : $"{Paths.Mb(ToGet)} to download, {Paths.Mb(Missing.Sum(x => x.Bytes))} on the disk, needed only once. It goes to {Paths.Downloads}, where {Paths.Mb(Paths.Free(Paths.Downloads))} is free.") + (Missing.Any(x => x.Licence.Contains("non-commercial")) ? "\n" + NonCommercial : "") + (CardText == "" ? "" : "\n" + CardText);
         private const string NonCommercial = "Meta Sapiens, a part of it, may only be used for non-commercial purposes (CC BY-NC 4.0)."; [DataSourceProperty] public string DownloadText => ToGet == 0 ? "Get ready" : $"Download ({Paths.Mb(ToGet)})";
         [DataSourceProperty] public string DownloadState => Setup.Running ? Setup.Text + (Setup.Of > 0 ? $"   {Paths.Mb(Setup.Got)} of {Paths.Mb(Setup.Of)}   {Setup.Speed()}" : "") : Setup.Error != "" ? Setup.Error : Setup.Text; [DataSourceProperty] public float DownloadBar => !Setup.Running || Setup.Of <= 0 ? 0 : (float)(1000.0 * Math.Min(1, (double)Setup.Got / Setup.Of));
         [DataSourceProperty] public string CardText => !File.Exists(Path.Combine(Environment.SystemDirectory, "nvcuda.dll")) ? "No NVIDIA graphics card was found. Building needs one. Finished models work on every card." : _gpu > 0 && _gpu < 7500 ? $"Your graphics card has {_gpu / 1024.0:0} GB of memory. Building was tested with 16 GB and needs about 6 GB free, so it may run out of memory." : ""; [DataSourceProperty] public bool HasCardText => CardText != "" && !ShowFirst;
@@ -243,7 +269,7 @@ namespace FaceLabClone
         internal void Added(string[] x, Face f) { var bad = Pick.Copy(x, f); if (f.Folder == _face?.Folder) { Load(); _photo = Math.Max(0, _photos.Count - 1); Open(In); } Say(bad.Count > 0 ? "Could not be read as a picture: " + string.Join(", ", bad) : $"{x.Length} photo{(x.Length == 1 ? "" : "s")} added."); }
         public void ExecuteRemovePhoto() { if (!CanRemovePhoto) return; var p = _photos[_photo]; var e = Manage.ToBin(p, _face.Inputs); Load(); Say(e ?? Path.GetFileName(p) + " is in the Recycle Bin."); }
         [DataSourceProperty] public bool CanRemovePhoto => Inputs && _head == null && _photos.Count > 0;
-        [DataSourceProperty] public bool CanBuild => _face != null && _head == null && !(Building && LiveHere) && (Queued || !Setup.Running && _photos.Count > 0 && M != null); private bool Queued => _face != null && Builder.PlaceOf(_face) > 0; [DataSourceProperty] public string BuildText => Queued ? "Take out of the queue" : Setup.Running && !Building ? "Waiting for the download" : CloneText; private string CloneText => _face == null ? "Clone this person" : _face.Female ? "Clone her" : "Clone him";
+        [DataSourceProperty] public bool CanBuild => _face != null && _head == null && !(Building && LiveHere) && (Queued || !Setup.Running && _photos.Count > 0 && M != null); private bool Queued => _face != null && Builder.PlaceOf(_face) > 0; [DataSourceProperty] public string BuildText => Queued ? "Take out of the queue" : Setup.Running && !Building ? Setup.Wiping ? "Removing the downloads" : "Waiting for the download" : CloneText; private string CloneText => _face == null ? "Clone this person" : _face.Female ? "Clone her" : "Clone him";
         [DataSourceProperty] public bool IsBuilding => Building; [DataSourceProperty] public bool NotBuilding => !(Building && LiveHere); [DataSourceProperty] public bool CanEdit => _face != null && _head == null && !(Building && LiveHere);
         public void ExecuteBuild()
         {
