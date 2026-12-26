@@ -1,11 +1,12 @@
 # What FaceLab downloads
 
-7.8 GB, once. Every file has a fixed version and is checked against its fingerprint (sha256), so a changed or broken file is never used.
+7.8 GB with an NVIDIA card, 6.3 to 6.8 GB with an AMD card, once. Every file has a fixed version and is checked against its fingerprint (sha256), so a changed or broken file is never used.
 
 | part | from | licence |
 |---|---|---|
 | Python 3.12 and uv | Astral (GitHub) | PSF, MIT or Apache 2.0 |
 | PyTorch 2.11 for NVIDIA cards | pytorch.org | BSD, with NVIDIA's own terms for the parts of CUDA in it |
+| or PyTorch 2.15 for AMD cards, with ROCm 10.2 | repo.amd.com | PyTorch: BSD and others; ROCm: mostly MIT, each part its own |
 | MediaPipe, OpenCV, SciPy and other Python libraries | PyPI | open licences: Apache 2.0, BSD, MIT, MPL 2.0, PSF |
 | Meta Sapiens 1B, surface normals | Hugging Face | CC BY-NC 4.0, only for non-commercial use |
 | MediaPipe Face Landmarker and selfie segmenter | Google | Apache 2.0 |
@@ -16,7 +17,11 @@
 
 FaceLab asks the maker first. If that fails, it tries our own copy on the [release page](https://github.com/TraxData313/bannerlord-facelab/releases/tag/files-1) by itself. Only PyTorch has no copy there, because the NVIDIA parts in it have their own rules for sharing. If it is ever gone, somebody who has the file can give it to you, see below.
 
+AMD's files have no copy either. Their addresses and checksums are in [amd.json](../module/FaceLabClone/generator/amd.json).
+
 ## Put the files in by hand
+
+This is for NVIDIA cards. With an AMD card only the networks can be put in this way, not the Python files.
 
 1. In FaceLab press **Open Downloaded Models**, and make a folder there with the name `by hand`.
 2. Put the files from the list below into it. Get them from the [release page](https://github.com/TraxData313/bannerlord-facelab/releases/tag/files-1), from their makers, or from a friend. A big file that comes in pieces (`.1`, `.2`, `.3`) can stay in pieces.
@@ -64,4 +69,4 @@ FaceLab asks the maker first. If that fails, it tries our own copy on the [relea
 | `sapiens_normal_1b.pt2` | 4.7 GB |
 | `ICT-FaceKit-FaceXModel.zip` | 121.4 MB |
 
-For developers: `python tools/archive.py <folder>` makes a full copy of all these files and writes the list `generator/spare.json`. Run it after every change of `requirements.txt` or `components.json`, and upload the new files as a new release (`files-2`, set in `HOMES`). Never change `files-1`, older versions of FaceLab need it.
+For developers: `python tools/archive.py <folder>` makes a full copy of all these files and writes the list `generator/spare.json`. Run it after every change of `requirements.txt` or `components.json`, and upload the new files as a new release (`files-2`, set in `HOMES`). Never change `files-1`, older versions of FaceLab need it. `python tools/amd_packages.py <torch version> <rocm version>` writes `amd.json`.

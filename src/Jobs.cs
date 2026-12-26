@@ -51,7 +51,7 @@ namespace FaceLabClone
         public string Id, Kind, Title, What, Licence, Rel, Url, Sha; public long Bytes, Download;
         public string FullPath => Path.Combine(Paths.Downloads, Rel.Replace('/', '\\'));
         internal string Done => Kind == "python" ? Path.Combine(Paths.PythonDir, "ready.txt") : Kind == "shapes" ? Path.Combine(FullPath, "ict.npz") : Kind == "prepared" ? Path.Combine(FullPath, "ready.txt") : FullPath;
-        public bool Ready { get { try { return File.Exists(Done) && (Kind != "prepared" || File.ReadAllText(Done) == Paths.GameVersion()) && (Kind != "file" || Bytes == 0 || new FileInfo(FullPath).Length == Bytes); } catch (Exception) { return false; } } }
+        public bool Ready { get { try { return File.Exists(Done) && (Kind != "python" || Card.Fits) && (Kind != "prepared" || File.ReadAllText(Done) == Paths.GameVersion()) && (Kind != "file" || Bytes == 0 || new FileInfo(FullPath).Length == Bytes); } catch (Exception) { return false; } } }
         internal static Component From(JObject j) => new Component { Id = (string)j["id"], Kind = (string)j["kind"] ?? "file", Title = (string)j["title"], What = (string)j["what"] ?? "", Licence = (string)j["licence"] ?? "", Rel = (string)j["path"], Url = (string)j["url"], Sha = ((string)j["sha256"] ?? "").ToLowerInvariant(), Bytes = (long?)j["size"] ?? 0, Download = (long?)j["download"] ?? (((string)j["kind"] ?? "file") == "file" ? (long?)j["size"] ?? 0 : 0) };
     }
 
@@ -92,7 +92,7 @@ namespace FaceLabClone
 
         public static List<Component> All()
         {
-            var r = new List<Component>(); try { r = JArray.Parse(File.ReadAllText(Path.Combine(Paths.Generator, "components.json"))).Select(x => Component.From((JObject)x)).ToList(); } catch (Exception e) { Error = e.Message; }
+            var r = new List<Component>(); try { r = JArray.Parse(File.ReadAllText(Path.Combine(Paths.Generator, "components.json"))).Select(x => Component.From((JObject)x)).ToList(); if (Card.Amd is Card.Chip a) foreach (var c in r.Where(x => x.Kind == "python")) { c.Download = a.Download + 170000000; c.Bytes = a.Size; } } catch (Exception e) { Error = e.Message; }
             foreach (var m in Method.All()) foreach (var j in (m.Info["downloads"] as JArray)?.OfType<JObject>() ?? Enumerable.Empty<JObject>())
                 { var c = Component.From(j); if (c.Id == null || r.Any(x => x.Id == c.Id) || c.Rel == null || c.Url == null || !c.Url.StartsWith("https://") || c.Sha.Length != 64 || !Paths.Inside(c.FullPath, Paths.Networks)) continue; c.Kind = "file"; c.What += " For " + m.Name + "."; r.Insert(r.Count(x => x.Kind != "prepared"), c); }
             return r;
@@ -226,26 +226,49 @@ namespace FaceLabClone
             var d = Paths.PythonDir; var tmp = Path.Combine(Paths.Downloads, "tmp"); var zip = Path.Combine(tmp, "uv.zip"); var uv = Path.Combine(d, "uv.exe"); Directory.CreateDirectory(d); var what = Text;
             if (!File.Exists(uv)) { Get(c.Url, zip, 0, c.Sha, "uv-x86_64-pc-windows-msvc.zip"); using (var z = ZipFile.OpenRead(zip)) z.Entries.First(x => x.Name == "uv.exe").ExtractToFile(uv, true); File.Delete(zip); }
             var env = new Dictionary<string, string> { ["UV_PYTHON_INSTALL_DIR"] = Path.Combine(d, "base"), ["UV_CACHE_DIR"] = Path.Combine(d, "cache"), ["UV_NO_CONFIG"] = "1", ["UV_PYTHON_PREFERENCE"] = "only-managed", ["UV_NO_PROGRESS"] = "1", ["UV_HTTP_TIMEOUT"] = "120", ["UV_PYTHON_INSTALL_REGISTRY"] = "0", ["UV_PYTHON_INSTALL_BIN"] = "0" };
+            if (!Card.Fits) { File.Delete(c.Done); Card.Forget(); if (Directory.Exists(Path.Combine(d, "env"))) Directory.Delete(Path.Combine(d, "env"), true); }      // the graphics card was changed: the other PyTorch goes first
             // uv does not report its progress in a way we can read. Looking into its folder is no way either: an open folder can't be renamed, and uv renames a lot. So the free space of the disk is the progress.
             // uv can't go on with a half downloaded library, it starts that one again: what a stopped try left behind only takes space
             var cache = Path.Combine(d, "cache"); if (Directory.Exists(cache)) foreach (var x in Directory.GetDirectories(cache, ".tmp*")) try { Directory.Delete(x, true); } catch (Exception) { }
             var free = Paths.Free(d); var had = Paths.Size(d); Got = Math.Min(c.Bytes, had);
             using (var t = new Timer(_ => Got = Math.Max(Got, Math.Min(Of, had + Math.Max(0, free - Paths.Free(d)))), null, 1000, 2000))
             {
-                Of = c.Bytes; var byHand = Spare.All.Where(x => x.Group == "python").All(x => Spare.Put(x) != null);
+                Of = c.Bytes; var byHand = Card.Amd == null && Spare.All.Where(x => x.Group == "python").All(x => Spare.Put(x) != null);
                 for (var n = byHand || Spare.Test != "" ? 5 : 1; ; n++)      // a virus scanner can hold a new file for a moment. What is downloaded stays, so trying again is quick
                     try
                     {
                         if (byHand || Spare.Test != "") throw new IOException(byHand ? "they were put in by hand" : "a test without the makers");
                         Run(uv, d, env, null, "venv", "--python", "3.12", "--allow-existing", Path.Combine(d, "env"));
+                        if (Card.Amd != null) { ForAmd(uv, d, env); break; }
                         Run(uv, d, env, null, "pip", "install", "--python", Paths.Python, "--require-hashes", "--torch-backend", "cu128", "-r", Path.Combine(Paths.Generator, "requirements.txt")); break;
                     }
                     catch (IOException e) when (n < 5) { Log("try " + n + " failed: " + e.Message); Text = what + ", trying again"; for (var i = 0; i < 15 * n; i++) { Check(); Thread.Sleep(200); } }
+                    catch (IOException e) when (Card.Amd != null) { throw new IOException($"The download stopped at PyTorch for AMD cards: {e.Message.TrimEnd('.')}. Check the internet connection and press Download again, it goes on where it was."); }      // there are no copies of these, and the ones for NVIDIA cards are no help
                     catch (IOException e) { Log("the libraries from their makers failed: " + e.Message); Text = what; try { Offline(uv, d, env, what); break; } catch (Exception f) when (!(f is Stopped)) { Log("our copies of the libraries failed: " + f.Message); throw new IOException(Lost(e.Message, "the Python libraries")); } }
             }
-            Text = what + ", checking"; Run(Paths.Python, d, Builder.Env(), null, "-c", "import torch,mediapipe,cv2,scipy,PIL; print('torch',torch.__version__,'graphics card',torch.cuda.is_available())"); Text = what;
+            Text = what + ", checking"; if (Card.Amd != null) CheckAmd(d); else Run(Paths.Python, d, Builder.Env(), null, "-c", "import torch,mediapipe,cv2,scipy,PIL; print('torch',torch.__version__,'graphics card',torch.cuda.is_available())"); Text = what;
             try { Directory.Delete(Path.Combine(d, "cache"), true); } catch (Exception) { }
             File.WriteAllText(c.Done, DateTime.Now.ToString("yyyy-MM-dd"));
+        }
+        /// <summary>The same libraries as for everybody, and PyTorch from AMD in place of the one for NVIDIA cards. Every file has a fixed address and checksum (generator/amd.json).</summary>
+        private static void ForAmd(string uv, string d, Dictionary<string, string> env)
+        {
+            if (Path.Combine(d, "env", "Lib", "site-packages").Length > 93) throw new IOException("AMD's files have very long names, and Windows can't use them in a folder this deep. Please choose a folder for the downloads with a shorter path.");      // 164 letters is the longest of them, and 260 the limit
+            string common = Path.Combine(d, "common.txt"), amd = Path.Combine(d, "amd.txt"); File.WriteAllText(common, WithoutTorch(File.ReadAllText(Path.Combine(Paths.Generator, "requirements.txt"))));
+            File.WriteAllText(amd, string.Join("\n", Card.Amd.Files.Select(x => $"{(string)x["name"]} @ {(string)x["url"]} --hash=sha256:{(string)x["sha256"]}")) + "\n");
+            Run(uv, d, env, null, "pip", "install", "--python", Paths.Python, "--require-hashes", "-r", common);
+            Run(uv, d, env, null, "pip", "install", "--python", Paths.Python, "--require-hashes", "--no-deps", "--no-build-isolation", "-r", amd);      // 1 small file of AMD is built here, with the setuptools from the first list
+        }
+        /// <summary>The list of the libraries without the lines of torch.</summary>
+        internal static string WithoutTorch(string s)
+        {
+            var r = new List<string>(); var skip = false; foreach (var l in s.Replace("\r", "").Split('\n')) { if (l != "" && !char.IsWhiteSpace(l[0]) && l[0] != '#') skip = l.StartsWith("torch=="); if (!skip) r.Add(l); }
+            return string.Join("\n", r);
+        }
+        private static void CheckAmd(string d)
+        {
+            Card.Forget(); string n = null; var e = Builder.Env(); try { Run(Paths.Python, d, e, s => { if (s.StartsWith("CARD ")) n = s.Substring(5).Trim(); }, "-B", Path.Combine(Paths.Generator, "amd_check.py"), Card.Amd.Name); } catch (IOException x) { Log("AMD check: " + x.Message); }
+            if (n == null) throw new IOException(Card.Help()); Card.Keep(n);
         }
         /// <summary>Python and its libraries file by file, so only what is gone at its maker comes from our copies. uv then installs from the folder and asks nobody.</summary>
         private static void Offline(string uv, string d, Dictionary<string, string> env, string what)
@@ -281,7 +304,8 @@ namespace FaceLabClone
     {
         public static JObject Status { get; private set; } public static Face For { get; internal set; } public static string Version { get; private set; } public static bool Running => _p != null; public static string Log { get; private set; } public static int Count { get; private set; }
         private static Proc _p; private static string _work, _file; private static DateTime _read; private static bool _stop; private static string _key;
-        internal static Dictionary<string, string> Env() => new Dictionary<string, string> { ["FACELAB_GAME"] = Paths.Game, ["FACELAB_DOWNLOADS"] = Paths.Downloads, ["CUDA_CACHE_PATH"] = Paths.CardCache, ["CUDA_CACHE_MAXSIZE"] = "4294967296", ["PYTHONNOUSERSITE"] = "1", ["PYTHONDONTWRITEBYTECODE"] = "1", ["PYTHONUTF8"] = "1" };
+        internal static Dictionary<string, string> Env() { var e = Always(); if (Card.Number is string n) e["HIP_VISIBLE_DEVICES"] = n; return e; }      // of 2 AMD chips only the one that builds
+        private static Dictionary<string, string> Always() => new Dictionary<string, string> { ["FACELAB_GAME"] = Paths.Game, ["FACELAB_DOWNLOADS"] = Paths.Downloads, ["CUDA_CACHE_PATH"] = Paths.CardCache, ["CUDA_CACHE_MAXSIZE"] = "4294967296", ["PYTHONNOUSERSITE"] = "1", ["PYTHONDONTWRITEBYTECODE"] = "1", ["PYTHONUTF8"] = "1" };
 
         /// <summary>What waits to be built, the next one first. It is gone when the game closes; the photos stay, of course.</summary>
         internal class Waiting { public Face Face; public Method Method; }

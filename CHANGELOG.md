@@ -4,7 +4,7 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
-- Nothing new yet.
+- FaceLab can build with AMD cards too: RX 7000 and RX 9000 on Windows 11, and maybe RX 6000. It sees by itself which card you have. Nothing changes for NVIDIA cards. Thanks to kaidome, who got it working first. New and little tested. (2026-12-26)
 
 ## [v0.1.2] - 2026-12-26
 

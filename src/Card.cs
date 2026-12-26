@@ -1,0 +1,109 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
+using Microsoft.Win32;
+using Newtonsoft.Json.Linq;
+
+namespace FaceLabClone
+{
+    /// <summary>
+    /// Which graphics card builds the faces, and so which PyTorch is installed. An NVIDIA card always comes first and gets what it always got. Without one, an AMD card from generator/amd.json gets AMD's PyTorch.
+    /// The recipe for AMD cards is from kaidome (github.com/mrcngg). For tests: FACELAB_CARD = nvidia, none or a chip like gfx1201.
+    /// </summary>
+    internal static class Card
+    {
+        /// <summary>A kind of AMD chip, with everything it needs to be installed.</summary>
+        internal class Chip { public string Name, Cards; public bool Official; public List<JObject> Files; internal long Size; internal long Download => Files.Sum(x => (long)x["size"]); }
+        private static readonly Lazy<Chip> _chip = new Lazy<Chip>(Look);
+        /// <summary>The AMD chip that builds, or null: then there is an NVIDIA card, or none that can.</summary>
+        internal static Chip Amd => _chip.Value;
+        internal static bool Nvidia => _nvidia.Value;
+        private static readonly Lazy<bool> _nvidia = new Lazy<bool>(() => Forced != "" ? Forced == "nvidia" : File.Exists(Path.Combine(Environment.SystemDirectory, "nvcuda.dll")) && (Has("10DE") || !Has("1002") || Counted()));
+        /// <summary>The driver file stays behind when somebody changes to an AMD card. So when Windows only names an AMD card, the driver itself is asked.</summary>
+        private static bool Counted() { try { return cuInit(0) == 0 && cuDeviceGetCount(out var n) == 0 && n > 0; } catch (Exception) { return false; } }
+        [DllImport("nvcuda.dll")] private static extern int cuInit(uint flags);
+        [DllImport("nvcuda.dll")] private static extern int cuDeviceGetCount(out int n);
+        private static string Forced => (Environment.GetEnvironmentVariable("FACELAB_CARD") ?? "").Trim().ToLowerInvariant();
+
+        private static Chip Look()
+        {
+            try
+            {
+                if (Nvidia || Forced == "none") return null; var all = All(); if (Forced != "") return all.FirstOrDefault(x => x.Name == Forced); if (!Has("1002")) return null;
+                var names = ClInfo(); if (names.Count == 0) names = Screens.Where(x => x.Value.Contains("VEN_1002")).Select(x => ByName(x.Key)).ToList();
+                var c = all.FirstOrDefault(x => names.Contains(x.Name)); Setup.Log($"AMD card: {string.Join(", ", Screens.Select(x => x.Key))} | {string.Join(", ", names)} | {(c == null ? "none that can build" : "uses " + c.Name)}"); return c;
+            }
+            catch (Exception e) { Setup.Log("card: " + e.Message); return null; }
+        }
+        /// <summary>The best one first, as in the file.</summary>
+        private static List<Chip> All()
+        {
+            var j = JObject.Parse(File.ReadAllText(Path.Combine(Paths.Generator, "amd.json"))); var shared = j["shared"].Cast<JObject>().ToList();
+            return j["chips"].Select(x => new Chip { Name = (string)x["chip"], Cards = (string)x["cards"], Official = (bool)x["official"], Size = (long)x["disk"], Files = shared.Concat(x["files"].Cast<JObject>()).ToList() }).ToList();
+        }
+        /// <summary>Asks clinfo, which comes with AMD's driver, for the names of the chips.</summary>
+        private static List<string> ClInfo()
+        {
+            var f = Path.Combine(Environment.SystemDirectory, "clinfo.exe"); if (!File.Exists(f)) return new List<string>();
+            try
+            {
+                using (var p = Process.Start(new ProcessStartInfo(f) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true }))
+                {
+                    var t = p.StandardOutput.ReadToEndAsync(); if (!t.Wait(10000)) { try { p.Kill(); } catch (Exception) { } return new List<string>(); }
+                    return Regex.Matches(t.Result, @"^\s*(?:Device )?Name:?\s+(gfx[0-9a-f]+)", RegexOptions.Multiline).Cast<Match>().Select(x => x.Groups[1].Value).Distinct().ToList();
+                }
+            }
+            catch (Exception e) { Setup.Log("clinfo: " + e.Message); return new List<string>(); }
+        }
+        /// <summary>Only when clinfo is missing, and only names that can mean 1 chip: the ones of laptops often mean another.</summary>
+        internal static string ByName(string s)
+        {
+            foreach (var (n, chip) in new[] { ("9070( XT| GRE)?", "gfx1201"), ("90[56]0( XT)?", "gfx1200"), ("7900 (XTX|XT|GRE)", "gfx1100"), ("7[78]00 XT", "gfx1101"), ("7600( XT)?", "gfx1102"), ("(6800|6[89]00 XT|6950 XT)", "gfx1030"), ("67[05]0 XT", "gfx1031"), ("66[05]0( XT)?", "gfx1032") })
+                if (Regex.IsMatch(s, @"\bRX " + n + @"\s*(\d+ ?GB)?$", RegexOptions.IgnoreCase)) return chip;
+            return "";
+        }
+
+        // ---- what is installed: card.txt beside Python says "amd <chip> <number of the card>". Without it, it is the one for NVIDIA cards
+        private static string Note => Path.Combine(Paths.PythonDir, "card.txt");
+        private static string[] Noted { get { try { return File.Exists(Note) ? File.ReadAllText(Note).Trim().Split(' ') : null; } catch (Exception) { return null; } } }
+        /// <summary>False when the installed PyTorch is for another card than the one that is here now.</summary>
+        internal static bool Fits { get { var n = Noted; return Amd == null ? n == null || !Nvidia : n != null && n.Length == 3 && n[1] == Amd.Name; } }
+        internal static void Keep(string number) => File.WriteAllText(Note, $"amd {Amd.Name} {number}");
+        internal static void Forget() { if (File.Exists(Note)) File.Delete(Note); }
+        /// <summary>The number of the AMD card for PyTorch, or null.</summary>
+        internal static string Number { get { var n = Noted; return n != null && n.Length == 3 ? n[2] : null; } }
+
+        /// <summary>What a player with this card should know, or "".</summary>
+        internal static string Text(long memory)
+        {
+            if (!Nvidia && Amd == null) return "No graphics card that can build was found. Building needs an NVIDIA card, or an AMD card from the RX 6000 series on. Finished models work on every card.";
+            var s = memory > 0 && memory < 7500 ? $"Your graphics card has {memory / 1024.0:0} GB of memory. Building was tested with 16 GB and needs about 6 GB free, so it may run out of memory." : ""; if (Nvidia) return s;
+            return (s + (Amd.Official ? " Building with AMD cards is new. It needs Windows 11 and AMD's newest driver." : $" AMD doesn't officially support building with cards like yours ({Amd.Cards}), so it may not work.")).Trim();
+        }
+        /// <summary>Why AMD's PyTorch may not run although it is there.</summary>
+        internal static string Help()
+        {
+            var sac = false; try { using (var k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\CI\Policy")) sac = (k?.GetValue("VerifiedAndReputablePolicyState") as int? ?? 0) == 1; } catch (Exception) { }
+            return "AMD's PyTorch is installed, but it can't use your card. " + (sac ? "Smart App Control of Windows is on, and it blocks parts of AMD's PyTorch." : "Install AMD's newest driver (Adrenalin), restart the computer and press Download again.") + $" FaceLab needs Windows 11 for AMD cards. More in {Path.Combine(Paths.Logs, "setup.log")}";
+        }
+
+        // ---- the graphics cards Windows knows: name and device id
+        private static List<KeyValuePair<string, string>> _screens;
+        private static List<KeyValuePair<string, string>> Screens
+        {
+            get
+            {
+                if (_screens != null) return _screens; var r = new List<KeyValuePair<string, string>>(); var d = new Display { Size = Marshal.SizeOf(typeof(Display)) };
+                for (uint i = 0; EnumDisplayDevices(null, i, ref d, 0); i++) { if (!r.Any(x => x.Value == d.Id)) r.Add(new KeyValuePair<string, string>((d.Text ?? "").Trim(), (d.Id ?? "").ToUpperInvariant())); d.Size = Marshal.SizeOf(typeof(Display)); }
+                return _screens = r;
+            }
+        }
+        private static bool Has(string maker) => Screens.Any(x => x.Value.Contains("VEN_" + maker));
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] private struct Display { public int Size; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string Name; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Text; public uint State; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Id, Key; }
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool EnumDisplayDevices(string device, uint i, ref Display d, uint flags);
+    }
+}
