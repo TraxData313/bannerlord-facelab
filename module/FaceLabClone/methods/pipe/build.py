@@ -4,7 +4,7 @@ SMALL,GOOD=55,120      # width of the face in pixels
 WHO,TAG,N='person','_c3',8
 def build(job):
     from PIL import Image,ImageOps; import torch,time
-    if not torch.cuda.is_available(): raise job.Tell('This method needs an NVIDIA graphics card.')
+    if not torch.cuda.is_available(): raise job.Tell('No supported AMD ROCm GPU was found. Make sure you have an RX 7000 or RX 9000 card and the latest Adrenalin drivers.')
     import netshape
     if not os.path.exists(netshape.where(job.downloads)): raise job.Tell('The network file '+os.path.basename(netshape.FILE)+' is missing. It comes with FaceLab, so please install the mod again.')
     import normals as Nm; Nm.early()
