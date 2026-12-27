@@ -53,6 +53,8 @@ The screens in `GUI/Prefabs` are written by `tools/make_ui.py`. Change them ther
 | `spare.json` | the second way to every file, written by `tools/archive.py`. `Spare.cs` uses it, `tools/spare_server.py` tests it |
 | `requirements.txt` | the exact Python packages |
 | `amd.json`, `amd_check.py` | PyTorch for AMD cards, by chip, written by `tools/amd_packages.py`, and the test after its install |
+| `intel.json`, `intel_check.py` | the same for Intel Arc cards, written by `tools/intel_packages.py` |
+| `lib/card.py` | the card for the methods: torch says `cuda` for NVIDIA and AMD and `xpu` for Intel, so ask here instead of `torch.cuda` |
 | `prepare.py` | measures the heads of the player's own game once, into `from_your_game` |
 | `run_method.py` | runs 1 method for 1 person |
 | `check_photos.py` | the photo warnings |
@@ -123,8 +125,9 @@ A campaign remembers a face by its **race id** (`race` in `version.json`). Never
 - **Pictures given to the game from memory** need their own `Name`, or all of them show the first one. Red and blue are swapped.
 - **WPF makes the process DPI aware** with its first picture, which shrinks the game with Windows scaling. `KeepScreenSize` in `SubModule.cs` stops that.
 - **NVIDIA's cache:** each build uses `gpu_cache`. The shared one of the driver is often full, and then every build loses about 13 seconds.
-- **2 AMD chips in 1 computer** are common, because many Ryzen processors have graphics too. PyTorch only has the code for the chip in `card.txt`, and `HIP_VISIBLE_DEVICES` hides the other one. To try an install for another card: `FACELAB_CARD` = `nvidia`, `none` or a chip like `gfx1201`.
+- **2 AMD chips in 1 computer** are common, because many Ryzen processors have graphics too. PyTorch only has the code for the chip in `card.txt`, and `HIP_VISIBLE_DEVICES` hides the other one. To try an install for another card: `FACELAB_CARD` = `nvidia`, `none`, `arc` or a chip like `gfx1201`.
 - **AMD's file names are up to 164 letters long**, and Windows takes 259 with the folder. `Card.TooDeep` has the limit for the downloads folder, `Longest`. `tools/amd_packages.py` prints the longest names, so look at them when AMD's version changes.
+- **Intel Arc:** only names with "Arc" in them count, because older Intel graphics can't build. PyTorch leaves the graphics of the processor out by itself when there is an Arc card. The first Arc cards (A) have no double precision, `card.put` takes care of it. What Intel's PyTorch can't do on the card runs on the processor (`PYTORCH_ENABLE_XPU_FALLBACK`).
 - **2 builds of the same photos are never exactly the same.** Part of the skin is random.
 - **Fit errors and face recognition scores mislead.** Better numbers gave worse faces several times. Judge by eye, in the game.
 

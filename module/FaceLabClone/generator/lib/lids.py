@@ -28,7 +28,7 @@ def area(I,ver):
     k=np.where(near)[0]; f=b['F'].astype(int)[k]; xy=np.c_[(uv[:,0]%1)*W,((1-uv[:,1])%1)*W]; p,j,q=X.fill(xy,f,W,W); a=(w_[F[k[j]]]*q).sum(1); P=(B[F[k[j]]]*q[...,None]).sum(1); o=np.argsort(-a,kind='stable'); p,u=np.unique(p[o],return_index=True); return H,t,p,a[o][u],P[o][u]
 def own_colour(d,j,L):
     """the mean of the 500 nearest, near ones count more"""
-    import torch; c='cuda' if torch.cuda.is_available() else 'cpu'; d,j,L=(torch.as_tensor(x,device=c) for x in(d,j,L)); w=torch.exp(-.5*(d**2-d[:,:1]**2))+1e-12; return torch.cat([(L[b]*a[...,None]).sum(1)/a.sum(1,keepdim=True) for a,b in zip(w.split(20000),j.split(20000))]).cpu().numpy()
+    import torch,card; d,j,L=(card.put(x) for x in(d,j,L)); w=torch.exp(-.5*(d**2-d[:,:1]**2))+1e-12; return torch.cat([(L[b]*a[...,None]).sum(1)/a.sum(1,keepdim=True) for a,b in zip(w.split(20000),j.split(20000))]).cpu().numpy()
 def paint(pic,p,a,P):
     """new picture. pic: float 0..255"""
     from scipy.spatial import cKDTree; W=pic.shape[1]; out=pic.reshape(-1,3).copy(); L=np.log(np.maximum(out,2.)/255)

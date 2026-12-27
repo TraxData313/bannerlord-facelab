@@ -5,7 +5,7 @@ def flipped(ph):
     g=[cv2.resize(p['rgb'],(96,96),interpolation=cv2.INTER_AREA).astype(float).mean(-1) for p in ph]; c=lambda a,b:np.corrcoef(a.ravel(),b.ravel())[0,1]; return {(i,j) for i in range(len(g)) for j in range(i+1,len(g)) if max(c(g[i],g[j]),c(g[i],g[j][:,::-1]))>.93}
 def ramp_(x,a_,b_): t=np.clip((x-a_)/(b_-a_),0,1); return t*t*(3-2*t)
 PERSON=[0.]
-def gpu(a): return torch.as_tensor(a,device=dev)      # to the graphics card, with the precision it has
+def gpu(a): return card.put(a)      # to the graphics card, with the precision it has
 def np_(t): return t.cpu().numpy()
 def different_light(m,obs,P):
     """were the photos taken in different light? The colour of plain skin (not how bright it is) as each photo shows it, before any light is taken out. Photos of 1 session agree within 0.07 even on strongly folded faces, photos from different places differ by 0.13 to 0.7. Brightness doesn't tell: deep folds look like disagreement there"""

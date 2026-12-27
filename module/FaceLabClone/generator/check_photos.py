@@ -6,7 +6,7 @@ from dark, coloured, small or few photos. Of the 11 sets of clean studio picture
 limits as a first guess: they were set on the same photos they are judged by.
 Only 1 of the 24 has dark skin. Darkness is therefore never judged by the skin alone, but by the whites of the eyes, which are about equally light for everybody."""
 import os,sys,json
-os.environ['CUDA_VISIBLE_DEVICES']=os.environ['HIP_VISIBLE_DEVICES']='-1'; os.environ.setdefault('FACELAB_WORK',os.path.dirname(os.path.abspath(sys.argv[2])) if len(sys.argv)>2 else '.')
+os.environ['CUDA_VISIBLE_DEVICES']=os.environ['HIP_VISIBLE_DEVICES']='-1'; os.environ['FACELAB_NO_CARD']='1'; os.environ.setdefault('FACELAB_WORK',os.path.dirname(os.path.abspath(sys.argv[2])) if len(sys.argv)>2 else '.')
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'lib')); sys.dont_write_bytecode=True
 UNUSABLE=55      # pixels: a build skips faces below this
 SMALL=200        # pixels: weak results came from 88 to 180, good ones from 280 up

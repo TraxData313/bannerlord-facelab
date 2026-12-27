@@ -4,6 +4,8 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
+- Test: FaceLab can build with Intel Arc cards too, on Windows 11. Nothing changes for NVIDIA and AMD cards. (2026-12-27)
+
 ## [v0.2.0] - 2026-12-27
 
 - FaceLab can build with AMD cards too: RX 7000 and RX 9000 on Windows 11, and maybe RX 6000. It sees by itself which card you have. Nothing changes for NVIDIA cards. Thanks to kaidome, who got it working first and tested it on an RX 9070 XT, and to Romeo0505, who tested it on an RX 9060 XT. (2026-12-26)

@@ -35,7 +35,7 @@ class Net(nn.Module):
         """h: Heads of the right sex -> list of guesses, 1 per round"""
         B,V=k.shape; R=im.shape[-1]; dv=im.device; si=0 if h.sex=='female' else 1; im=im.flatten(0,1); L=L.flatten(0,1); bs=bs.flatten(0,1); a=torch.zeros(B,100,device=dv); c=torch.zeros(B,40,3,device=dv); b=torch.zeros(B*V,57,device=dv); r6=torch.zeros(B*V,6,device=dv); cam=torch.zeros(B*V,4,device=dv); est=torch.zeros(B*V,5,R,R,device=dv); dL=torch.zeros_like(L); out=[]; sf=torch.zeros(B*V,SF,device=dv); fu=torch.zeros(B,SF,device=dv); kk=k.float()
         for i in range(iters or s.iters):
-            with torch.autocast('cuda',torch.bfloat16,enabled=dv.type=='cuda'):
+            with torch.autocast(dv.type,torch.bfloat16,enabled=dv.type!='cpu'):
                 e=s.sex.weight[si]+s.it.weight[i]; pv=s.pt(torch.cat([(L-.5).flatten(1)*4,dL.flatten(1)*20,bs,b,r6,cam,torch.ones(B*V,1,device=dv)*i],1))+e+s.f1(sf); ps=s.shp+(s.now(torch.cat([a,c.flatten(1)*1000],1))+e)[:,None]+s.f2(fu).view(B,NS,-1); f=lambda *q:s.look(*q,B,V,k); v,g=checkpoint(f,torch.cat([im,est],1),pv,ps,use_reentrant=False) if s.keep and s.training else f(torch.cat([im,est],1),pv,ps); w=s.own[si](v); v=s.ov(v); g=s.os[si](g)+s.f3[si](fu)
             v,g,w=v.float(),g.float(),w.float(); own=a.repeat_interleave(V,0)+w[:,:100],c.repeat_interleave(V,0)+w[:,100:].view(B*V,40,3)*.001; a=a+g[:,:100]; c=c+g[:,100:].view(B,40,3)*.001; b=b+v[:,10:]*.3; r6=r6+v[:,:6]; cam=cam+v[:,6:10]*.3; o=s.pose(h,a,c,b,r6,cam,B,V); o['own']=own; out.append(o)
             if i+1<(iters or s.iters):

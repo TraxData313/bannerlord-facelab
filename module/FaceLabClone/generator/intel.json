@@ -1,0 +1,147 @@
+{
+ "deepest": 99,
+ "shared": [
+  {
+   "name": "torch",
+   "version": "2.15.0+xpu",
+   "url": "https://download.pytorch.org/whl/xpu/torch-2.15.0%2Bxpu-cp312-cp312-win_amd64.whl",
+   "size": 781337330,
+   "sha256": "021dcbb1e2fdb0aecfe0783ce1b738bbc2a2a1b40957a2f97e3efa99d1cf0e6e"
+  },
+  {
+   "name": "intel-cmplr-lib-rt",
+   "version": "2026.1.2",
+   "url": "https://files.pythonhosted.org/packages/b4/73/72313a120a964ff7ebe0af8d15b464b5b4e04f6a4088b62f620878b8a07e/intel_cmplr_lib_rt-2026.1.2-py2.py3-none-win_amd64.whl",
+   "size": 12976361,
+   "sha256": "7b15df26eb09cf7b99395a14fa3158fc62f274085eaa20f4ec4f667c379b4e30"
+  },
+  {
+   "name": "intel-cmplr-lib-ur",
+   "version": "2026.1.2",
+   "url": "https://files.pythonhosted.org/packages/83/52/bf0781e69da7f02141635b68c16daa7756e980f0ba29f78a7f4332ee3985/intel_cmplr_lib_ur-2026.1.2-py2.py3-none-win_amd64.whl",
+   "size": 1321751,
+   "sha256": "e2ef94d758948a5c52090f723bc113b8614a8a4187f017668d0375b72a8be653"
+  },
+  {
+   "name": "intel-cmplr-lic-rt",
+   "version": "2026.1.2",
+   "url": "https://files.pythonhosted.org/packages/b9/d9/8bd39a8087018620429780e68c1dc8394948a399a7dc3253964109727238/intel_cmplr_lic_rt-2026.1.2-py2.py3-none-win_amd64.whl",
+   "size": 49549,
+   "sha256": "fb8076864a666a8e646cdeb25e724ab82a6aa928abbcf8c1096cc1bba49867ec"
+  },
+  {
+   "name": "intel-sycl-rt",
+   "version": "2026.1.2",
+   "url": "https://files.pythonhosted.org/packages/a9/dc/4e417cda4969522bd4f8436044eeb016feeb9fb8ebdb0b72cd8e185d6798/intel_sycl_rt-2026.1.2-py2.py3-none-win_amd64.whl",
+   "size": 58045742,
+   "sha256": "7f1f3d92adeb135b6129bbe6f7d939c0416e584594d038213a74fb56237e619a"
+  },
+  {
+   "name": "onemkl-license",
+   "version": "2026.1.0",
+   "url": "https://files.pythonhosted.org/packages/66/0d/82581d2048b5a01f3145fa48cc9c461f34443499420dcdaa6ecbb444ce4d/onemkl_license-2026.1.0-py2.py3-none-win_amd64.whl",
+   "size": 56185,
+   "sha256": "425b599af279e6bc03e27319d75aa156ca7dd8645dbcd0c324ef894d3fae6be3"
+  },
+  {
+   "name": "onemkl-sycl-blas",
+   "version": "2026.1.0",
+   "url": "https://files.pythonhosted.org/packages/6b/f9/c39f81e686db4be90cb79e14ca5298772c8584de8afb5518aa2dd75abb6d/onemkl_sycl_blas-2026.1.0-py2.py3-none-win_amd64.whl",
+   "size": 15924024,
+   "sha256": "c4478971431ac022a1b8268655bdb8cc49c877c93e8700e68e18c8271be42993"
+  },
+  {
+   "name": "onemkl-sycl-dft",
+   "version": "2026.1.0",
+   "url": "https://files.pythonhosted.org/packages/01/af/ea8b355642e61c0176d033f873917c707ff8fb7d8a66c51ef0c4ecd94cf9/onemkl_sycl_dft-2026.1.0-py2.py3-none-win_amd64.whl",
+   "size": 5966913,
+   "sha256": "f57ec87c2af23dbae00f94fd3941c2443beb5330c82eec8475d8c219b13e35bc"
+  },
+  {
+   "name": "onemkl-sycl-lapack",
+   "version": "2026.1.0",
+   "url": "https://files.pythonhosted.org/packages/1f/d1/46baabeb2e855d840dfb10e92a86f8a47299ee64f9325f7635bc8265d7a9/onemkl_sycl_lapack-2026.1.0-py2.py3-none-win_amd64.whl",
+   "size": 6463381,
+   "sha256": "e25599ff5a23439d52021ed2f29bf0450a5bfd77495084694032d0bd8c4188ba"
+  },
+  {
+   "name": "onemkl-sycl-rng",
+   "version": "2026.1.0",
+   "url": "https://files.pythonhosted.org/packages/26/b5/bbbb459df6cfba8d4f9f034ec21478eef820c7377e3de46e4ac954ca21f8/onemkl_sycl_rng-2026.1.0-py2.py3-none-win_amd64.whl",
+   "size": 15554363,
+   "sha256": "fb5f168c5032777fa65022272d77e2c67ada06c4d89459a2d08cd0b2ad56c041"
+  },
+  {
+   "name": "onemkl-sycl-sparse",
+   "version": "2026.1.0",
+   "url": "https://files.pythonhosted.org/packages/10/f3/71110f3ab8566fd1e7e7fdf85ca01d0c75fcd18e0b1d705fcc7f470df752/onemkl_sycl_sparse-2026.1.0-py2.py3-none-win_amd64.whl",
+   "size": 16432391,
+   "sha256": "b8ded2ac3a693089fa42e600b22ccd8a84c67017d2e32faf5a17272b564a1eed"
+  },
+  {
+   "name": "dpcpp-cpp-rt",
+   "version": "2026.1.2",
+   "url": "https://files.pythonhosted.org/packages/cf/fe/37a95275a8a74053fbbb5de40338e19e0a1191ee6665a093d50c227475be/dpcpp_cpp_rt-2026.1.2-py2.py3-none-win_amd64.whl",
+   "size": 58378,
+   "sha256": "1eeaceda2d11010a69bd891f12be08bdb4628f6ed3de9b2e53655bf6c19638d1"
+  },
+  {
+   "name": "intel-opencl-rt",
+   "version": "2026.1.2",
+   "url": "https://files.pythonhosted.org/packages/94/4e/dea179a1beb493fcf5bfc5f4680f5a2660373b8f00be0ce3ec89eeeb3942/intel_opencl_rt-2026.1.2-py2.py3-none-win_amd64.whl",
+   "size": 109497438,
+   "sha256": "9b4da9a4e12e56c5eda5c93c22a8eb0579f5811d27a5d8cc1171303208308320"
+  },
+  {
+   "name": "mkl",
+   "version": "2026.1.0",
+   "url": "https://files.pythonhosted.org/packages/d6/bd/e35bd5477278c91b0f5d4733b13009d183c284d636d68c649204858c207a/mkl-2026.1.0-py2.py3-none-win_amd64.whl",
+   "size": 180806880,
+   "sha256": "8194a8270d70622eff00eec84c793efc382b14848b98c3ace6bacdda42170a80"
+  },
+  {
+   "name": "intel-openmp",
+   "version": "2026.1.2",
+   "url": "https://files.pythonhosted.org/packages/0c/a8/7b7c00ac0f74cedf36f8623c5eb57fe43d0e172b8ce939043f63beb1f16e/intel_openmp-2026.1.2-py2.py3-none-win_amd64.whl",
+   "size": 26355279,
+   "sha256": "c5fd1bfb8306f7a21abc7494c700ca117bf4abbde841e48b263904ac50b1d694"
+  },
+  {
+   "name": "tbb",
+   "version": "2023.1.0",
+   "url": "https://files.pythonhosted.org/packages/ac/ff/168d3498762069b0cd2dff20ab34d53fa48a0a35ffd1965cf456c603f292/tbb-2023.1.0-py3-none-win_amd64.whl",
+   "size": 428501,
+   "sha256": "27df1315202defc67a73800c667ba4fbd03cf8924f73949373d4a34d1443fca2"
+  },
+  {
+   "name": "tcmlib",
+   "version": "1.5.0",
+   "url": "https://files.pythonhosted.org/packages/67/6d/9095c93326d0f8a5469ab22480d02795f24c08f1e7f383c73316ff106347/tcmlib-1.5.0-py2.py3-none-win_amd64.whl",
+   "size": 366719,
+   "sha256": "f7b62787214083d490b39d7650f1e477eeacc875e7f86799feb9aa1fd34460d4"
+  },
+  {
+   "name": "umf",
+   "version": "1.1.0",
+   "url": "https://files.pythonhosted.org/packages/2d/43/d89fee46bed22a461714a8786b833a89bff2f0a5e058b02eed3be842752e/umf-1.1.0-py2.py3-none-win_amd64.whl",
+   "size": 289901,
+   "sha256": "a8c5ff84901fe6348715b6c1c85de4d195a6c69185d99ce4ebf7449b5d04011c"
+  },
+  {
+   "name": "intel-pti",
+   "version": "1.1.0",
+   "url": "https://files.pythonhosted.org/packages/37/d8/bcb8c6e683bfb272cdc7779b2705b625efe92e707ce6ce072bc9a5159696/intel_pti-1.1.0-py2.py3-none-win_amd64.whl",
+   "size": 774243,
+   "sha256": "34211ebb05c6e4723c20c94c46e467a60f444365b17d659e13d3e8000f39e99a"
+  }
+ ],
+ "chips": [
+  {
+   "chip": "arc",
+   "cards": "Intel Arc",
+   "official": true,
+   "disk": 3249668349,
+   "files": []
+  }
+ ]
+}

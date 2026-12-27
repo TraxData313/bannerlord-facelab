@@ -62,7 +62,7 @@ def main(mdir,person,version,key):
     except Tell as e: print('TELL',e,flush=True); j.end('error',str(e)); return 1
     except Exception as e:
         traceback.print_exc(); x=f'{type(e).__name__}: {e}'.splitlines()[0]
-        j.end('error','The graphics card ran out of memory. Close other programs that use it, or lower the texture quality of the game, and try again.' if 'out of memory' in x.lower() else f'Something went wrong in step "{j.stages[-1]["title"] if j.stages else "start"}". The details are in the log file ({x[:120]}).'); return 1
+        j.end('error','The graphics card ran out of memory. Close other programs that use it, or lower the texture quality of the game, and try again.' if any(k in str(e).lower().replace('_',' ') for k in('out of memory','out of device memory','out of resources')) else f'Something went wrong in step "{j.stages[-1]["title"] if j.stages else "start"}". The details are in the log file ({x[:120]}).'); return 1
 def wait(mdir):
     """run_method.py --wait <method folder> : loads everything first, then does 1 build and ends. The line "ready" says that all is loaded. The build is asked for with a file request.json in FACELAB_WORK: {"person":...,"version":...,"key":...}, written under another name and then renamed; it may come before "ready".
     FACELAB_WORK and FACELAB_STATUS belong to that 1 build, as always. Every build has its own process, so nothing of one person can reach the next. With FACELAB_PARENT (a process id) the helper ends by itself when that program is gone and no build was asked for.

@@ -1,7 +1,7 @@
 """Head loading, slider maths, GPU rasteriser, landmark detector."""
 from common import *
-import json,torch,xml.etree.ElementTree as ET
-dev='cuda' if torch.cuda.is_available() else 'cpu'
+import json,torch,card,xml.etree.ElementTree as ET
+dev=card.kind
 SKINS=os.path.join(NATIVE_DATA,'skins.xml')
 class Head:
     """parts: dict role -> dict(P,F,uv,pi,frames{t:P},E)"""

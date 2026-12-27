@@ -803,10 +803,11 @@ def _axis(x):
 
 def _nearest(x, pal):
     import sys; torch = sys.modules.get("torch")
-    if torch is not None and len(x) > 4096 and torch.cuda.is_available():   # whole numbers up to 4 * 255^2, so exact; the smaller index wins a tie, as in numpy
-        X, Q = (torch.as_tensor(a, dtype=torch.float32, device="cuda") for a in (x, pal)); k = Q.shape[1]
+    card = None if torch is None or len(x) <= 4096 else "cuda" if torch.cuda.is_available() else "xpu" if torch.xpu.is_available() else None
+    if card:   # whole numbers up to 4 * 255^2, so exact; the smaller index wins a tie, as in numpy
+        X, Q = (torch.as_tensor(a, dtype=torch.float32, device=card) for a in (x, pal)); k = Q.shape[1]
         if bool((X == X.round()).all()) and bool((Q == Q.round()).all()):
-            return torch.cat([(((a[:, :, None] - b[:, None]) ** 2).sum(-1) * k + torch.arange(k, device="cuda")).argmin(2) for a, b in zip(X.split(200000), Q.split(200000))]).cpu().numpy()
+            return torch.cat([(((a[:, :, None] - b[:, None]) ** 2).sum(-1) * k + torch.arange(k, device=card)).argmin(2) for a, b in zip(X.split(200000), Q.split(200000))]).cpu().numpy()
     return ((x[:, :, None, :] - pal[:, None, :, :]) ** 2).sum(-1).argmin(2)
 
 def _to565(c):

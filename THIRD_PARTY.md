@@ -18,7 +18,7 @@ None of it is in this repository or in the zip. Licences checked at their pages 
 | [MediaPipe](https://github.com/google-ai-edge/mediapipe) Face Landmarker and selfie segmenter | face points, hair and skin | Apache 2.0 |
 | [YuNet](https://github.com/opencv/opencv_zoo) | finds faces | MIT |
 | [SFace](https://github.com/opencv/opencv_zoo) | same person in several photos | Apache 2.0 |
-| Python, PyTorch, NumPy, SciPy, OpenCV, Pillow and their parts, installed with [uv](https://github.com/astral-sh/uv). Exact versions: `generator/requirements.txt` | runs the methods | each its own, mostly PSF, BSD, MIT and Apache 2.0; PyTorch for NVIDIA cards brings NVIDIA's CUDA libraries under NVIDIA's terms; PyTorch for AMD cards brings [ROCm](https://github.com/ROCm/ROCm), mostly MIT, exact versions in `generator/amd.json` |
+| Python, PyTorch, NumPy, SciPy, OpenCV, Pillow and their parts, installed with [uv](https://github.com/astral-sh/uv). Exact versions: `generator/requirements.txt` | runs the methods | each its own, mostly PSF, BSD, MIT and Apache 2.0; PyTorch for NVIDIA cards brings NVIDIA's CUDA libraries under NVIDIA's terms; PyTorch for AMD cards brings [ROCm](https://github.com/ROCm/ROCm), mostly MIT, exact versions in `generator/amd.json`; PyTorch for Intel Arc cards brings parts of Intel oneAPI under Intel's terms, exact versions in `generator/intel.json` |
 
 ## Used while building the mod
 

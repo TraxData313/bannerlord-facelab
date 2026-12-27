@@ -37,9 +37,9 @@ def lid_edge(m,Pn,out):
     return out
 def lighter_half(dd,j,lu,o):
     """mean colour of the lighter half of the neighbours within 4.5 mm, near ones count more"""
-    lu,o=(torch.as_tensor(x,device=dev,dtype=torch.float64) for x in(lu,o)); R=[]
+    lu,o=(card.put(np.asarray(x,float)) for x in(lu,o)); R=[]
     for a in range(0,len(dd),50000):
-        d,i=torch.as_tensor(dd[a:a+50000],device=dev),torch.as_tensor(j[a:a+50000],device=dev); L=lu[i]; near=d<.0045; w=torch.exp(-(d/.0028)**2)*near+1e-9; q=torch.nanquantile(torch.where(near,L,torch.nan),.5,dim=1,keepdim=True); w=w*((L>=q)+1e-6); R.append((o[i]*w[...,None]).sum(1)/w.sum(1,keepdim=True))
+        d,i=card.put(dd[a:a+50000]),card.put(j[a:a+50000]); L=lu[i]; near=d<.0045; w=torch.exp(-(d/.0028)**2)*near+1e-9; q=torch.nanquantile(torch.where(near,L,torch.nan),.5,dim=1,keepdim=True); w=w*((L>=q)+1e-6); R.append((o[i]*w[...,None]).sum(1)/w.sum(1,keepdim=True))
     return torch.cat(R).cpu().numpy()
 def flecks(m,Pn,out,person,beard=0.,liner=0.):
     """photos that disagree leave torn bits: dark crumbs of lashes on the skin around the eyes, and foreign colour at the corners of the mouth. Close to the lid edge everything stays; further out a bit much darker than the skin around it is lifted to that skin; beside the mouth the hue follows the cheek. Only for people whose photos really disagree"""

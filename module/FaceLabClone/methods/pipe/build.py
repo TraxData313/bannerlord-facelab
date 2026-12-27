@@ -3,8 +3,8 @@ import os,json,pickle,tempfile,xml.etree.ElementTree as ET
 SMALL,GOOD=55,120      # width of the face in pixels
 WHO,TAG,N='person','_c3',8
 def build(job):
-    from PIL import Image,ImageOps; import torch,time
-    if not torch.cuda.is_available(): raise job.Tell('FaceLab can not use your graphics card. Building needs an NVIDIA card, or an AMD card from the RX 6000 series on, with a current driver.')
+    from PIL import Image,ImageOps; import time,card
+    if card.kind=='cpu': raise job.Tell('FaceLab can not use your graphics card. Building needs an NVIDIA card, an AMD card from the RX 6000 series on, or an Intel Arc card, with a current driver.')
     import netshape
     if not os.path.exists(netshape.where(job.downloads)): raise job.Tell('The network file '+os.path.basename(netshape.FILE)+' is missing. It comes with FaceLab, so please install the mod again.')
     import normals as Nm; Nm.early()
@@ -36,11 +36,11 @@ def build(job):
     job.stage(2,N,'Reading the surface','A neural network looks at every photo and says which way each bit of skin is facing. That tells the shape of cheeks, nose and brow. The colours are directions.','Meta Sapiens 1B surface normals (TorchScript, half precision), input 1024x768, output 512x512 unit normals per photo, about 5.6 GB of graphics memory.','Meta Sapiens, surface normal estimation')
     import normals as Nm
     for i,p in enumerate(ph,1): t=time.time(); R=Nm.sapiens(p['rgb']); p['N']=R*[1,-1,-1]; job.show(f'Photo {i}, directions of the skin',big(((R+1)*127.5).astype(np.uint8))); job.value(f'photo {i}: {time.time()-t:.1f} s'+(' with loading the network' if i==1 else ''))
-    Nm._m=None; torch.cuda.empty_cache(); pickle.dump((sex,ph),open(job.work+f'/photosN_{WHO}.pkl','wb'))
+    Nm._m=None; card.its.empty_cache(); pickle.dump((sex,ph),open(job.work+f'/photosN_{WHO}.pkl','wb'))
     import fit as F,netshape
     job.stage(3,N,'Shaping the head','A network that has practised on hundreds of thousands of random heads looks at all photos at once and says which head this is. It draws its guess, compares it with the photos, and corrects itself.','Our own network, trained only on random heads made from ICT-FaceKit shapes on the game mesh, no real people. Input per photo: surface normals and masks 128x128, 478 points, expression readings. Output: 100 identity numbers, 40 smooth bends, a camera and an expression for each photo.','our own ResNet and Transformer network, 3D morphable model regression')
     t=time.time(); net=netshape.load(job.downloads); h=netshape.Heads(sex); m=h.m; job.value(f'network: {net.info or "no description"}, loaded in {time.time()-t:.1f} s'); use=list(range(len(ph))); dev=F.dev
-    t=time.time(); q,c,e,G=netshape.guess(net,h,ph); X0=m.ident(q).detach(); job.value(f'the network needed {time.time()-t:.1f} s'); del net; torch.cuda.empty_cache()
+    t=time.time(); q,c,e,G=netshape.guess(net,h,ph); X0=m.ident(q).detach(); job.value(f'the network needed {time.time()-t:.1f} s'); del net; card.its.empty_cache()
     job.show("The game's own head, before anything",F.draw(m,m.P.clone(),F.mkcam(0,0,1.,17),900,900,plain=True)[0],'the head mesh of Bannerlord')
     for i,x in enumerate(G,1): job.show(f'Look {i} of {len(G)}',F.draw(m,x,F.mkcam(0,0,1.,17),900,900,plain=True)[0])
     job.value('each look changed the shape by '+', '.join(f'{float((b-a).norm(dim=1).mean())*1000:.1f} mm' for a,b in zip(G,G[1:])))

@@ -29,7 +29,7 @@ Every build keeps its method, notes, seconds and step pictures, so models made w
 | `must_have` | like `only_with`, but the method stays listed and the app says which file is missing |
 | `downloads` | more files your method needs: a list of `{"id", "title", "what", "licence", "path", "size", "sha256", "url"}`. `path` must start with `networks/`, `url` with `https://`. The Download button gets them when your method is picked |
 
-`build.py` has 1 function, `build(job)`. It runs in its own Python 3.12 with PyTorch (CUDA 12.8, or ROCm on AMD cards, where `cuda` is the right word too), NumPy, SciPy, OpenCV, Pillow and MediaPipe. The exact list is `generator\requirements.txt`.
+`build.py` has 1 function, `build(job)`. It runs in its own Python 3.12 with PyTorch (CUDA 12.8, or ROCm on AMD cards, where `cuda` is the right word too, or oneAPI on Intel Arc cards, which are called `xpu`: `import card` and use `card.kind` for the right word), NumPy, SciPy, OpenCV, Pillow and MediaPipe. The exact list is `generator\requirements.txt`.
 
 ## What `job` gives you
 
