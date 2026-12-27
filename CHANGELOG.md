@@ -5,7 +5,6 @@ What the player notices, newest on top.
 ## [Unreleased]
 
 - Big mods such as Realm of Thrones can no longer remove FaceLab's heads and characters when they load after it: FaceLab now always goes last by itself, wherever it stands in the load order. (2026-12-27)
-- If a body mod changes the bodies of the game, people with a FaceLab head now keep that body instead of getting the game's own one back. (2026-12-27)
 
 ## [v0.2.0] - 2026-12-27
 
