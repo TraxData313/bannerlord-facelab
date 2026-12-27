@@ -166,7 +166,7 @@ namespace FaceLabClone
                         // another head under an id the game has read (a model came back from a file): the running game would mix up both, so it counts as new and comes with the next start
                         if (other && _known.Contains(h.Race)) Loaded.Remove(h.Race); if (other && t.Exists && _known.Contains(h.Race) && _ran && !last) { keep.Add(t.Name); all.Add(h); continue; }
                         if (other) { File.Copy(s.FullName, t.FullName + ".new", true); if (t.Exists) t.Delete(); File.Move(t.FullName + ".new", t.FullName); }
-                        keep.Add(t.Name); all.Add(h); if (h.InGame) { skins.Add(race); mons.Add(m); npc.Add(Npc(h)); }
+                        keep.Add(t.Name); all.Add(h); if (h.InGame) { try { var b = Bodies?.Invoke(race); if (b?.Count > 0 && !_ran) Setup.Log($"{h.Race} follows the body of another mod: {string.Join(", ", b)}"); } catch (Exception e) { Setup.Log("body of " + h.Race + ": " + e.Message); } skins.Add(race); mons.Add(m); npc.Add(Npc(h)); }
                     }
                     catch (Exception e) { Problem = h.Of.Name + ": " + e.Message; }
                 }
@@ -177,6 +177,8 @@ namespace FaceLabClone
             catch (Exception e) { Problem = e.Message; }
             Waiting = all.Count(x => !x.InGame); _ran = true;
         }
+        /// <summary>Gives a race the bodies that other mods brought into this game, set by SubModule. The files of the model itself stay as they are. Returns what changed.</summary>
+        internal static Func<XElement, List<string>> Bodies;
         private static void Write(string f, XElement e) { var t = new XDocument(new XDeclaration("1.0", "utf-8", null), e); var n = t.Declaration + "\r\n" + e + "\r\n"; if (File.Exists(f) && File.ReadAllText(f) == n) return; File.WriteAllText(f, n, new UTF8Encoding(false)); }
         private static XElement Npc(Head h)
         {

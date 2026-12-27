@@ -20,6 +20,7 @@ namespace FaceLabClone
         protected override void OnSubModuleLoad()
         {
             base.OnSubModuleLoad(); try { Setup.Log("FaceLab " + (string)System.Xml.Linq.XElement.Load(Path.Combine(Paths.Module, "SubModule.xml")).Element("Version")?.Attribute("value")); } catch (Exception) { } KeepScreenSize(); _auto = Environment.GetEnvironmentVariable("FACELAB_OPEN") == "1"; Environment.SetEnvironmentVariable("FACELAB_OPEN", null); if (_auto) HomeScreen.Person = Environment.GetEnvironmentVariable("FACELAB_PERSON"); Environment.SetEnvironmentVariable("FACELAB_PERSON", null);
+            try { Neighbours.GoLast(); var human = new Lazy<System.Xml.Linq.XElement>(Neighbours.Human); Installer.Bodies = x => Neighbours.Follow(x, human.Value); } catch (Exception e) { Setup.Log("other mods: " + e); }
             try { Installer.ReadLoaded(); Installer.Sync(); Installer.Starting(); Models.Load(); } catch (Exception e) { Setup.Log("start: " + e); }
             Module.CurrentModule.AddInitialStateOption(new InitialStateOption("FaceLabClone", new TextObject("{=!}FaceLab"), 4000, HomeScreen.Open, () => (false, null)));
             var d = Environment.GetEnvironmentVariable("FACELAB_TEST"); if (!string.IsNullOrEmpty(d) && Directory.Exists(d)) { CampaignTest.Protect(); _test = new Test(d, _auto); }

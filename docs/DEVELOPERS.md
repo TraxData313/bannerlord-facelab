@@ -41,6 +41,7 @@ Everything you need to pick this project up. Short facts, no story. For the idea
 | `Card.cs` | which graphics card builds, NVIDIA first, and so which PyTorch is installed |
 | `PhotoCheck.cs` | the warnings on photos |
 | `Paths.cs` | every folder that is used |
+| `Neighbours.cs` | FaceLab next to other mods: our lists go last, and our heads take the bodies other mods bring |
 | `Test.cs`, `CampaignTest.cs` | the self-test, only when `FACELAB_TEST` is set |
 
 The screens in `GUI/Prefabs` are written by `tools/make_ui.py`. Change them there, never by hand. `@Name` in it is a property of the view model.
