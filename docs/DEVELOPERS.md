@@ -41,6 +41,7 @@ Everything you need to pick this project up. Short facts, no story. For the idea
 | `Card.cs` | which graphics card builds, NVIDIA first, and so which PyTorch is installed |
 | `PhotoCheck.cs` | the warnings on photos |
 | `Paths.cs` | every folder that is used |
+| `Neighbours.cs` | FaceLab next to other mods: our lists go last. Heads keep the bodies of the game itself, on purpose: they are faces of real people, and body mods can be nude |
 | `Test.cs`, `CampaignTest.cs` | the self-test, only when `FACELAB_TEST` is set |
 
 The screens in `GUI/Prefabs` are written by `tools/make_ui.py`. Change them there, never by hand. `@Name` in it is a property of the view model.
@@ -137,7 +138,7 @@ More in [CONTRIBUTING.md](../CONTRIBUTING.md) and in the history of what was tri
 
 ```
 powershell -ExecutionPolicy Bypass -File tools\deploy.ps1       # build and copy into the game (game closed)
-powershell -ExecutionPolicy Bypass -File tools\package.ps1      # the zip for players, in dist
+powershell -ExecutionPolicy Bypass -File tools\package.ps1      # the zip for players, in dist: all release zips stay there, no copies elsewhere (not in git)
 python tools\make_ui.py                                         # after a change of the screens
 dotnet build tests\ShareTest -c Release                         # sharing without the game
 ```
