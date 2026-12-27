@@ -135,7 +135,7 @@ More in [CONTRIBUTING.md](../CONTRIBUTING.md) and in the history of what was tri
 
 ```
 powershell -ExecutionPolicy Bypass -File tools\deploy.ps1       # build and copy into the game (game closed)
-powershell -ExecutionPolicy Bypass -File tools\package.ps1      # the zip for players, in dist
+powershell -ExecutionPolicy Bypass -File tools\package.ps1      # the zip for players, in dist: all release zips stay there, no copies elsewhere (not in git)
 python tools\make_ui.py                                         # after a change of the screens
 dotnet build tests\ShareTest -c Release                         # sharing without the game
 ```
