@@ -4,6 +4,10 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
+- Nothing new yet.
+
+## [v0.2.1] - 2026-12-27
+
 - Big mods such as Realm of Thrones can no longer remove FaceLab's heads and characters when they load after it: FaceLab now always goes last by itself, wherever it stands in the load order. (2026-12-27)
 
 ## [v0.2.0] - 2026-12-27
