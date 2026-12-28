@@ -7,6 +7,7 @@ using System.Linq;
 namespace FaceLabClone
 {
     internal static class Setup { internal static void Log(string s) => Console.WriteLine("log: " + s); }
+    internal static class Neighbours { internal static void Follow(System.Xml.Linq.XElement race) { } }      // the lists of other mods come from the running game
     internal static class Snap { internal static readonly string[] Files = { "in_game_front.png", "in_game_half.png" }; }
 
     /// <summary>ShareTest take [folder of 1 finished head] [file]  |  ShareTest make [file] [empty folder] [game folder]. The head's folder is versions\version 1 of a model.

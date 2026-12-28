@@ -17,7 +17,7 @@ Everything you need to pick this project up. Short facts, no story. For the idea
 1. `Home.cs` (the screen) puts a model into the queue of `Jobs.cs`.
 2. `Jobs.cs` starts the downloaded Python with `generator/run_method.py <method> <person> <version> <race key>`. While FaceLab is open, 1 process waits with the networks already loaded (`--wait`, `warm.py`), so the next build starts at once.
 3. `methods/pipe/build.py` does its 8 steps. `job.stage` and `job.show` write the status and the step pictures. `Jobs.cs` reads the status a few times a second.
-4. `run_method.py` adds the finishing touches: clean lids (`lids.py`), skin shine (`shine.py`), forehead and iris (`refine.py`). Only then the result moves to `versions\version 1`, so a stopped build leaves nothing half done.
+4. `run_method.py` adds the finishing touches: clean lids (`lids.py`), skin shine (`shine.py`), forehead and iris (`refine.py`), lashes (`lashes.py`). Only then the result moves to `versions\version 1`, so a stopped build leaves nothing half done.
 5. `Installer` in `Faces.cs` copies `head.tpac` to `AssetPackages\<race>.tpac` and writes `skins.xml`, `monsters.xml` and `facelab_models.xml`.
 6. After the restart the game knows the race. `Snap.cs` takes 2 pictures of the character as soon as the player leaves the mouse alone.
 7. In a campaign `Wear.cs` gives the race and the look to a hero.

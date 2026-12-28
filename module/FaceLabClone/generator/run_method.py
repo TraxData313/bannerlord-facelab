@@ -47,6 +47,9 @@ def main(mdir,person,version,key):
         if json.load(open(mdir+'/method.json',encoding='utf-8')).get('refine'):      # forehead under the hair, iris in the middle of the eye: for methods it was tested with
             import refine
             j.value(refine.after_build(j.out+'/head.tpac',[os.path.join(j.inputs,f) for f in sorted(os.listdir(j.inputs))]))
+        if json.load(open(mdir+'/method.json',encoding='utf-8')).get('lashes'):      # a woman's upper lashes start at the edge of the lid: for methods it was tested with. Last, on the finished lids and skin
+            import lashes
+            j.value(lashes.after_build(j.out+'/head.tpac'))
         v=os.path.join(j.person,'versions',version)
         if os.path.exists(v): raise Tell(f'"{version}" exists already.')
         os.makedirs(os.path.dirname(v),exist_ok=True)

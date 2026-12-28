@@ -1,6 +1,6 @@
 {
- "name": "v5.1",
- "version": "5.1",
+ "name": "v5.2",
+ "version": "5.2",
  "author": "Toni and Claude",
  "description": "A network says the shape of the head in a few seconds, then the photos are painted onto it. The network was trained only on random heads, never on real people.",
  "short": "",
@@ -9,6 +9,7 @@
  "time": "about 1 minute, more photos take longer",
  "refine": true,
  "lids": true,
+ "lashes": true,
  "needs": [
   "face_landmarker",
   "selfie_multiclass",

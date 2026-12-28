@@ -4,7 +4,7 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
-- Nothing new yet.
+- New women get better eyelashes: they start right at the eye, also while blinking, without the bare strip of skin below them. The Cleopatra example has them too, for new players. (method v5.2) (2026-12-28)
 
 ## [v0.2.2] - 2026-12-28
 

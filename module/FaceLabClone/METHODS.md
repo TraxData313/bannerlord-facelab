@@ -22,6 +22,7 @@ Every build keeps its method, notes, seconds and step pictures, so models made w
 | `needs` | ids of downloads from `generator\components.json` that must be there |
 | `lids` | `true`: afterwards the painted lashes are taken off the closed upper lids (`lib\lids.py`) |
 | `refine` | `true`: afterwards the forehead is fitted under the hairstyles of the game, and the iris is put in the middle of the eye (`lib\refine.py`) |
+| `lashes` | `true`: last of all, the upper lashes of a woman are set on the edge of the lid, and the edge gets dark (`lib\lashes.py`) |
 | `trial` | `true`: players can pick it, but it is not the preselected one |
 | `preselect` | `true`: this method is picked for the player. Without one, it is the newest that is no trial |
 | `hidden` | `true`: not offered for new models. Models made with it keep working and keep its name. Take the line out to bring it back |

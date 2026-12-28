@@ -33,7 +33,7 @@ def warm(hurry):
     def heads(): import fit; [fit.Model(x) for x in('female','male')]
     def maths():
         a=torch.randn(384,384,device=dev); a@a; a.half()@a.half(); a.bfloat16()@a.bfloat16(); torch.linalg.solve(a[:9,:9],a[:9,:3]); x=torch.zeros(9,device=dev,requires_grad=True); o=torch.optim.Adam([x]); (x**2).sum().backward(); o.step(); torch.cuda.synchronize()
-    def rest(): import skin,packing,tones,looks,iriscolour,lids,shine,refine
+    def rest(): import skin,packing,tones,looks,iriscolour,lids,shine,refine,lashes
     if not torch.cuda.is_available(): return
     for f in(look,normals,net,heads,maths,rest):
         if hurry(): return
