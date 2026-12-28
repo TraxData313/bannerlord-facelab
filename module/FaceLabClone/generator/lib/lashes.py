@@ -92,8 +92,9 @@ def add(f):
         if e['owner']==l and e['type'] in(sdk_mesh.EDIT_DATA,sdk_mesh.VERTEX_STREAM): was=X.blob(e); old[f'e{i}']=np.frombuffer(was,np.uint8); e=store(e,sdk_mesh.pack_edit(E[l]) if e['type']==sdk_mesh.EDIT_DATA else sdk_mesh.stream_blob(E[l],sdk_mesh.parse_stream(was)[0]))
         R['ents'].append(e)
     R['rec']=B.rebuild_record(r['rec'],m,name,name,E,{g:g for g in nm}); R['rechash']=struct.pack('<Q',tpac.xxh64(R['rec']))
+    if not u and most<.0006: return 'already on the edge of the lid, nothing changed'      # from a shared file, or done before. A second time moves them by up to 0.3 mm, a head without them needs 3 mm
     H=D.skin(I); raw=u[1] if u else X.blob(D.entry(H)); t=tpac.parse_tex_record(H['rec']+bytes(16),0); t=t[0] if isinstance(t,tuple) else t; pic=np.asarray(tpac.decode_blocks(raw[:tpac.mip_bytes(t['w'],t['h'],t['format'])],t['w'],t['h'],t['format'])).astype(np.uint8)[...,:3]; out,at=D.rewrite(t,raw,pic.astype(np.float32),shade(pic).astype(np.float32))
-    z=os.path.join(d,'lashes_new.npz'); np.savez_compressed(z,at=at,old=np.array([np.frombuffer(raw[v:v+8],np.uint8) for v in at]).reshape(-1,8),after=hashlib.sha256(out).hexdigest(),mesh=X.mark(R),rec=np.frombuffer(r['rec'],np.uint8),**old); D.put(f,h,swap(I,R),H,out); os.replace(z,os.path.join(d,BACKUP))
+    z=os.path.join(d,'lashes_new.npz'); np.savez_compressed(z,at=at,old=np.array([np.frombuffer(raw[v:v+8],np.uint8) for v in at]).reshape(-1,8),after=hashlib.sha256(out).hexdigest(),mesh=X.mark(R),rec=np.frombuffer(r['rec'],np.uint8),**old); os.replace(z,os.path.join(d,BACKUP)); D.put(f,h,swap(I,R),H,out)      # the way back first
     return f'upper lashes on the edge of the lid, moved by up to {most*1000:.1f} mm, dark edge on {len(at)} small blocks of the skin picture'
 def remove(f):
     h,I=S.read(f); u=undo(f,I)

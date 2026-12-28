@@ -18,6 +18,8 @@ Paths start in `module/FaceLabClone`.
 | The upper lashes of women start at the edge of the lid, also while blinking | they came out 1 to 3 mm too high, partly inside the lid, and a bare strip of skin showed below them | `generator/lib/lashes.py` (`seat`), switch `FACELAB_LASHES` |
 | The edge of the upper lid is dark | it had the colour of the skin around it. The game's own skin is nearly black there | `generator/lib/lashes.py` (`shade`), switch `FACELAB_LASHES` |
 
+Women built before v5.2 can get this without a new build, with the button "New lashes" (`src/Lashes.cs`). `lashes: true` in `version.json` says so.
+
 ## v5.1, 2026-12-26
 
 | what | why | where |
