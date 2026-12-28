@@ -27,7 +27,7 @@ namespace FaceLabClone
         internal static void Protect() => MBSaveLoad.SetSaveDriver(new Guard());
 
         private static Hero Who(string s) => s == "me" ? Hero.MainHero : s.StartsWith("name=") ? Hero.FindFirst(x => x.IsAlive && x.Name.ToString().IndexOf(s.Substring(5), StringComparison.OrdinalIgnoreCase) >= 0) : s.Contains(":") /* woman:3 = the 4th lady */ ? Hero.FindAll(x => x.IsAlive && x.IsLord && x.IsFemale == s.StartsWith("woman") && x.Age > 25 && x != Hero.MainHero).ElementAt(int.Parse(s.Split(':')[1])) : Hero.FindFirst(x => x.StringId == s) ?? (s == "woman" ? Hero.FindFirst(x => x.IsAlive && x.IsLord && x.IsFemale && x.Age > 25) : s == "man" ? Hero.FindFirst(x => x.IsAlive && x.IsLord && !x.IsFemale && x.Age > 25 && x != Hero.MainHero) : s == "child" ? Hero.FindFirst(x => x.IsAlive && x.Age < 15) : null);
-        private static string Show(Hero h) => $"{h.Name} ({h.StringId}) race {h.CharacterObject.Race} {TaleWorlds.Core.FaceGen.GetRaceNames()[h.CharacterObject.Race]} age {h.Age:0.0} wears {WearBehavior.Now?.Wearing(h) ?? "-"} look {h.BodyProperties.ToString().GetHashCode():x8} weight {h.Weight:0.00} build {h.Build:0.00}";
+        private static string Show(Hero h) => $"{h.Name} ({h.StringId}) race {h.CharacterObject.Race} {Foreign.Races[h.CharacterObject.Race]} age {h.Age:0.0} wears {WearBehavior.Now?.Wearing(h) ?? "-"} look {h.BodyProperties.ToString().GetHashCode():x8} weight {h.Weight:0.00} build {h.Build:0.00}";
         internal static void Do(Test t, string[] a)
         {
             switch (a[0])

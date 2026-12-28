@@ -4,6 +4,7 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
+- Realm of Thrones: finished models can be shown and customized again. That mod changes the names of all heads, and FaceLab then didn't recognise its own. An error of another mod on the face screen also no longer closes that screen when FaceLab is open from the main menu. (2026-12-28)
 - New women get better eyelashes: they start right at the eye, also while blinking, without the bare strip of skin below them. The Cleopatra example has them too, for new players. (method v5.2) (2026-12-28)
 - Women you already have can get the new lashes too: press "New lashes" on the page of the model. It takes a few seconds and 1 restart, and "Old lashes back" undoes it. (2026-12-28)
 
