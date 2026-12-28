@@ -4,7 +4,7 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
-- Nothing new yet.
+- A photo that is turned too far to the side no longer stops the whole build with "AxisError". FaceLab skips it, builds from the other photos, and says so before and after. (2026-12-28)
 
 ## [v0.3.0] - 2026-12-28
 
