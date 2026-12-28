@@ -4,12 +4,13 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
-- A photo that is turned too far to the side no longer stops the whole build with "AxisError". FaceLab skips it, builds from the other photos, and says so before and after. (2026-12-28)
+- Nothing new yet.
 
 ## [v0.3.0] - 2026-12-28
 
 - FaceLab can build with Intel Arc B cards too, on Windows 11. It sees by itself which card you have. Nothing changes for NVIDIA and AMD cards. Arc A cards may work, but nobody has tried one yet. Thanks to the player who tested it on an Arc B580: 97 seconds. (2026-12-28)
 - When you change to a graphics card of another maker, the files for the old one no longer stay on the disk if the card check had failed, and the download bar shows the right progress. (2026-12-28)
+- A photo that is turned too far to the side no longer stops the whole build with "AxisError". FaceLab skips it, builds from the other photos, and says so before and after. (2026-12-28)
 
 ## [v0.2.3] - 2026-12-28
 
