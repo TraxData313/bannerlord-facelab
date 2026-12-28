@@ -166,7 +166,7 @@ namespace FaceLabClone
                         // another head under an id the game has read (a model came back from a file): the running game would mix up both, so it counts as new and comes with the next start
                         if (other && _known.Contains(h.Race)) Loaded.Remove(h.Race); if (other && t.Exists && _known.Contains(h.Race) && _ran && !last) { keep.Add(t.Name); all.Add(h); continue; }
                         if (other) { File.Copy(s.FullName, t.FullName + ".new", true); if (t.Exists) t.Delete(); File.Move(t.FullName + ".new", t.FullName); }
-                        keep.Add(t.Name); all.Add(h); if (h.InGame) { skins.Add(race); mons.Add(m); npc.Add(Npc(h)); }
+                        keep.Add(t.Name); all.Add(h); if (h.InGame) { Neighbours.Follow(race); skins.Add(race); mons.Add(m); npc.Add(Npc(h)); }
                     }
                     catch (Exception e) { Problem = h.Of.Name + ": " + e.Message; }
                 }

@@ -4,7 +4,7 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
-- Nothing new yet.
+- FaceLab characters now have the same hairstyles, beards and markings as everybody else, also those of War Sails (3 hairstyles, 3 beards, 10 markings) and of other mods. Works for models you already have. (2026-12-28)
 
 ## [v0.2.1] - 2026-12-27
 
