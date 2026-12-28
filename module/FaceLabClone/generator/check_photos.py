@@ -40,9 +40,9 @@ def judge(o):
     if o.get('shadow',0)>SHADOW: r.append('shadow')
     if 'eyes' in o and ((o['eyes_red']**2+o['eyes_yellow']**2)**.5>COLOUR or (o['eyes_red']>=PURPLE and o['eyes_yellow']<=0)) or o.get('skin_colour',0)>ORANGE: r.append('colour')
     return r
-WORDS=[('unreadable','{n} can\'t be opened as a picture.'),('noface','No face found in {n}. It will be skipped.'),('unclear','Several people in {n}, and not clear which one you mean. It will be skipped.'),('tiny','The face in {n} is too small. It will be skipped.'),
+WORDS=[('unreadable','{n} can\'t be opened as a picture.'),('noface','No face found in {n}. It will be skipped.'),('turned','Turned too far to the side: {n}. It will be skipped. Turned a little less, it can work.'),('unclear','Several people in {n}, and not clear which one you mean. It will be skipped.'),('tiny','The face in {n} is too small. It will be skipped.'),
     ('dark','Too dark: {n}. The shadows get painted onto the skin.'),('colour','Strongly coloured light: {n}. The skin takes on that colour.'),('shadow','Half of the face in shadow: {n}. It can leave dark blotches.'),('small','Small face: {n}. The skin gets soft and blurry. At least '+str(SMALL)+' pixels wide is better.')]
-ALONE=dict(unreadable='this photo can\'t be opened, so it will be skipped.',noface='no face found in this photo, so it will be skipped.',unclear='several people are in this photo, and it is not clear which one you mean, so it will be skipped.',tiny='the face in this photo is too small, so it will be skipped.',
+ALONE=dict(unreadable='this photo can\'t be opened, so it will be skipped.',noface='no face found in this photo, so it will be skipped.',turned='the face is turned too far to the side, so it will be skipped. Turned a little less, it can work.',unclear='several people are in this photo, and it is not clear which one you mean, so it will be skipped.',tiny='the face in this photo is too small, so it will be skipped.',
     dark='this photo is too dark and may not work well. The shadows can get painted onto the skin.',colour='the light in this photo is strongly coloured. The skin can take on that colour.',shadow='half of the face is in shadow. That can leave dark blotches on the skin.',small='the face in this photo is small{w}. The skin can get soft and blurry, at least '+str(SMALL)+' pixels wide is better.')
 def say(kinds,o):
     """the same for 1 photo, shown right at it"""
@@ -66,12 +66,12 @@ def look(person,work):
     for f in names_:
         try: ImageOps.exif_transpose(Image.open(os.path.join(d,f))).convert('RGB').save(os.path.join(work,f+'.png')); fs.append(f+'.png')
         except Exception: found[f]=(['unreadable'],None)
-    P.PH['check']=(os.path.basename(os.path.dirname(os.path.abspath(person))),work+'/',fs); P.UNCLEAR.clear()
+    P.PH['check']=(os.path.basename(os.path.dirname(os.path.abspath(person))),work+'/',fs); P.UNCLEAR.clear(); P.TURNED.clear()
     try: ph=P.load('check')[1] if fs else []
     except faces.Tie: return dict(usable=0,photos=[],warnings=[dict(kind='people',files=[],text='Several people are in these photos, and 2 of them equally often. Crop the photos to the person you want.')])
     for p in ph: o=measure(p); found[p['file'][:-4]]=(judge(o),o)
     for f in fs:
-        if f[:-4] not in found: found[f[:-4]]=(['unclear' if f in P.UNCLEAR else 'noface'],None)
+        if f[:-4] not in found: found[f[:-4]]=(['unclear' if f in P.UNCLEAR else 'turned' if f in P.TURNED else 'noface'],None)
     n,W=verdict({f:found[f] for f in names_},len(names_)); return dict(usable=n,warnings=W,photos=[dict(file=f,problems=k,say=say(k,o),**(o or {})) for f,(k,o) in found.items()])
 if __name__=='__main__':
     sys.stdout.reconfigure(encoding='utf-8',errors='replace'); out=os.path.abspath(sys.argv[2]); r=look(os.path.abspath(sys.argv[1]),os.path.join(os.path.dirname(out),'photos'))

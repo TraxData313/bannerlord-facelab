@@ -1,5 +1,5 @@
 from fl import *; import mediapipe as mp,cv2; from PIL import Image
-UNCLEAR=[]; PH={}      # who -> (sex, folder, files)
+UNCLEAR=[]; TURNED=[]; PH={}      # who -> (sex, folder, files)
 _s=None
 def seg(rgb):
     """confidence maps: background hair body-skin face-skin clothes other"""
@@ -21,6 +21,7 @@ def load(who):
         for dx,k in((0,1),(9,1),(-9,1.06),(5,.94),(-4,.9),(0,1.12),(7,.86)):
             A=np.array([[k,0,256*(1-k)+dx],[0,k,256*(1-k)-dx/2]]); l=landmarks(cv2.warpAffine(q,A,(512,512),borderMode=cv2.BORDER_REPLICATE))
             if l is not None: Ls.append((l[0][:,:2]-A[:,2])/k); bs.append(l[1])
+        if not Ls: print('turned too far to the side:',f); TURNED.append(f); continue      # a full side view: there is a face, but the 478 points can't be placed on it
         Ls=np.array(Ls); S=seg(q); out.append(dict(file=f,rgb=q,L=np.median(Ls,0),Lsd=np.linalg.norm(Ls.std(0),axis=1),bs={k:float(np.mean([b[k] for b in bs])) for k in bs[0]},seg=S,scale=512/s,src=im.shape)); eye=np.linalg.norm(np.median(Ls,0)[33]-np.median(Ls,0)[263])
         print(who,f,'crop',round(s),'px  landmark jitter % of eye dist',round(float(np.median(out[-1]['Lsd'])/eye*100),2),{k:round(v,2) for k,v in out[-1]['bs'].items() if v>.25})
     return sex,out

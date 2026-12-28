@@ -22,11 +22,12 @@ def build(job):
     for f in fs:
         n=f[:-4]
         if f in P.UNCLEAR: job.note(f'{n}: several people, not clear which one, skipped')
+        elif f in P.TURNED: job.note(f'{n}: the face is turned too far to the side, skipped. Turned a little less, it can work')
         elif f not in px: job.note(f'{n}: no face found, skipped')
         elif px[f]<SMALL: job.note(f'{n}: the face is only {px[f]} pixels wide, too small, skipped')
         elif px[f]<GOOD: job.note(f'{n}: the face is small ({px[f]} pixels), details will be soft')
     had=len(ph); ph=[p for p in ph if px[p['file']]>=SMALL]
-    if not ph: raise job.Tell(f'The faces in the photos are too small. Use photos where the face is at least {GOOD} pixels wide.' if had else 'No face was found in any of the photos. Use clear photos where both eyes can be seen.')
+    if not ph: raise job.Tell(f'The faces in the photos are too small. Use photos where the face is at least {GOOD} pixels wide.' if had else 'The face is turned too far to the side in every photo. Add at least 1 photo where both eyes can be seen.' if P.TURNED else 'No face was found in any of the photos. Use clear photos where both eyes can be seen.')
     if len(ph)<3: job.note(f'Only {len(ph)} usable photo'+('s' if len(ph)>1 else '')+'. 5 to 8 from different angles give a much better likeness.')
     big=lambda a:cv2.resize(a,(900,900),interpolation=cv2.INTER_CUBIC)
     for i,p in enumerate(ph,1):
