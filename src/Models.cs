@@ -58,7 +58,7 @@ namespace FaceLabClone
             private readonly BodyProperties _look; private readonly Action<BodyProperties> _save;
             internal ExactFace(BasicCharacterObject c, Model m, BodyProperties look, Action<BodyProperties> save)
             {
-                FillFrom(c); _look = look; _save = save; StringId = c.StringId; Race = Math.Max(0, Array.IndexOf(FaceGen.GetRaceNames(), m.Race)); IsFemale = m.Female; Age = look.Age; typeof(BasicCharacterObject).GetField("_isBasicHero", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(this, true);
+                FillFrom(c); _look = look; _save = save; StringId = c.StringId; Race = Math.Max(0, Foreign.Race(m.Race)); IsFemale = m.Female; Age = look.Age; typeof(BasicCharacterObject).GetField("_isBasicHero", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(this, true);
             }
             public override BodyProperties GetBodyProperties(Equipment equipment, int seed = -1) => _look;
             public override BodyProperties GetBodyPropertiesMin(bool returnBaseValue = false) => _look;

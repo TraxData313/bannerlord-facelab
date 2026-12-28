@@ -94,7 +94,7 @@ namespace FaceLabClone
         {
             if (!Nvidia && Other == null) return "No graphics card that can build was found. Building needs an NVIDIA card, an AMD card from the RX 6000 series on, or an Intel Arc card. Finished models work on every card.";
             var s = memory > 0 && memory < 7500 ? $"Your graphics card has {memory / 1024.0:0} GB of memory. Building was tested with 16 GB and needs about 6 GB free, so it may run out of memory." : ""; if (Nvidia) return s;
-            if (Other.Intel) return (s + (Forced != "" || Arcs.Any(ArcCard) ? " Building with Intel Arc cards is new and still a test. It needs Windows 11 and Intel's newest driver." : " Building with the Arc graphics of a processor was never tested. It will be slow, or may not work.")).Trim();
+            if (Other.Intel) return (s + (Forced != "" || Arcs.Any(ArcCard) ? " Building with Intel Arc cards is new. It needs Windows 11 and Intel's newest driver." + (Arcs.Any(x => Regex.IsMatch(x, @"\bA\d{2,3}M?\b")) ? " Nobody has tried it with an Arc A card yet." : "") : " Building with the Arc graphics of a processor was never tested. It will be slow, or may not work.")).Trim();
             return (s + (Other.Official ? " Building with AMD cards is new. It needs Windows 11 and AMD's newest driver." : $" AMD doesn't officially support building with cards like yours ({Other.Cards}), so it may not work.")).Trim();
         }
         /// <summary>The last answer of Help, so the screen knows this error from others.</summary>

@@ -10,14 +10,14 @@ From the zip to your own character in a campaign. You don't need to know anythin
 - A graphics card for building faces, with about 6 GB of its memory free. 8 GB or more recommended. Finished faces need no special card.
   - **NVIDIA:** GTX 16 or any RTX. Tested on 1 card with 16 GB.
   - **AMD, still new:** RX 7000, RX 9000 or a newer Ryzen with graphics, on Windows 11, with AMD's newest driver. Players tested it on an RX 9070 XT and an RX 9060 XT. RX 6000 is not officially supported by AMD, but may work. FaceLab sees by itself which card you have. With both, it uses the NVIDIA card.
-  - **Intel Arc, a test:** Arc B and Arc A cards on Windows 11, with Intel's newest driver. Nobody has tried it on one yet.
+  - **Intel Arc, new:** Arc B cards on Windows 11, with Intel's newest driver. A player tested it on 1 card, an Arc B580, and it took 97 seconds. Arc A cards and the Arc graphics inside processors may work, but nobody has tried them yet.
 - About 12 GB of free disk space, for the programs and networks that FaceLab downloads. All of that comes from their makers, and the addresses and checksums are in [components.json](../module/FaceLabClone/generator/components.json).
 
 Only importing models that others shared? Then you need just the game: no special graphics card and no downloads.
 
 ## Install
 
-1. Get `FaceLab-v0.2.1.zip` from the [latest release](https://github.com/TraxData313/bannerlord-facelab/releases/latest) or from [Nexus Mods](https://www.nexusmods.com/mountandblade2bannerlord/mods/15961). Right-click it, open **Properties** and tick **Unblock** if it is there. Otherwise Windows may stop the game from loading the mod.
+1. Get `FaceLab-v0.2.3.zip` from the [latest release](https://github.com/TraxData313/bannerlord-facelab/releases/latest) or from [Nexus Mods](https://www.nexusmods.com/mountandblade2bannerlord/mods/15961). Right-click it, open **Properties** and tick **Unblock** if it is there. Otherwise Windows may stop the game from loading the mod.
 2. Unpack it into `Mount & Blade II Bannerlord\Modules\`, so that there is a folder `Modules\FaceLabClone`.
 3. Tick **FaceLab - faces from photos** in the launcher and start the game.
 4. In the main menu open **FaceLab**. The first time, there is a **Download** button at the top that gets everything. This is needed once and took about 6 minutes on our line.

@@ -56,7 +56,7 @@ namespace FaceLabClone
         private static BasicCharacterObject Template(Model m)
         {
             bool Dressed(BasicCharacterObject x) { try { return x?.Equipment != null && x.Equipment[EquipmentIndex.Body].Item != null; } catch (Exception) { return false; } }
-            var own = Game.Current.ObjectManager.GetObject<BasicCharacterObject>("model_" + m.Race); var races = TaleWorlds.Core.FaceGen.GetRaceNames(); var known = Array.IndexOf(races, m.Race) >= 0; if (known && Dressed(own)) return own;
+            var own = Game.Current.ObjectManager.GetObject<BasicCharacterObject>("model_" + m.Race); var races = Foreign.Races; var known = Foreign.Race(m.Race) >= 0; if (known && Dressed(own)) return own;
             var all = Game.Current.ObjectManager.GetObjectTypeList<BasicCharacterObject>(); var other = !known ? null : all.FirstOrDefault(x => x.Race == 0 && x.IsFemale == m.Female && Dressed(x)) ?? all.FirstOrDefault(x => x.Race == 0 && Dressed(x)) ?? all.FirstOrDefault(Dressed);
             Setup.Log($"{m.Race}: {(known ? "the head is there" : "THE HEAD IS MISSING")} ({races.Length} heads), {(own == null ? "its character is missing" : Dressed(own) ? "its character is there" : "its character has no clothes")} ({all.Count} characters), shown on {other?.StringId ?? "nobody"}. Mods: {string.Join(", ", TaleWorlds.Engine.Utilities.GetModulesNames())}");
             if (!known) HomeScreen.Say = m.Label + " can't be shown: another mod removed the heads of FaceLab. Move FaceLab to the very end of the list in the launcher and start the game again. More is in " + System.IO.Path.Combine(Paths.Logs, "setup.log");
@@ -67,7 +67,7 @@ namespace FaceLabClone
         /// <summary>A model as 1 text for FaceLabCharacterWidget: race, sex, clothes, look.</summary>
         internal static string Describe(Model m)
         {
-            if (!Loaded || m == null || !Models.Values(m, out var p)) return ""; var c = Template(m); if (c == null) return ""; var race = Array.IndexOf(TaleWorlds.Core.FaceGen.GetRaceNames(), m.Race);
+            if (!Loaded || m == null || !Models.Values(m, out var p)) return ""; var c = Template(m); if (c == null) return ""; var race = Foreign.Race(m.Race);
             var e = c.Equipment.Clone(false); for (var i = 0; i < 12; i++) if (i < 6 || i > 9) e[(EquipmentIndex)i] = EquipmentElement.Invalid; return string.Join("\n", race, m.Female ? 1 : 0, e.CalculateEquipmentCode(), Models.Grown(p).ToString());
         }
 
@@ -138,7 +138,7 @@ namespace FaceLabClone
             if (_end) { _end = _session = false; Game.Current.GameStateManager.PopState(); return; }
             var m = _want; _want = null; BasicCharacterObject c = null;
             if (m != null && Models.Values(m, out var p, _fresh)) { c = Models.Character(m, Template(m), Models.Grown(p), Pressed); } else if (m != null) Failed(m, "its version.json can't be read");
-            if (c != null) { Shown = m; Whom = null; _changed = _fresh && m.Look != null; HomeScreen.Person = m.Id; try { ScreenManager.PushScreen(ViewCreator.CreateMBFaceGeneratorScreen(c)); if (!Open) Setup.Log(m.Race + ": instead of the face screen of the game there is " + ScreenManager.TopScreen?.GetType().FullName); } catch (Exception e) { Failed(m, e.ToString()); while (ScreenManager.TopScreen != null && !(ScreenManager.TopScreen is CustomBattleScreen)) ScreenManager.PopScreen(); } }
+            if (c != null) { Shown = m; Whom = null; _changed = _fresh && m.Look != null; HomeScreen.Person = m.Id; try { Foreign.Calm(); ScreenManager.PushScreen(ViewCreator.CreateMBFaceGeneratorScreen(c)); if (!Open) Setup.Log(m.Race + ": instead of the face screen of the game there is " + ScreenManager.TopScreen?.GetType().FullName); } catch (Exception e) { Failed(m, e.ToString()); while (ScreenManager.TopScreen != null && !(ScreenManager.TopScreen is CustomBattleScreen)) ScreenManager.PopScreen(); } }
             else { if (_auto) { _auto = false; HomeScreen.Person = _back; HomeScreen.Say = (_took.Count == 1 ? _took[0] + " is" : $"{_took.Count} models are") + " finished, with pictures from the game."; } ScreenManager.PushScreen(new HomeScreen()); LoadingWindow.DisableGlobalLoadingWindow(); /* Custom Battle would only do it once it is on top for a while */ }
         }
 

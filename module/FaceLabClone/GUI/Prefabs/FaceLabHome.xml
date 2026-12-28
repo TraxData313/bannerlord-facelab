@@ -339,6 +339,16 @@
                                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="To meet this character in the game: in a campaign, open anybody in the encyclopedia (N), also yourself, and press FaceLab on their page." Brush="FaceLab.SmallText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="6"/>
                                           </Children>
                                         </ListPanel>
+                                        <ListPanel WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" DoNotAcceptEvents="true" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@HasLashes">
+                                          <Children>
+                                            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="506" SuggestedHeight="46" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteLashes" UpdateChildrenStates="true" IsEnabled="@CanLashes" MarginTop="12">
+                                              <Children>
+                                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@LashesButton" Brush="FaceLab.ButtonText" Brush.FontSize="20" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+                                              </Children>
+                                            </ButtonWidget>
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Text="@LashesText" Brush="FaceLab.SmallText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginTop="6"/>
+                                          </Children>
+                                        </ListPanel>
                                         <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="506" SuggestedHeight="46" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteShare" UpdateChildrenStates="true" IsEnabled="@CanShare" MarginTop="12">
                                           <Children>
                                             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="Share this model" Brush="FaceLab.ButtonText" Brush.FontSize="20" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>

@@ -4,7 +4,22 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
-- Test: FaceLab can build with Intel Arc cards too, on Windows 11. Nothing changes for NVIDIA and AMD cards. (2026-12-27)
+- Nothing new yet.
+
+## [v0.3.0] - 2026-12-28
+
+- FaceLab can build with Intel Arc B cards too, on Windows 11. It sees by itself which card you have. Nothing changes for NVIDIA and AMD cards. Arc A cards may work, but nobody has tried one yet. Thanks to the player who tested it on an Arc B580: 97 seconds. (2026-12-28)
+- When you change to a graphics card of another maker, the files for the old one no longer stay on the disk if the card check had failed, and the download bar shows the right progress. (2026-12-28)
+
+## [v0.2.3] - 2026-12-28
+
+- Realm of Thrones: finished models can be shown and customized again. That mod changes the names of all heads, and FaceLab then didn't recognise its own. An error of another mod on the face screen also no longer closes that screen when FaceLab is open from the main menu. Tested with a made-up mod that does the same, not yet with the real Realm of Thrones. (2026-12-28)
+- New women get better eyelashes: they start right at the eye, also while blinking, without the bare strip of skin below them. The Cleopatra example has them too, for new players. (method v5.2) (2026-12-28)
+- Women you already have can get the new lashes too: press "New lashes" on the page of the model. It takes a few seconds and 1 restart, and "Old lashes back" undoes it. (2026-12-28)
+
+## [v0.2.2] - 2026-12-28
+
+- FaceLab characters now have the same hairstyles, beards and markings as everybody else, also those of War Sails (3 hairstyles, 3 beards, 10 markings) and of other mods. Works for models you already have. (2026-12-28)
 
 ## [v0.2.1] - 2026-12-27
 

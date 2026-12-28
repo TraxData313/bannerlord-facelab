@@ -230,7 +230,8 @@ namespace FaceLabClone
             if (!Card.Fits) { File.Delete(c.Done); Card.Forget(); if (Directory.Exists(Path.Combine(d, "env"))) Directory.Delete(Path.Combine(d, "env"), true); }      // the graphics card was changed: the other PyTorch goes first
             // uv does not report its progress in a way we can read. Looking into its folder is no way either: an open folder can't be renamed, and uv renames a lot. So the free space of the disk is the progress.
             // uv can't go on with a half downloaded library, it starts that one again: what a stopped try left behind only takes space
-            var cache = Path.Combine(d, "cache"); if (Directory.Exists(cache)) foreach (var x in Directory.GetDirectories(cache, ".tmp*")) try { Directory.Delete(x, true); } catch (Exception) { }
+            var cache = Path.Combine(d, "cache"); if (File.Exists(Here) && !Cached && Directory.Exists(cache)) try { Directory.Delete(cache, true); } catch (Exception) { }      // the files of another card, about 5 GB, that never came into use
+            if (Directory.Exists(cache)) foreach (var x in Directory.GetDirectories(cache, ".tmp*")) try { Directory.Delete(x, true); } catch (Exception) { }
             var free = Paths.Free(d); var had = Paths.Size(d); Got = Math.Min(c.Bytes, had);
             using (var t = new Timer(_ => Got = Math.Max(Got, Math.Min(Of, had + Math.Max(0, free - Paths.Free(d)))), null, 1000, 2000))
             {

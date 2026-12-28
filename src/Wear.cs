@@ -29,7 +29,7 @@ namespace FaceLabClone
             try { if (!string.IsNullOrEmpty(s)) foreach (var p in JObject.Parse(s).Properties()) _worn[p.Name] = new Worn { Race = (string)p.Value["race"], Own = (string)p.Value["own"], OwnRace = (string)p.Value["ownRace"], Look = (string)p.Value["look"], Model = (string)p.Value["model"], Id = (string)p.Value["id"], Younger = (double?)p.Value["younger"] ?? 0 }; } catch (Exception e) { Setup.Log("campaign faces: " + e.Message); }
         }
 
-        private static string[] Races => FaceGen.GetRaceNames(); private static int Index(string r) => Array.IndexOf(Races, r); private static string RaceName(int i) { var r = Races; return i >= 0 && i < r.Length ? r[i] : "human"; } private static bool Ours(int i) => RaceName(i).StartsWith("facelab_");
+        private static string[] Races => Foreign.Races; private static int Index(string r) => Foreign.Race(r); private static string RaceName(int i) { var r = Races; return i >= 0 && i < r.Length ? r[i] : "human"; } private static bool Ours(int i) => RaceName(i).StartsWith("facelab_");
         private static Hero Find(string id) => Hero.FindFirst(x => x.StringId == id);
         private static void Set(Hero h, BodyProperties p, int race)
         {
