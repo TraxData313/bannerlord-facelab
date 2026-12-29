@@ -139,7 +139,10 @@ namespace FaceLabClone
             }
             return r;
         }
-        private static bool Same(FileInfo a, FileInfo b) => a.Length == b.Length && a.LastWriteTimeUtc == b.LastWriteTimeUtc;
+        /// <summary>b in the game was made from a. Before v0.3.1 it was a plain copy, now it is the one with hair that follows (Hair), which says so with its date.</summary>
+        private static bool Same(FileInfo a, FileInfo b) => Plain(a, b) || b.LastWriteTimeUtc == Hair.Mark(a);
+        private static bool Plain(FileInfo a, FileInfo b) => a.Length == b.Length && a.LastWriteTimeUtc == b.LastWriteTimeUtc;
+        private static void Put(FileInfo s, FileInfo t) { var n = t.FullName + ".new"; if (!Hair.Fit(s.FullName, n)) File.Copy(s.FullName, n, true); if (t.Exists) t.Delete(); File.Move(n, t.FullName); }
         /// <summary>A broken file must never reach the game, which would close at the start. Null = it can be used.</summary>
         private static string Wrong(Head h, XElement race, bool read)
         {
@@ -165,7 +168,7 @@ namespace FaceLabClone
                         var s = new FileInfo(Path.Combine(h.Folder, "head.tpac")); var t = new FileInfo(Path.Combine(Packs, h.Race + ".tpac")); var other = !t.Exists || !Same(s, t); if (Wrong(h, race, other) is string w) { Bad[h.Folder] = w; continue; }
                         // another head under an id the game has read (a model came back from a file): the running game would mix up both, so it counts as new and comes with the next start
                         if (other && _known.Contains(h.Race)) Loaded.Remove(h.Race); if (other && t.Exists && _known.Contains(h.Race) && _ran && !last) { keep.Add(t.Name); all.Add(h); continue; }
-                        if (other) { File.Copy(s.FullName, t.FullName + ".new", true); if (t.Exists) t.Delete(); File.Move(t.FullName + ".new", t.FullName); }
+                        if (other) Put(s, t); else if (last && Plain(s, t)) try { Put(s, t); } catch (Exception) { }      // a plain copy from before v0.3.1 is replaced when the game closes. When that fails it stays, and the next time tries again
                         keep.Add(t.Name); all.Add(h); if (h.InGame) { Neighbours.Follow(race); skins.Add(race); mons.Add(m); npc.Add(Npc(h)); }
                     }
                     catch (Exception e) { Problem = h.Of.Name + ": " + e.Message; }
@@ -175,7 +178,7 @@ namespace FaceLabClone
             }
             catch (UnauthorizedAccessException) { Problem = "Windows doesn't let the game write into its own folder. Start the game once as administrator, or move it out of a protected folder."; }
             catch (Exception e) { Problem = e.Message; }
-            Waiting = all.Count(x => !x.InGame); _ran = true;
+            Hair.Forget(); Waiting = all.Count(x => !x.InGame); _ran = true;
         }
         private static void Write(string f, XElement e) { var t = new XDocument(new XDeclaration("1.0", "utf-8", null), e); var n = t.Declaration + "\r\n" + e + "\r\n"; if (File.Exists(f) && File.ReadAllText(f) == n) return; File.WriteAllText(f, n, new UTF8Encoding(false)); }
         private static XElement Npc(Head h)

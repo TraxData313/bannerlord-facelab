@@ -11,7 +11,8 @@ namespace FaceLabClone
     internal static class Snap { internal static readonly string[] Files = { "in_game_front.png", "in_game_half.png" }; }
 
     /// <summary>ShareTest take [folder of 1 finished head] [file]  |  ShareTest make [file] [empty folder] [game folder]. The head's folder is versions\version 1 of a model.
-    /// With FACELAB_HOME set to a folder of copies also: share [name] [file] [photos steps]  |  backup [file] [photos steps]  |  import [file] [Skip|Replace|Both]  |  list</summary>
+    /// With FACELAB_HOME set to a folder of copies also: share [name] [file] [photos steps]  |  backup [file] [photos steps]  |  import [file] [Skip|Replace|Both]  |  list
+    /// hair [head.tpac] [new file]: the head as the game gets it, with hair and beards that follow it.</summary>
     internal static class Program
     {
         [STAThread]
@@ -20,7 +21,8 @@ namespace FaceLabClone
             var t = Stopwatch.StartNew(); var g = new GamePack(a[0] == "make" && a.Length > 3 ? a[3] : @"C:\Program Files (x86)\Steam\steamapps\common\Mount & Blade II Bannerlord");
             try
             {
-                if (a[0] == "take") { var j = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(a[1], "version.json"))); var woman = Tpac.Read(Path.Combine(a[1], "head.tpac"), false).Any(x => x.Name.EndsWith("_head_f")); ShareFile.Write(a[2], new List<ShareFile.Source> { new ShareFile.Source { Name = "Test", Made = "", Head = a[1], Female = woman } }, false, "Tester", "test", g, null, null, _ => true); Console.WriteLine($"taken apart in {t.ElapsedMilliseconds} ms, {new FileInfo(a[2]).Length / 1000} KB"); }
+                if (a[0] == "hair") { Sharing.Game = g.Game; Console.WriteLine(Hair.Fit(a[1], a[2]) ? "hair fits" : "NOT CHANGED"); }
+                else if (a[0] == "take") { var j = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(a[1], "version.json"))); var woman = Tpac.Read(Path.Combine(a[1], "head.tpac"), false).Any(x => x.Name.EndsWith("_head_f")); ShareFile.Write(a[2], new List<ShareFile.Source> { new ShareFile.Source { Name = "Test", Made = "", Head = a[1], Female = woman } }, false, "Tester", "test", g, null, null, _ => true); Console.WriteLine($"taken apart in {t.ElapsedMilliseconds} ms, {new FileInfo(a[2]).Length / 1000} KB"); }
                 else if (new[] { "share", "backup", "import", "list" }.Contains(a[0]))
                 {
                     if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FACELAB_HOME"))) { Console.WriteLine("Set FACELAB_HOME to a folder with copies first."); return 1; }

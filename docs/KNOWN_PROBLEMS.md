@@ -7,7 +7,7 @@ Good places to start if you want to make it better:
 - **Stains in the skin.** Photos in different light vote on the skin colour, so most stains drop out. Strong light from 1 side, or the same shadow in every photo, can still leave some.
 - **Hair in the skin.** Hair that lies over the forehead or the brows in every photo gets painted in.
 - **Soft beards, stubble and thin eyeliner** can get washed out. Only dark beards and strong eyeliner are recognised.
-- **Very close up:** a ragged edge at the temples with very short hair, and tiny dark spots at the outer eye corner when somebody looks aside.
+- **Very close up:** tiny dark spots at the outer eye corner when somebody looks aside.
 - **Hair, beard, eye and skin colour are guesses.** Red hair can come out brown. Change them in Customize final appearance.
 
 And in the app:

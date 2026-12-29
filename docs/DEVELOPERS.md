@@ -32,6 +32,7 @@ Everything you need to pick this project up. Short facts, no story. For the idea
 | `Home.cs`, `HomeShare.cs` | the FaceLab screen. `HomeVM` is everything the screen shows, `HomeShare.cs` the part for Share, Import and Back up |
 | `Jobs.cs` | downloads (`Setup`), methods (`Method`), builds and the queue (`Builder`), background programs (`Proc`) |
 | `Faces.cs` | people and heads on disk, and `Installer`, which gives heads to the game and says what is wrong with broken folders |
+| `Hair.cs` | on the way into the game, the shape of a head moves from the resting mesh into the slider `eyebump`, so the game's hair and beards follow it. The `head.tpac` of the player never changes. Copies 1 and 2 for far away follow the sliders, 3 to 5 don't and keep the shape |
 | `Models.cs` | a finished model with its final appearance |
 | `FaceScreen.cs` | Customize final appearance: the game's own face screen with our panel |
 | `Snap.cs`, `FaceLabCharacterWidget.cs` | pictures in the game, and the live 3D view |

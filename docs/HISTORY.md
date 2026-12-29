@@ -29,6 +29,7 @@ They work on the finished file in a few seconds, without a graphics card. Each i
 | Shine | the skin catches the light like the skin of everybody else in the game, so no edge at the neck. 50% softer on nose, brows and beard. For every method | `shine.py` |
 | Forehead | the hair of the game is stiff and fits the game's own skull. Where it covers the head, a taller forehead goes back under it | `refine.py` |
 | Eyes | the iris slides on the eyeball until it sits in the lid opening as in the front photos | `refine.py` |
+| Hair and beards | the game bends them with its face sliders and never saw our shape, which lay in the resting mesh. It moves into the slider that is always on, only in the copy for the game | `src/Hair.cs` |
 | Lashes | the upper lashes of women started too high, with a bare strip of lid below them. They sit on the edge of the lid now, and the edge is dark | `lashes.py` |
 
 Clean lids, forehead and eyes only run for methods that ask for them in `method.json`. So far that is Photo skin 4 and v5. Lashes run since v5.2.

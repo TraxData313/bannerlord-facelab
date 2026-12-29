@@ -53,6 +53,13 @@ namespace FaceLabClone
             var hit = 0; for (var i = 0; i < Points; i++) if (Math.Abs(move[3 * i]) > 1 || Math.Abs(move[3 * i + 1]) > 1 || Math.Abs(move[3 * i + 2]) > 1) hit++; return hit;
         }
 
+        /// <summary>Gives the resting mesh other places. What the points were away from them goes into 1 slider frame, every other frame keeps its own movement. The normals stay, so the light on the skin does too.</summary>
+        public void Rest(float[] to, int frame)
+        {
+            var old = P; P = (float[])to.Clone(); for (var i = 3; i < P.Length; i += 4) P[i] = old[i];
+            for (var f = 0; f < Times.Length; f++) if ((int)Math.Round(Times[f]) != frame) { var p = FrameP[f] = (float[])FrameP[f].Clone(); for (var i = 0; i < p.Length; i++) if (i % 4 != 3) p[i] = (float)((double)p[i] - old[i] + to[i]); }
+        }
+
         /// <summary>The same part the way the graphics card wants it. The order of the triangles comes from the game's own stream.</summary>
         public byte[] Stream(byte[] old)
         {
@@ -90,11 +97,11 @@ namespace FaceLabClone
 
         /// <summary>The names of the submeshes inside a mesh, by id.</summary>
         internal static Dictionary<string, Sub> Subs(byte[] rec, string mesh) { var d = new Dictionary<string, Sub>(); foreach (var s in Read(rec)) { if (!s.Name.StartsWith(mesh)) throw new InvalidDataException("A part of the head has an unknown name."); s.Name = s.Name.Substring(mesh.Length); d.Add(Bytes.ToHex(s.Guid), s); } return d; }
-        internal class Sub { public int GuidAt, BoxAt; public byte[] Guid; public string Name; }
+        internal class Sub { public int GuidAt, BoxAt; public byte[] Guid; public string Name; public List<string> Tags = new List<string>(); }
         private static List<Sub> Read(byte[] rec)
         {
             void Flags(Bytes b) { b.At += 4; for (var n = b.Count(); n > 0; n--) b.Text(); } var r = new Bytes(rec, 8 + 4 + 16 + 4); r.Text(); r.At += 16; Flags(r); var l = new List<Sub>();
-            for (var n = r.Count(); n > 0; n--) { r.At += 29; var s = new Sub { GuidAt = r.At, Guid = r.Raw(16), Name = r.Text() }; Flags(r); r.At += 16 + 32 + 36 + 20; s.BoxAt = r.At; r.At += 56; for (var k = r.Count(); k > 0; k--) r.Text(); r.At += 4; r.Text(); r.At += 51; l.Add(s); } return l;
+            for (var n = r.Count(); n > 0; n--) { r.At += 29; var s = new Sub { GuidAt = r.At, Guid = r.Raw(16), Name = r.Text() }; Flags(r); r.At += 16 + 32 + 36 + 20; s.BoxAt = r.At; r.At += 56; for (var k = r.Count(); k > 0; k--) s.Tags.Add(r.Text()); r.At += 4; r.Text(); r.At += 51; l.Add(s); } return l;
         }
         private static Dictionary<string, EditData> Edits(Item i) { var n = Subs(i.Record, i.Name); return i.Entries.Where(e => Bytes.Same(e.Type, Tpac.Edit) && n.ContainsKey(Bytes.ToHex(e.Owner))).ToDictionary(e => n[Bytes.ToHex(e.Owner)].Name, e => EditData.Read(e.Data)); }
 

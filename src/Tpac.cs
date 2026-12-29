@@ -42,7 +42,8 @@ namespace FaceLabClone
         }
         public static byte[] Take(FileStream f, long at, int n) { var b = new byte[n]; f.Position = at; for (var i = 0; i < n;) { var k = f.Read(b, i, n - i); if (k <= 0) throw new EndOfStreamException("The file ends too early."); i += k; } return b; }
 
-        public static void Write(string file, string package, List<Item> items)
+        public static void Write(string file, string package, List<Item> items) => Write(file, Id(package), items);
+        public static void Write(string file, byte[] id, List<Item> items)
         {
             items = items.OrderBy(x => x.Guid, Bytes.Order).ToList(); var body = new MemoryStream(); var w = new BinaryWriter(body); long off = 0x24 + items.Sum(i => 40L + Encoding.UTF8.GetByteCount(i.Name) + i.Record.Length + 12 + 69 * i.Entries.Count + 4);
             foreach (var i in items)
@@ -50,7 +51,7 @@ namespace FaceLabClone
                 w.Write(i.Type); w.Write(i.Guid); w.Write(i.Flag); w.Text(i.Name); w.Write(i.Record); w.Write(Hash64.Of(i.Record)); w.Write(i.Entries.Count);
                 foreach (var e in i.Entries) { w.Write(off); w.Write(e.Raw); w.Write(e.Size); w.Write(e.Owner); w.Write(e.Type); w.Write(e.Hash); w.Write(e.Kind); w.Write(e.Flag); off += e.Size; } w.Write(0);
             }
-            using (var f = File.Create(file)) { var o = new BinaryWriter(f); o.Write(Encoding.ASCII.GetBytes("TPAC")); o.Write(2); o.Write(Id(package)); o.Write(items.Count); o.Write((int)body.Length); o.Write(0); body.WriteTo(f); foreach (var e in items.SelectMany(x => x.Entries)) f.Write(e.Stored, 0, e.Stored.Length); }
+            using (var f = File.Create(file)) { var o = new BinaryWriter(f); o.Write(Encoding.ASCII.GetBytes("TPAC")); o.Write(2); o.Write(id); o.Write(items.Count); o.Write((int)body.Length); o.Write(0); body.WriteTo(f); foreach (var e in items.SelectMany(x => x.Entries)) f.Write(e.Stored, 0, e.Stored.Length); }
         }
 
         /// <summary>The same name always gets the same id (a version 5 UUID), as in the Python part.</summary>
