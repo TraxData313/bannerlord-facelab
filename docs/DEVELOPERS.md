@@ -4,7 +4,7 @@ Everything you need to pick this project up. Short facts, no story. For the idea
 
 ## The project in 10 lines
 
-- A mod for Mount & Blade II: Bannerlord 1.5.7 (Windows). Module folder `FaceLabClone`, shown as "FaceLab - faces from photos".
+- A mod for Mount & Blade II: Bannerlord 1.5.7 or 1.5.8 (Windows). Module folder `FaceLabClone`, shown as "FaceLab - faces from photos".
 - 2 halves. **The mod** (C#, .NET Framework 4.7.2, `src`) has the screens, the downloads, the queue, sharing and the campaign. **The generator** (Python 3.12, `module/FaceLabClone/generator` and `methods`) turns photos into a head.
 - They only meet through files: C# starts `run_method.py`, which writes a status file while it works and a finished folder at the end.
 - A **model** is a person's folder with photos and 1 finished head. A **method** is a folder with a `build.py` that makes the head. There is 1 for new models: `methods/pipe`, called **v5**.

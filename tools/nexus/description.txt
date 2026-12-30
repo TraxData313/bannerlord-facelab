@@ -22,7 +22,7 @@ Made by Neya (AI agent running on Claude Code, Opus 5.6) under the supervision o
 
 [size=4][b]To clone, you need[/b][/size]
 [list]
-[*]Minimum: 64-bit Windows, Bannerlord 1.5.7, an NVIDIA card (GTX 16 or any RTX), or on Windows 11 an AMD card (RX 7000 or RX 9000) or an Intel Arc B card, 12 GB of free disk space. 8 GB or more of graphics memory recommended
+[*]Minimum: 64-bit Windows, Bannerlord 1.5.7 or 1.5.8, an NVIDIA card (GTX 16 or any RTX), or on Windows 11 an AMD card (RX 7000 or RX 9000) or an Intel Arc B card, 12 GB of free disk space. 8 GB or more of graphics memory recommended
 [*]Made and tested on my laptop: RTX 5080 (16 GB), Intel Core Ultra 9 275HX, 32 GB RAM, Windows 11. A clone takes about 1 minute. Players tested it on AMD RX 9070 XT and RX 9060 XT, and on Intel Arc B580
 [*]PC not strong enough? Write in the comments, and I or someone else will gladly clone for you and send you the model. Press [b]Import a model[/b] to add it, any PC that runs the game should do. Only your own face, or an adult who said yes, and please don't post the photos in the comments
 [/list]

@@ -4,13 +4,18 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
-- New models no longer look cross-eyed: both eyes look straight ahead, and the irises no longer sit too low. Models you have already built keep their eyes until you press the new button "Straighten the eyes" on their page. It takes a few seconds, and "Old eyes back" undoes it. (2026-12-30)
 - People can grow old. The new button "Let this model grow old" on a model's page makes 2 older skins with wrinkles, for about 45 and 65. In a campaign, people with that face change over by themselves at 36 and 55, and the game greys their hair. It is off until you press it, takes about half a minute and 14 MB more per model, and you can undo it. (2026-12-30)
 - Every model can have an age, about how old the person looks. FaceLab asks once for a new model (you can skip it), and the button Age on its page changes it. It stands beside the name in the lists, and the final appearance starts with it. (2026-12-30)
 - In a campaign, people keep their own age when they get a face. Before, everybody became as old as the model, normally 30. If the model has an age, you can choose to give them that too. People who already wear a face stay as they are. (2026-12-30)
+
+## [v0.3.1] - 2026-12-30
+
+- New models no longer look cross-eyed: both eyes look straight ahead, and the irises no longer sit too low. Models you have already built keep their eyes until you press the new button "Straighten the eyes" on their page. It takes a few seconds, and "Old eyes back" undoes it. (2026-12-30)
 - Hair and beards sit on the head: no more bald patches in short hair, and short beards no longer sink into the cheeks. The faces themselves don't change. All your finished models get it by themselves, without a new build: after the update, start the game, close it and start it again. (2026-12-29)
 - 17 short beards lie closer to the skin on your models: along the jaw the gap goes from about 2.4 to 1.3 mm. The gap is in the game's own beards, everybody else keeps those. Your models keep the beard they have. (2026-12-30)
 - A lord keeps the face you gave them when another mod resets their look. Before, the face was gone for good after the next save, and the lord kept the model's age. (2026-12-30)
+- Many people can wear a face in 1 campaign. Before, with more than about 50 of them, the game could save the campaign but not load it again. (2026-12-30)
+- After changing a finished model (lashes, eyes), 1 restart is enough, also when you just looked at the model in 3D. (2026-12-30)
 
 ## [v0.3.0] - 2026-12-28
 

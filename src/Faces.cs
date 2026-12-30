@@ -150,6 +150,14 @@ namespace FaceLabClone
         private static bool Same(FileInfo a, FileInfo b) => Plain(a, b) || b.LastWriteTimeUtc == Hair.Mark(a);
         private static bool Plain(FileInfo a, FileInfo b) => a.Length == b.Length && a.LastWriteTimeUtc == b.LastWriteTimeUtc;
         private static void Put(FileInfo s, FileInfo t) { var n = t.FullName + ".new"; if (!Hair.Fit(s.FullName, n)) File.Copy(s.FullName, n, true); if (t.Exists) t.Delete(); File.Move(n, t.FullName); }
+        /// <summary>While the game closes: a head that was on the screen can still be in use. Then the new one lies beside it, and a helper swaps them as soon as the game is gone, so that 1 restart is enough. True = swapped now.</summary>
+        private static bool PutLast(FileInfo s, FileInfo t) { try { Put(s, t); return true; } catch (Exception e) { if (!File.Exists(t.FullName + ".new")) throw; Setup.Log(t.Name + " is swapped after the game has closed: " + e.Message); return false; } }
+        private static void SwapLater()
+        {
+            string q(string x) => "'" + x.Replace("'", "''") + "'";
+            var c = $"Wait-Process -Id {System.Diagnostics.Process.GetCurrentProcess().Id} -Timeout 120 -ErrorAction SilentlyContinue; foreach($i in 1..20){{ $l=@(Get-ChildItem -LiteralPath {q(Packs)} -Filter 'facelab_*.new'); if(-not $l){{ break }}; $l | ForEach-Object {{ Move-Item -LiteralPath $_.FullName -Destination $_.FullName.Substring(0,$_.FullName.Length-4) -Force -ErrorAction SilentlyContinue }}; Start-Sleep -Milliseconds 200 }}";
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoProfile -WindowStyle Hidden -Command \"" + c + "\"") { UseShellExecute = false, CreateNoWindow = true });
+        }
         /// <summary>A broken file must never reach the game, which would close at the start. Null = it can be used.</summary>
         private static string Wrong(Head h, XElement race, bool read)
         {
@@ -164,7 +172,7 @@ namespace FaceLabClone
         public static void Sync(bool last = false)
         {
             Problem = _paused; var all = new List<Head>();
-            lock (_lock) try
+            var later = false; lock (_lock) try
             {
                 Bad.Clear(); if (!last) Face.Twins(); Directory.CreateDirectory(Packs); Directory.CreateDirectory(Path.Combine(Paths.Module, "ModuleData")); var skins = new XElement("skins"); var mons = new XElement("Monsters"); var npc = new XElement("NPCCharacters"); var keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var h in Built().SelectMany(x => new[] { x }.Concat(Older.Heads(x))).ToList())
@@ -175,7 +183,7 @@ namespace FaceLabClone
                         var s = new FileInfo(Path.Combine(h.Folder, "head.tpac")); var t = new FileInfo(Path.Combine(Packs, h.Race + ".tpac")); var other = !t.Exists || !Same(s, t); if (Wrong(h, race, other) is string w) { Bad[h.Folder] = w; continue; }
                         // another head under an id the game has read (a model came back from a file): the running game would mix up both, so it counts as new and comes with the next start
                         if (other && _known.Contains(h.Race)) Loaded.Remove(h.Race); if (other && t.Exists && _known.Contains(h.Race) && _ran && !last) { keep.Add(t.Name); all.Add(h); continue; }
-                        if (other) Put(s, t); else if (last && Plain(s, t)) try { Put(s, t); } catch (Exception) { }      // a plain copy from before v0.3.1 is replaced when the game closes. When that fails it stays, and the next time tries again
+                        if (other || last && Plain(s, t)) { if (!last) Put(s, t); else if (!PutLast(s, t)) { keep.Add(t.Name + ".new"); later = true; } }      // a plain copy from before v0.3.1 is replaced when the game closes. 
                         keep.Add(t.Name); all.Add(h); if (h.InGame) { Neighbours.Follow(race); Beards.Use(race, Packs); skins.Add(race); mons.Add(m); if (!h.IsOlder) npc.Add(Npc(h)); }
                     }
                     catch (Exception e) { Problem = h.Of.Name + ": " + e.Message; }
@@ -183,6 +191,7 @@ namespace FaceLabClone
                 if (all.Count > 0 && Beards.Sync(Packs, Sharing.Game, !last && _known.Contains(Beards.Pack))) keep.Add(Beards.Pack + ".tpac");
                 Write(Data("skins.xml"), skins); Write(Data("monsters.xml"), mons); Write(Data("facelab_models.xml"), npc);
                 foreach (var f in Directory.GetFiles(Packs, "facelab_*.tpac").Concat(Directory.GetFiles(Packs, "facelab_*.tpac.new"))) if (!keep.Contains(Path.GetFileName(f))) try { File.Delete(f); } catch (Exception) { }      // still in use: next time
+                if (later) SwapLater();
             }
             catch (UnauthorizedAccessException) { Problem = "Windows doesn't let the game write into its own folder. Start the game once as administrator, or move it out of a protected folder."; }
             catch (Exception e) { Problem = e.Message; }

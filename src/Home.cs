@@ -341,7 +341,7 @@ namespace FaceLabClone
                     var game = Path.Combine(Path.GetDirectoryName(file), "Bannerlord.exe"); if (File.Exists(game)) { file = game; a = "/singleplayer " + on; }
                 }
                 Setup.Log("restart: " + Path.GetFileName(file) + " " + a); var q = "'"; string Q(string s) => q + s.Replace("'", "''") + q; var exe = file;
-                var i = new System.Diagnostics.ProcessStartInfo("powershell.exe", $"-NoProfile -WindowStyle Hidden -Command \"Wait-Process -Id {p.Id} -Timeout 120 -ErrorAction SilentlyContinue; Start-Sleep 2; Start-Process -FilePath {Q(exe)} {(a == "" ? "" : "-ArgumentList " + Q(a).Replace("\"", "\\\""))} -WorkingDirectory {Q(Path.GetDirectoryName(exe))}\"") { UseShellExecute = false, CreateNoWindow = true };
+                var i = new System.Diagnostics.ProcessStartInfo("powershell.exe", $"-NoProfile -WindowStyle Hidden -Command \"Wait-Process -Id {p.Id} -Timeout 120 -ErrorAction SilentlyContinue; Start-Sleep 2; foreach($i in 1..50){{ if(-not (Test-Path -LiteralPath {Q(Installer.Packs)}) -or -not (Get-ChildItem -LiteralPath {Q(Installer.Packs)} -Filter 'facelab_*.new')){{ break }}; Start-Sleep -Milliseconds 200 }}; Start-Process -FilePath {Q(exe)} {(a == "" ? "" : "-ArgumentList " + Q(a).Replace("\"", "\\\""))} -WorkingDirectory {Q(Path.GetDirectoryName(exe))}\"") { UseShellExecute = false, CreateNoWindow = true };
                 i.EnvironmentVariables["FACELAB_OPEN"] = "1"; if (person != null) i.EnvironmentVariables["FACELAB_PERSON"] = person; System.Diagnostics.Process.Start(i); TaleWorlds.Engine.Utilities.QuitGame();
             }
             catch (Exception e) { InformationManager.DisplayMessage(new InformationMessage("Please restart the game by hand. " + e.Message)); }

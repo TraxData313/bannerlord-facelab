@@ -23,11 +23,21 @@ namespace FaceLabClone
             CampaignEvents.OnGameLoadFinishedEvent.AddNonSerializedListener(this, Check); CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, Check);
             CampaignEvents.HeroCreated.AddNonSerializedListener(this, (h, born) => { if (Ours(h.CharacterObject.Race) && !_worn.ContainsKey(h.StringId)) h.CharacterObject.Race = 0; });      // a child or a double never inherits somebody's photo head
         }
+        private const int MostText = 30000; private static string TextName(int i) => i == 0 ? "FaceLab_faces" : "FaceLab_faces_" + (i + 1);
         public override void SyncData(IDataStore d)
         {
-            var s = ""; if (d.IsSaving) s = new JObject(_worn.Select(x => new JProperty(x.Key, new JObject { ["race"] = x.Value.Race, ["own"] = x.Value.Own, ["ownRace"] = x.Value.OwnRace, ["look"] = x.Value.Look, ["model"] = x.Value.Model, ["id"] = x.Value.Id, ["younger"] = x.Value.Younger }))).ToString(Newtonsoft.Json.Formatting.None);
-            d.SyncData("FaceLab_faces", ref s); if (!d.IsLoading) return; _worn = new Dictionary<string, Worn>();
-            try { if (!string.IsNullOrEmpty(s)) foreach (var p in JObject.Parse(s).Properties()) _worn[p.Name] = new Worn { Race = (string)p.Value["race"], Own = (string)p.Value["own"], OwnRace = (string)p.Value["ownRace"], Look = (string)p.Value["look"], Model = (string)p.Value["model"], Id = (string)p.Value["id"], Younger = (double?)p.Value["younger"] ?? 0 }; } catch (Exception e) { Setup.Log("campaign faces: " + e.Message); }
+            // The game writes a text of more than 32767 bytes without a complaint, and then can't load the save. So the people are spread over several texts, each complete by itself. The first one has the name it always had, for older saves and older versions
+            if (d.IsSaving)
+            {
+                var parts = new List<JObject> { new JObject() }; var size = 2; foreach (var y in _worn.Select(x => new JProperty(x.Key, new JObject { ["race"] = x.Value.Race, ["own"] = x.Value.Own, ["ownRace"] = x.Value.OwnRace, ["look"] = x.Value.Look, ["model"] = x.Value.Model, ["id"] = x.Value.Id, ["younger"] = x.Value.Younger }))) { var n = System.Text.Encoding.UTF8.GetByteCount(y.ToString(Newtonsoft.Json.Formatting.None)) + 1; if (size + n > MostText && size > 2) { parts.Add(new JObject()); size = 2; } parts[parts.Count - 1].Add(y); size += n; }
+                for (var i = 0; i < parts.Count; i++) { var t = parts[i].ToString(Newtonsoft.Json.Formatting.None); d.SyncData(TextName(i), ref t); } return;
+            }
+            if (!d.IsLoading) return; _worn = new Dictionary<string, Worn>();
+            for (var i = 0; ; i++)
+            {
+                var s = ""; d.SyncData(TextName(i), ref s); if (string.IsNullOrEmpty(s)) return;
+                try { foreach (var p in JObject.Parse(s).Properties()) _worn[p.Name] = new Worn { Race = (string)p.Value["race"], Own = (string)p.Value["own"], OwnRace = (string)p.Value["ownRace"], Look = (string)p.Value["look"], Model = (string)p.Value["model"], Id = (string)p.Value["id"], Younger = (double?)p.Value["younger"] ?? 0 }; } catch (Exception e) { Setup.Log("campaign faces: " + e.Message); }
+            }
         }
 
         private static string[] Races => Foreign.Races; private static int Index(string r) => Foreign.Race(r); private static string RaceName(int i) { var r = Races; return i >= 0 && i < r.Length ? r[i] : "human"; } private static bool Ours(int i) => RaceName(i).StartsWith("facelab_");
@@ -91,7 +101,7 @@ namespace FaceLabClone
         private static void Age(Hero h, Worn w) { w.Birth = h.BirthDay; if (w.Younger != 0) h.SetBirthDay(CampaignTime.Years((float)(h.BirthDay.ToYears + w.Younger))); }
         private static void Own(Hero h, Worn w) { if (w.On && w.Younger != 0) h.SetBirthDay(w.Birth); w.On = false; var r = Index(w.OwnRace); if (BodyProperties.FromString(w.Own, out var p)) Set(h, p, r < 0 ? 0 : r); Here(h); }
 
-        internal string OwnLook(Hero h) => _worn[h.StringId].Own; internal void DayOver() => Check();      // for the self-test
+        internal string OwnLook(Hero h) => _worn[h.StringId].Own; internal int OwnHead(Hero h) => Math.Max(0, Index(_worn[h.StringId].OwnRace)); internal int Count => _worn.Count; internal void DayOver() => Check();      // for the self-test
         internal string Wearing(Hero h) => h != null && _worn.TryGetValue(h.StringId, out var w) ? w.Race : null;
         /// <summary>Models can share a head (Save as a copy), so then the id decides, and in older saves the name.</summary>
         internal bool Wears(Hero h, Model m) => h != null && _worn.TryGetValue(h.StringId, out var w) && w.Race == m.Race && (Models.All.Count(x => x.Race == m.Race) == 1 || (string.IsNullOrEmpty(w.Id) ? w.Model == null || w.Model == m.Label : w.Id == m.Face.Id));

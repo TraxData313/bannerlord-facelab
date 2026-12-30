@@ -53,7 +53,7 @@ namespace FaceLabClone
             s.AddBehavior(new WearBehavior()); game.EventManager.RegisterEvent<EncyclopediaPageChangedEvent>(WearScreen.PageChanged);
         }
         public override void OnGameEnd(Game game) { base.OnGameEnd(game); WearScreen.Close(); }
-        protected override void OnSubModuleUnloaded() { base.OnSubModuleUnloaded(); Builder.Stop(); Builder.StopHelper(); Setup.Stop(); try { Installer.Sync(true); } catch (Exception) { } }
+        protected override void OnSubModuleUnloaded() { base.OnSubModuleUnloaded(); Builder.Stop(); Builder.StopHelper(); Setup.Stop(); try { Installer.Sync(true); if (Installer.Problem != null) Setup.Log("closing: " + Installer.Problem); } catch (Exception e) { Setup.Log("closing: " + e.Message); } }
 
         protected override void OnApplicationTick(float dt)
         {

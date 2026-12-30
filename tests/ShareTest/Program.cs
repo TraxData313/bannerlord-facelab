@@ -14,6 +14,7 @@ namespace FaceLabClone
     /// With FACELAB_HOME set to a folder of copies also: share [name] [file] [photos steps]  |  backup [file] [photos steps]  |  import [file] [Skip|Replace|Both]  |  list
     /// beards [new file]: the beards that lie closer to the skin.
     /// start [close]: what the mod does with its own folder when the game starts (and closes). The folder is 2 above the program, so copy the program into an empty folder\bin\x first.
+    /// held [name]: like start and close, with the head of 1 model changed in between and its old one in use.
     /// hair [head.tpac] [new file]: the head as the game gets it, with hair and beards that follow it.</summary>
     internal static class Program
     {
@@ -26,6 +27,11 @@ namespace FaceLabClone
                 if (a[0] == "hair") { Sharing.Game = g.Game; Console.WriteLine(Hair.Fit(a[1], a[2]) ? "hair fits" : "NOT CHANGED"); }
                 else if (a[0] == "beards") Console.WriteLine($"{Beards.Make(g, a[1])} beards in {t.ElapsedMilliseconds} ms");
                 else if (a[0] == "start") { Sharing.Game = g.Game; Installer.ReadLoaded(); Installer.Sync(); if (a.Contains("close")) Installer.Sync(true); Console.WriteLine($"loaded {Installer.Loaded.Count}, waiting {Installer.Waiting}, problem: {Installer.Problem ?? "none"}, {t.ElapsedMilliseconds} ms"); }
+                else if (a[0] == "held")      // held [name]: the head of a model changes while the game holds its old one open until the very end
+                {
+                    Sharing.Game = g.Game; Installer.ReadLoaded(); Installer.Sync(); var h = Face.All().First(x => x.Name == a[1]).Head(); var head = Path.Combine(h.Folder, "head.tpac"); var pack = Path.Combine(Installer.Packs, h.Race + ".tpac");
+                    var held = File.Open(pack, FileMode.Open, FileAccess.Read, FileShare.Read); File.SetLastWriteTimeUtc(head, DateTime.UtcNow); Installer.Sync(); Console.WriteLine($"waiting {Installer.Waiting}"); Installer.Sync(true); Console.WriteLine($"closing, problem: {Installer.Problem ?? "none"}, new one beside it: {File.Exists(pack + ".new")}"); GC.KeepAlive(held);
+                }
                 else if (a[0] == "take") { var j = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(Path.Combine(a[1], "version.json"))); var woman = Tpac.Read(Path.Combine(a[1], "head.tpac"), false).Any(x => x.Name.EndsWith("_head_f")); ShareFile.Write(a[2], new List<ShareFile.Source> { new ShareFile.Source { Name = "Test", Made = "", Head = a[1], Female = woman } }, false, "Tester", "test", g, null, null, _ => true); Console.WriteLine($"taken apart in {t.ElapsedMilliseconds} ms, {new FileInfo(a[2]).Length / 1000} KB"); }
                 else if (new[] { "share", "backup", "import", "list" }.Contains(a[0]))
                 {
