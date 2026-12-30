@@ -11,6 +11,14 @@ Every model keeps the exact version it was built with: the name in the lists, an
 
 Paths start in `module/FaceLabClone`.
 
+## v5.3, 2026-12-30
+
+| what | why | where |
+|---|---|---|
+| Both irises sit further out, women about 1.2 mm, men up to 1 mm | people looked a little cross-eyed. The fitted lids open further out than the eyeball sits, and the irises were only made even with each other, never compared with a real face. Now they stand where they do in front photos and on the game's own heads | `generator/lib/refine.py` (`ACROSS`), switch `FACELAB_EYES` |
+
+Heads built before v5.3 keep their eyes. `refine_all.py` can change them on copies, without a new build.
+
 ## v5.2, 2026-12-28
 
 | what | why | where |
