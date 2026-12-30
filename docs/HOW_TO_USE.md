@@ -6,7 +6,7 @@ From the zip to your own character in a campaign. You don't need to know anythin
 
 ## What you need
 
-- Bannerlord 1.5.7 on Windows. Other versions are not tested.
+- Bannerlord 1.5.7 or 1.5.8 on Windows. Other versions are not tested.
 - A graphics card for building faces, with about 6 GB of its memory free. 8 GB or more recommended. Finished faces need no special card.
   - **NVIDIA:** GTX 16 or any RTX. Tested on 1 card with 16 GB.
   - **AMD, still new:** RX 7000, RX 9000 or a newer Ryzen with graphics, on Windows 11, with AMD's newest driver. Players tested it on an RX 9070 XT and an RX 9060 XT. RX 6000 is not officially supported by AMD, but may work. FaceLab sees by itself which card you have. With both, it uses the NVIDIA card.
