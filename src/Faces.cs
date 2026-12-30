@@ -11,7 +11,7 @@ namespace FaceLabClone
     /// <summary>The built head of a model = versions\&lt;name&gt;\ with head.tpac, race.xml, monsters.xml, version.json and the pictures of every step.</summary>
     public class Head
     {
-        public Face Of; public string Folder, Race; public JObject Info;
+        public Face Of; public string Folder, Race; public JObject Info; /* the same head with an older skin */ internal bool IsOlder;
         public bool InGame => Installer.Loaded.Contains(Race) && Trouble == "";
         /// <summary>Why the game doesn't get this head, or "".</summary>
         public string Trouble => Installer.Bad.TryGetValue(Folder, out var w) ? w : "";
@@ -167,7 +167,7 @@ namespace FaceLabClone
             lock (_lock) try
             {
                 Bad.Clear(); if (!last) Face.Twins(); Directory.CreateDirectory(Packs); Directory.CreateDirectory(Path.Combine(Paths.Module, "ModuleData")); var skins = new XElement("skins"); var mons = new XElement("Monsters"); var npc = new XElement("NPCCharacters"); var keep = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var h in Built())
+                foreach (var h in Built().SelectMany(x => new[] { x }.Concat(Older.Heads(x))).ToList())
                 {
                     try
                     {
@@ -176,7 +176,7 @@ namespace FaceLabClone
                         // another head under an id the game has read (a model came back from a file): the running game would mix up both, so it counts as new and comes with the next start
                         if (other && _known.Contains(h.Race)) Loaded.Remove(h.Race); if (other && t.Exists && _known.Contains(h.Race) && _ran && !last) { keep.Add(t.Name); all.Add(h); continue; }
                         if (other) Put(s, t); else if (last && Plain(s, t)) try { Put(s, t); } catch (Exception) { }      // a plain copy from before v0.3.1 is replaced when the game closes. When that fails it stays, and the next time tries again
-                        keep.Add(t.Name); all.Add(h); if (h.InGame) { Neighbours.Follow(race); Beards.Use(race, Packs); skins.Add(race); mons.Add(m); npc.Add(Npc(h)); }
+                        keep.Add(t.Name); all.Add(h); if (h.InGame) { Neighbours.Follow(race); Beards.Use(race, Packs); skins.Add(race); mons.Add(m); if (!h.IsOlder) npc.Add(Npc(h)); }
                     }
                     catch (Exception e) { Problem = h.Of.Name + ": " + e.Message; }
                 }
@@ -186,7 +186,7 @@ namespace FaceLabClone
             }
             catch (UnauthorizedAccessException) { Problem = "Windows doesn't let the game write into its own folder. Start the game once as administrator, or move it out of a protected folder."; }
             catch (Exception e) { Problem = e.Message; }
-            Hair.Forget(); Waiting = all.Count(x => !x.InGame); _ran = true;
+            Hair.Forget(); Waiting = all.Where(x => !x.InGame).Select(x => x.Of.Folder).Distinct().Count(); _ran = true;
         }
         private static void Write(string f, XElement e) { var t = new XDocument(new XDeclaration("1.0", "utf-8", null), e); var n = t.Declaration + "\r\n" + e + "\r\n"; if (File.Exists(f) && File.ReadAllText(f) == n) return; File.WriteAllText(f, n, new UTF8Encoding(false)); }
         private static XElement Npc(Head h)

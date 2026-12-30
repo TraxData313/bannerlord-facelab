@@ -53,16 +53,20 @@ namespace FaceLabClone
         {
             _off = false; foreach (var x in _worn.ToList())
             {
-                var w = x.Value; if (w.On) continue; var h = Find(x.Key); if (Index(w.Race) < 0) w.Race = Models.All.FirstOrDefault(m => m.Head.Text("shared_race") == w.Race)?.Race ?? w.Race; /* the same model, back from a file */ var i = Index(w.Race); if (h == null || i < 0 || !BodyProperties.FromString(w.Look, out var p)) continue; Set(h, p, i); Age(h, w); w.On = true; Here(h);
+                var w = x.Value; if (w.On) continue; var h = Find(x.Key); if (Index(w.Race) < 0) w.Race = Models.All.FirstOrDefault(m => m.Head.Text("shared_race") == w.Race)?.Race ?? w.Race; /* the same model, back from a file */ var i = Index(w.Race); if (h == null || i < 0 || !BodyProperties.FromString(w.Look, out var p)) continue; Set(h, p, i); Age(h, w); w.On = true; Grow(h, w); Here(h);
             }
         }
+        /// <summary>The skin that fits the age the person has now, when the model has older ones (Older). True = it is another one than before.</summary>
+        private static bool Grow(Hero h, Worn w) { var i = Index(Older.Race(w.Race, h.Age)); if (i < 0 || h.CharacterObject.Race == i) return false; h.CharacterObject.Race = i; var party = h.PartyBelongedTo; if (party?.LeaderHero == h) party.Party.SetVisualAsDirty(); return true; }
+        /// <summary>Does this person have the head they should wear, at any age?</summary>
+        private static bool HasHead(Hero h, Worn w) => Older.Same(w.Race, RaceName(h.CharacterObject.Race));
         /// <summary>Gives everybody their own look back for the moment of saving. What was changed on a photo face since then (hair, beard) is kept with it.</summary>
         private void TakeOff()
         {
             if (_off) return; _off = true; foreach (var x in _worn.ToList())
             {
                 var w = x.Value; if (!w.On) continue; var h = Find(x.Key); if (h == null) { _worn.Remove(x.Key); continue; }
-                if (h.CharacterObject.Race != Index(w.Race))
+                if (!HasHead(h, w))
                 {
                     if (WasReset(h, w)) { Setup.Log("campaign faces: another mod took the face off " + h.Name + ", they get it back"); Own(h, w); continue; }
                     Setup.Log("campaign faces: another mod gave " + h.Name + " another head, so they no longer wear " + w.Model); if (w.Younger != 0) h.SetBirthDay(w.Birth); _worn.Remove(x.Key); continue;
@@ -79,7 +83,7 @@ namespace FaceLabClone
         /// <summary>Once a day, and when a save has finished loading: who was reset gets the face back without waiting for the next save.</summary>
         private void Check()
         {
-            if (_off) return; foreach (var x in _worn.ToList()) { var w = x.Value; if (!w.On) continue; var h = Find(x.Key); var i = Index(w.Race); if (h == null || i < 0 || h.CharacterObject.Race == i || !WasReset(h, w) || !BodyProperties.FromString(w.Look, out var p)) continue; Setup.Log("campaign faces: another mod took the face off " + h.Name + ", they get it back"); Set(h, p, i); Here(h); }
+            if (_off) return; foreach (var x in _worn.ToList()) { var w = x.Value; if (!w.On) continue; var h = Find(x.Key); var i = Index(w.Race); if (h == null || i < 0) continue; if (HasHead(h, w)) { if (Grow(h, w)) { Setup.Log("campaign faces: " + h.Name + " is older now"); Here(h); } continue; } if (!WasReset(h, w) || !BodyProperties.FromString(w.Look, out var p)) continue; Setup.Log("campaign faces: another mod took the face off " + h.Name + ", they get it back"); Set(h, p, i); Grow(h, w); Here(h); }
         }
         // the model's age: the birthday moves by a fixed number of years, so the person still grows older with the game. The save keeps the own birthday
         /// <summary>Does this person count as old as the model, instead of their own age?</summary>
@@ -100,7 +104,7 @@ namespace FaceLabClone
             if (!_worn.TryGetValue(h.StringId, out var w) || !w.On) _worn[h.StringId] = w = new Worn { Own = h.BodyProperties.ToString(), OwnRace = RaceName(h.CharacterObject.Race) };
             if (w.On && w.Younger != 0) h.SetBirthDay(w.Birth);
             // everybody keeps their own age, unless the player wants the one of the model
-            if (look == null && !age) p = Models.Aged(p, h.Age); p = Models.Grown(p); w.Race = m.Race; w.Model = m.Label; try { w.Id = m.Face.NeedId(); } catch (Exception) { w.Id = null; } w.Look = p.ToString(); w.Younger = Math.Abs(h.Age - p.Age) < .05f ? 0 : h.Age - p.Age; Set(h, p, i); Age(h, w); w.On = true; Here(h); return null;
+            if (look == null && !age) p = Models.Aged(p, h.Age); p = Models.Grown(p); w.Race = m.Race; w.Model = m.Label; try { w.Id = m.Face.NeedId(); } catch (Exception) { w.Id = null; } w.Look = p.ToString(); w.Younger = Math.Abs(h.Age - p.Age) < .05f ? 0 : h.Age - p.Age; Set(h, p, i); Age(h, w); w.On = true; Grow(h, w); Here(h); return null;
         }
         internal string GiveBack(Hero h) { if (h == null || !_worn.TryGetValue(h.StringId, out var w)) return "This is already the own look."; Own(h, w); _worn.Remove(h.StringId); return null; }
     }

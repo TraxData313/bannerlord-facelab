@@ -30,7 +30,7 @@ namespace FaceLabClone
             }
             Setup.Log(Key + " " + h.Of.Name + ": " + last); if (code != 0) throw new ShareError($"The {Key} of this model can't be changed, so it is as it was. " + last); if (!add && last.StartsWith("nothing")) throw new ShareError($"The old {Key} of this model aren't there any more.");
             var v = Path.Combine(h.Folder, "version.json"); var j = JObject.Parse(File.ReadAllText(v)); if (add) j[Key] = true; else j.Remove(Key); File.WriteAllText(v, j.ToString()); if (last.StartsWith("already")) return false;
-            foreach (var s in Snap.Files) try { File.Delete(Path.Combine(h.Folder, s)); } catch (Exception) { } return true;      // FaceLab takes new pictures by itself after the restart
+            Older.Follow(h); foreach (var s in Snap.Files) try { File.Delete(Path.Combine(h.Folder, s)); } catch (Exception) { } return true;      // FaceLab takes new pictures by itself after the restart
         }
     }
 

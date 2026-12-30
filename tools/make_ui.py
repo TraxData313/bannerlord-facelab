@@ -58,6 +58,7 @@ right=panel(558,'*',[f'<ListPanel DataSource="{{Pages}}" WidthSizePolicy="Stretc
         col('*','c',[button('Customize final appearance','ExecuteSee',506,54,24,b='FaceLab.Main',MarginTop=10),text('@TouchState',18,b='FaceLab.SmallText',MarginTop=6),
             text('To meet this character in the game: in a campaign, open anybody in the encyclopedia (N), also yourself, and press FaceLab on their page.',18,b='FaceLab.SmallText',MarginTop=6)],IsVisible='@CanSee'),
         col('*','c',[button('@EyesButton','ExecuteEyes',506,46,20,on='@CanEyes',MarginTop=12),text('@EyesText',18,b='FaceLab.SmallText',MarginTop=6)],IsVisible='@HasEyes'),
+        col('*','c',[button('@OlderButton','ExecuteOlder',506,46,20,on='@CanOlder',MarginTop=12),text('@OlderText',18,b='FaceLab.SmallText',MarginTop=6)],IsVisible='@HasOlder'),
         col('*','c',[button('@LashesButton','ExecuteLashes',506,46,20,on='@CanLashes',MarginTop=12),text('@LashesText',18,b='FaceLab.SmallText',MarginTop=6)],IsVisible='@HasLashes'),
         button('Share this model','ExecuteShare',506,46,20,on='@CanShare',MarginTop=12),
         text('@Notes',18,MarginTop=12)],IsVisible='@HasHead'),

@@ -39,6 +39,7 @@ FaceLab comes with example models. Look at their **Inputs**, **Making of** and *
    You can press it on many models: they wait in a queue, and every row on the left shows its place. The game reads new models only while it starts, so they need 1 restart, and 1 is enough for the whole queue: press **Restart the game now**, and FaceLab opens again on it.
 4. **In a campaign**, open anybody in the encyclopedia and press **FaceLab** to give them the model. **Customize final appearance** is there too. **Back to the own look** undoes it.
    People keep their own age when they get a face. If the model has an age, the button above **Give this model** makes them that old instead.
+   **Let this model grow old** on the model's page adds older skins with wrinkles. People in a campaign who wear this face get them at 36 and 55. Give the model an age first, and restart the game once afterwards.
 
 ### Which photos work best
 
