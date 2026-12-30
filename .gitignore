@@ -9,3 +9,11 @@ __pycache__/
 *.tflite
 *.npz
 *.log
+# pictures: only what is listed here is public. New ones stay on this computer, many show real people
+/pictures/*
+!/pictures/For Nexus/
+!/pictures/README.md
+!/pictures/How FaceLab works.jpg
+!/pictures/Screenshot [123] - *.jpg
+!/pictures/Thumbnail *.jpg
+!/pictures/Video thumbnail - *.jpg
