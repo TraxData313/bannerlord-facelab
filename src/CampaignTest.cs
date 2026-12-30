@@ -60,8 +60,10 @@ namespace FaceLabClone
                 case "c.party": { var p = Hero.MainHero.PartyBelongedTo; MapScreen.Instance.FastMoveCameraToMainParty(); t.Log("camera to the party of " + p?.Name); t._need = 4; return; }
                 case "c.reset":      // c.reset <who> [race]: what another mod does when it gives everybody the look it remembers, or with "race" only the head
                 {
-                    var h = Who(a[1]); if (a.Length < 3) { BodyProperties.FromString(WearBehavior.Now.OwnLook(h), out var p); h.StaticBodyProperties = p.StaticProperties; h.Weight = p.Weight; h.Build = p.Build; } h.CharacterObject.Race = 0; t.Log("another mod reset " + Show(h)); return;
+                    var h = Who(a[1]); if (a.Length < 3) { BodyProperties.FromString(WearBehavior.Now.OwnLook(h), out var p); h.StaticBodyProperties = p.StaticProperties; h.Weight = p.Weight; h.Build = p.Build; } h.CharacterObject.Race = a.Length < 3 ? WearBehavior.Now.OwnHead(h) : 0; t.Log("another mod reset " + Show(h)); return;
                 }
+                case "c.many": { var n = int.Parse(a[1]); foreach (var h in Hero.FindAll(x => x.IsAlive && x.IsLord && x.Age > 25 && x != Hero.MainHero).Take(n).ToList()) { var m = Models.All.Where(x => x.Female == h.IsFemale).ElementAt(n-- % 20); WearBehavior.Now.Give(h, m); } t.Log("faces given, now worn by " + WearBehavior.Now.Count); return; }      // c.many <people>
+                case "c.count": t.Log("worn by " + WearBehavior.Now.Count + ", in the game " + Hero.FindAll(x => x.IsAlive && Foreign.Races[x.CharacterObject.Race].StartsWith("facelab_")).Count()); return;
                 case "c.day": WearBehavior.Now.DayOver(); t.Log("the check of a new day"); return;
                 case "c.inherit": { var h = Who(a[1]); var k = HeroCreator.CreateSpecialHero(h.CharacterObject.OriginalCharacter ?? h.CharacterObject, null, null, null, 22); t.Log("new hero from " + h.Name + ": " + Show(k)); return; }
                 case "c.givedirect": { var h = Who(a[1]); var m = Models.All.Where(x => x.Female == h.IsFemale).ElementAt(int.Parse(a[2])); t.Log("give " + m.Label + ": " + WearBehavior.Now.Give(h, m) + " " + Show(h)); return; }
