@@ -52,6 +52,7 @@ namespace FaceLabClone
                 case "c.closepage": MapScreen.Instance.EncyclopediaScreenManager.CloseEncyclopedia(); return;
                 case "c.open": if (WearScreen.Vm == null) { t.Log("NO BUTTON"); return; } WearScreen.Vm.ExecuteOpen(); t.Log("open: " + string.Join("; ", WearScreen.Vm.Rows.Select(x => x.Text + " " + x.Small)) + " | " + WearScreen.Vm.Hint); t._need = 1.5f; return;
                 case "c.pick": WearScreen.Vm.Pick(int.Parse(a[1])); t._need = 1; return;
+                case "c.age": WearScreen.Vm.ExecuteAge(); t.Log("age: " + WearScreen.Vm.AgeText); t._need = 1; return;
                 case "c.give": { var h = Who(a[1]); WearScreen.Vm.ExecuteGive(); t.Log("give: " + WearScreen.Vm?.Said + " " + Show(h)); t._need = 4; return; }
                 case "c.back": { var h = Who(a[1]); WearScreen.Vm.ExecuteGiveBack(); t.Log("back: " + WearScreen.Vm?.Said + " " + Show(h)); t._need = 4; return; }
                 case "c.touch": WearScreen.Vm.ExecuteTouch(); t.Log("final appearance"); t._need = 5; return;
