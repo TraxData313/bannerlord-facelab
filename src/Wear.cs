@@ -20,6 +20,7 @@ namespace FaceLabClone
         public override void RegisterEvents()
         {
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, _ => PutOn()); CampaignEvents.OnBeforeSaveEvent.AddNonSerializedListener(this, TakeOff); CampaignEvents.OnSaveOverEvent.AddNonSerializedListener(this, (ok, name) => PutOn());
+            CampaignEvents.OnGameLoadFinishedEvent.AddNonSerializedListener(this, Check); CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, Check);
             CampaignEvents.HeroCreated.AddNonSerializedListener(this, (h, born) => { if (Ours(h.CharacterObject.Race) && !_worn.ContainsKey(h.StringId)) h.CharacterObject.Race = 0; });      // a child or a double never inherits somebody's photo head
         }
         public override void SyncData(IDataStore d)
@@ -61,14 +62,30 @@ namespace FaceLabClone
             if (_off) return; _off = true; foreach (var x in _worn.ToList())
             {
                 var w = x.Value; if (!w.On) continue; var h = Find(x.Key); if (h == null) { _worn.Remove(x.Key); continue; }
-                if (h.CharacterObject.Race != Index(w.Race)) { _worn.Remove(x.Key); continue; }      // another mod gave this person another head
+                if (h.CharacterObject.Race != Index(w.Race))
+                {
+                    if (WasReset(h, w)) { Setup.Log("campaign faces: another mod took the face off " + h.Name + ", they get it back"); Own(h, w); continue; }
+                    Setup.Log("campaign faces: another mod gave " + h.Name + " another head, so they no longer wear " + w.Model); if (w.Younger != 0) h.SetBirthDay(w.Birth); _worn.Remove(x.Key); continue;
+                }
                 w.Look = h.BodyProperties.ToString(); Own(h, w);
             }
+        }
+        /// <summary>Some mods give everybody the look they remember. The head is then the own one again, with the own look or still with the look of the model. Any other look was somebody's choice and stays.</summary>
+        private static bool WasReset(Hero h, Worn w)
+        {
+            if (h.CharacterObject.Race != Math.Max(0, Index(w.OwnRace))) return false; var now = h.BodyProperties.StaticProperties;
+            return BodyProperties.FromString(w.Own, out var a) && now.Equals(a.StaticProperties) || BodyProperties.FromString(w.Look, out var b) && now.Equals(b.StaticProperties);
+        }
+        /// <summary>Once a day, and when a save has finished loading: who was reset gets the face back without waiting for the next save.</summary>
+        private void Check()
+        {
+            if (_off) return; foreach (var x in _worn.ToList()) { var w = x.Value; if (!w.On) continue; var h = Find(x.Key); var i = Index(w.Race); if (h == null || i < 0 || h.CharacterObject.Race == i || !WasReset(h, w) || !BodyProperties.FromString(w.Look, out var p)) continue; Setup.Log("campaign faces: another mod took the face off " + h.Name + ", they get it back"); Set(h, p, i); Here(h); }
         }
         // the model's age: the birthday moves by a fixed number of years, so the person still grows older with the game. The save keeps the own birthday
         private static void Age(Hero h, Worn w) { w.Birth = h.BirthDay; if (w.Younger != 0) h.SetBirthDay(CampaignTime.Years((float)(h.BirthDay.ToYears + w.Younger))); }
         private static void Own(Hero h, Worn w) { if (w.On && w.Younger != 0) h.SetBirthDay(w.Birth); w.On = false; var r = Index(w.OwnRace); if (BodyProperties.FromString(w.Own, out var p)) Set(h, p, r < 0 ? 0 : r); Here(h); }
 
+        internal string OwnLook(Hero h) => _worn[h.StringId].Own; internal void DayOver() => Check();      // for the self-test
         internal string Wearing(Hero h) => h != null && _worn.TryGetValue(h.StringId, out var w) ? w.Race : null;
         /// <summary>Models can share a head (Save as a copy), so then the id decides, and in older saves the name.</summary>
         internal bool Wears(Hero h, Model m) => h != null && _worn.TryGetValue(h.StringId, out var w) && w.Race == m.Race && (Models.All.Count(x => x.Race == m.Race) == 1 || (string.IsNullOrEmpty(w.Id) ? w.Model == null || w.Model == m.Label : w.Id == m.Face.Id));

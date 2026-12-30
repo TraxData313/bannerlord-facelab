@@ -58,6 +58,11 @@ namespace FaceLabClone
                 case "c.save": if (!a[1].StartsWith(Only)) return; Campaign.Current.SaveHandler.SaveAs(a[1]); t.Log("save " + a[1]); t._need = 12; return;
                 case "c.saved": t.Log("file there: " + new FileDriver().IsSaveGameFileExists(a[1]) + " saving: " + Campaign.Current.SaveHandler.IsSaving); return;
                 case "c.party": { var p = Hero.MainHero.PartyBelongedTo; MapScreen.Instance.FastMoveCameraToMainParty(); t.Log("camera to the party of " + p?.Name); t._need = 4; return; }
+                case "c.reset":      // c.reset <who> [race]: what another mod does when it gives everybody the look it remembers, or with "race" only the head
+                {
+                    var h = Who(a[1]); if (a.Length < 3) { BodyProperties.FromString(WearBehavior.Now.OwnLook(h), out var p); h.StaticBodyProperties = p.StaticProperties; h.Weight = p.Weight; h.Build = p.Build; } h.CharacterObject.Race = 0; t.Log("another mod reset " + Show(h)); return;
+                }
+                case "c.day": WearBehavior.Now.DayOver(); t.Log("the check of a new day"); return;
                 case "c.inherit": { var h = Who(a[1]); var k = HeroCreator.CreateSpecialHero(h.CharacterObject.OriginalCharacter ?? h.CharacterObject, null, null, null, 22); t.Log("new hero from " + h.Name + ": " + Show(k)); return; }
                 case "c.givedirect": { var h = Who(a[1]); var m = Models.All.Where(x => x.Female == h.IsFemale).ElementAt(int.Parse(a[2])); t.Log("give " + m.Label + ": " + WearBehavior.Now.Give(h, m) + " " + Show(h)); return; }
                 case "c.talk": { var h = Who(a[1]); TaleWorlds.CampaignSystem.Conversation.CampaignMapConversation.OpenConversation(new TaleWorlds.CampaignSystem.Conversation.ConversationCharacterData(CharacterObject.PlayerCharacter), new TaleWorlds.CampaignSystem.Conversation.ConversationCharacterData(h.CharacterObject, isCivilianEquipmentRequiredForLeader: true, noHorse: true)); t.Log("talking to " + h.Name); t._need = 5; return; }
