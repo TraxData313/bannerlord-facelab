@@ -4,6 +4,10 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
+- Nothing new yet.
+
+## [v0.3.1] - 2026-12-30
+
 - New models no longer look cross-eyed: both eyes look straight ahead, and the irises no longer sit too low. Models you have already built keep their eyes until you press the new button "Straighten the eyes" on their page. It takes a few seconds, and "Old eyes back" undoes it. (2026-12-30)
 - Hair and beards sit on the head: no more bald patches in short hair, and short beards no longer sink into the cheeks. The faces themselves don't change. All your finished models get it by themselves, without a new build: after the update, start the game, close it and start it again. (2026-12-29)
 - 17 short beards lie closer to the skin on your models: along the jaw the gap goes from about 2.4 to 1.3 mm. The gap is in the game's own beards, everybody else keeps those. Your models keep the beard they have. (2026-12-30)
