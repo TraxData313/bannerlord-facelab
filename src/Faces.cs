@@ -169,10 +169,11 @@ namespace FaceLabClone
                         // another head under an id the game has read (a model came back from a file): the running game would mix up both, so it counts as new and comes with the next start
                         if (other && _known.Contains(h.Race)) Loaded.Remove(h.Race); if (other && t.Exists && _known.Contains(h.Race) && _ran && !last) { keep.Add(t.Name); all.Add(h); continue; }
                         if (other) Put(s, t); else if (last && Plain(s, t)) try { Put(s, t); } catch (Exception) { }      // a plain copy from before v0.3.1 is replaced when the game closes. When that fails it stays, and the next time tries again
-                        keep.Add(t.Name); all.Add(h); if (h.InGame) { Neighbours.Follow(race); skins.Add(race); mons.Add(m); npc.Add(Npc(h)); }
+                        keep.Add(t.Name); all.Add(h); if (h.InGame) { Neighbours.Follow(race); Beards.Use(race, Packs); skins.Add(race); mons.Add(m); npc.Add(Npc(h)); }
                     }
                     catch (Exception e) { Problem = h.Of.Name + ": " + e.Message; }
                 }
+                if (all.Count > 0 && Beards.Sync(Packs, Sharing.Game, !last && _known.Contains(Beards.Pack))) keep.Add(Beards.Pack + ".tpac");
                 Write(Data("skins.xml"), skins); Write(Data("monsters.xml"), mons); Write(Data("facelab_models.xml"), npc);
                 foreach (var f in Directory.GetFiles(Packs, "facelab_*.tpac").Concat(Directory.GetFiles(Packs, "facelab_*.tpac.new"))) if (!keep.Contains(Path.GetFileName(f))) try { File.Delete(f); } catch (Exception) { }      // still in use: next time
             }

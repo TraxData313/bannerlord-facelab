@@ -12,17 +12,17 @@ namespace FaceLabClone
     /// </summary>
     internal static class Hair
     {
-        private const int Always = 59; private static GamePack _game;
+        internal const int Always = 59; private static GamePack _game;
         /// <summary>The copy in the game says with its date, 1 second later, that it is done.</summary>
         internal static DateTime Mark(FileInfo head) => head.LastWriteTimeUtc.AddSeconds(1);
-        internal static void Forget() => _game = null;
+        internal static void Forget() => _game = null; internal static GamePack Game(string folder) => _game = _game ?? new GamePack(folder);
 
         /// <summary>Writes the head for the game. False = this head can't be changed, nothing was written.</summary>
         internal static bool Fit(string from, string to)
         {
             try
             {
-                var items = Tpac.Read(from, true); var mine = items.Single(x => Bytes.Same(x.Type, Tpac.Mesh) && (x.Name.EndsWith("_head_f") || x.Name.EndsWith("_head_m"))); var game = (_game = _game ?? new GamePack(Sharing.Game)).Get(mine.Name.EndsWith("_f") ? "head_female_a" : "head_male_a", Tpac.Mesh);
+                var items = Tpac.Read(from, true); var mine = items.Single(x => Bytes.Same(x.Type, Tpac.Mesh) && (x.Name.EndsWith("_head_f") || x.Name.EndsWith("_head_m"))); var game = Game(Sharing.Game).Get(mine.Name.EndsWith("_f") ? "head_female_a" : "head_male_a", Tpac.Mesh);
                 Move(mine, game); byte[] id; using (var f = File.OpenRead(from)) id = Tpac.Take(f, 8, 16); Tpac.Write(to, id, items); Tpac.Read(to, true); File.SetLastWriteTimeUtc(to, Mark(new FileInfo(from))); return true;
             }
             catch (Exception e) { Setup.Log("hair doesn't follow " + Path.GetFileName(to) + ": " + e.Message); try { File.Delete(to); } catch (Exception) { } return false; }

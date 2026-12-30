@@ -33,6 +33,7 @@ Everything you need to pick this project up. Short facts, no story. For the idea
 | `Jobs.cs` | downloads (`Setup`), methods (`Method`), builds and the queue (`Builder`), background programs (`Proc`) |
 | `Faces.cs` | people and heads on disk, and `Installer`, which gives heads to the game and says what is wrong with broken folders |
 | `Hair.cs` | on the way into the game, the shape of a head moves from the resting mesh into the slider `eyebump`, so the game's hair and beards follow it. The `head.tpac` of the player never changes. Copies 1 and 2 for far away follow the sliders, 3 to 5 don't and keep the shape |
+| `Beards.cs` | 17 short beards of the game, 1 to 2 mm closer to the skin. Made on the player's computer from their own `core_game.tpac` into `AssetPackages/facelab_beards.tpac`, again after every update of the game (its date says which one it was made from). The lists of our heads name the copies, in the same places, but only when the game has read the pack at its start. So they show from the second start on. A mod that replaces the beards of the game doesn't change these copies |
 | `Models.cs` | a finished model with its final appearance |
 | `FaceScreen.cs` | Customize final appearance: the game's own face screen with our panel |
 | `Snap.cs`, `FaceLabCharacterWidget.cs` | pictures in the game, and the live 3D view |
