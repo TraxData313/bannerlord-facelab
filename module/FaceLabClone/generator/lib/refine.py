@@ -57,7 +57,8 @@ def spread(P,o,Q):
     from scipy.spatial import cKDTree; d,i=cKDTree(P).query(Q,k=3); w=1/(d+1e-6)**2; x=(o[i]*w[...,None]).sum(1)/w.sum(1)[:,None]; x[(d[:,0]>.012)|(np.linalg.norm(x,axis=1)<2e-5)]=0; return x
 # ---------- eyes
 STD,LOW,HIGH=.58,.52,.66        # iris centre in the opening (0 lower lid, 1 upper lid): without a front photo, and the limits
-SIDE=2.                         # mm an iris may go sideways
+ACROSS=dict(female=.455,male=.470)   # iris centre across the opening (0 inner, 1 outer corner). The game's own heads have .474 and .470; in the front photos of women it is a little less. The fitted lids open further out than the ball sits: without this both irises stood about 1.5 mm too close to the nose, and people looked cross-eyed
+SIDE=3.2                        # mm an iris may go sideways
 KNEE,SOFT=.21,.22               # beyond KNEE the eye picture runs slower, so its red outer half stays out of sight
 N,STEP=300,.00014
 def points(files):
@@ -111,15 +112,15 @@ class Paint:
         for k,m,(dx,dn) in zip(s.k,s.mid,mv): o[k]=(s.Y[k][:,[0,2]]-m-[dx,-dn])*s.sign*s.size
         r=np.linalg.norm(o,axis=1); t=np.linalg.norm(o[s.F],axis=2).min(1)<IRIS+.015; iris=np.zeros(len(o),bool); iris[s.F[t].ravel()]=True; return .5+o*(np.where((r>KNEE)&~iris,KNEE+(r-KNEE)*SOFT,np.minimum(r,.34))/np.maximum(r,1e-9))[:,None]
 def eyes(Ee,Eb,sex,ver,files):
-    """new picture places of the eyeball, and what was done in words. Each iris goes to the same place in its own lid opening: the height from the photos, and across the middle between both eyes.
+    """new picture places of the eyeball, and what was done in words. Each iris goes to the same place in its own lid opening: the height from the photos, and across as in front photos and on the game's own heads (ACROSS).
     Every ball is seated in its own lids, so 1 iris can sit high and the other low, and the eyes seem to look different ways. That is why each eye has its own way to go"""
     h=head(sex); w=weights(h,ver); X,B=shown(Ee,w),shown(Eb,w); uv0=[p['E'] for p in h.parts.values() if p['tags']==['face_eye_mesh']][0]['V']['uv0'].astype(float); V=View(X,Ee,B,Eb); was=V.place(Ee['V']['uv0'].astype(float)); goal,n=photo_height(files); mv=np.zeros((2,2)); paint=Paint(X,Ee,uv0,V); at=V.place(paint.at(mv))
-    side=float(np.mean([p[0] for p in at]))
+    side=ACROSS[sex]; at0=at
     for _ in range(12):
         for j,(sg,p) in enumerate(zip((1,-1),at)): mv[j]+=.9*np.array([sg*(side-p[0])*p[2],(p[1]-goal)*p[3]])
         mv[:,0]=np.clip(mv[:,0],-SIDE,SIDE); mv[:,1]=np.clip(mv[:,1],-2,8); uv=paint.at(mv); at=V.place(uv)
     red=max(r[v].max() for r,v in V.see(uv)); f=lambda o:' and '.join(f'{p[1]:.0%}' for p in o)
-    return uv,f'iris, right and left eye: {mv[0,1]:.1f} and {mv[1,1]:.1f} mm lower, from {f(was)} to {f(at)} of the opening, goal {goal:.0%} from {n} front photo(s), {mv[0,0]:+.1f} and {mv[1,0]:+.1f} mm sideways, picture edge {red:.2f}'
+    return uv,f'iris, right and left eye: {mv[0,1]:.1f} and {mv[1,1]:.1f} mm lower, from {f(was)} to {f(at)} of the opening, goal {goal:.0%} from {n} front photo(s), across from {np.mean([p[0] for p in at0]):.0%} to {np.mean([p[0] for p in at]):.0%}, {mv[0,0]:+.1f} and {mv[1,0]:+.1f} mm sideways, picture edge {red:.2f}'
 # ---------- the file
 def blob(e): return bytes(tpac.lz4_decompress(e['stored'],e['raw'])) if e['st']<e['raw'] else e['stored']
 def mesh(I): return [r for r in I if HX(r['type'])==MESH and r['name'].endswith(('_head_f','_head_m'))][0]

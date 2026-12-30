@@ -4,6 +4,7 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
+- New models no longer look a little cross-eyed: the irises sit further out, about 1.2 mm in women and up to 1 mm in men, like in front photos. Models you have already built keep their eyes. (2026-12-30)
 - Hair and beards sit on the head: no more bald patches in short hair, and short beards no longer sink into the cheeks. The faces themselves don't change. All your finished models get it by themselves, without a new build: after the update, start the game, close it and start it again. (2026-12-29)
 - A lord keeps the face you gave them when another mod resets their look. Before, the face was gone for good after the next save, and the lord kept the model's age. (2026-12-30)
 
