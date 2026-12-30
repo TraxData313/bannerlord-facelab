@@ -13,6 +13,7 @@ What the player notices, newest on top.
 - 17 short beards lie closer to the skin on your models: along the jaw the gap goes from about 2.4 to 1.3 mm. The gap is in the game's own beards, everybody else keeps those. Your models keep the beard they have. (2026-12-30)
 - A lord keeps the face you gave them when another mod resets their look. Before, the face was gone for good after the next save, and the lord kept the model's age. (2026-12-30)
 - Many people can wear a face in 1 campaign. Before, with more than about 50 of them, the game could save the campaign but not load it again. (2026-12-30)
+- After changing a finished model (lashes, eyes), 1 restart is enough, also when you just looked at the model in 3D. (2026-12-30)
 
 ## [v0.3.0] - 2026-12-28
 
