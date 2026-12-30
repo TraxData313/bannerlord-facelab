@@ -142,7 +142,7 @@ namespace FaceLabClone
             foreach (var s in Read(rec))
             {
                 var o = Bytes.ToHex(s.Guid); k.Write(rec, at, s.GuidAt - at); k.Write(Own(subs[o].Name)); k.Text(name + subs[o].Name); at = s.GuidAt + 20 + Encoding.UTF8.GetByteCount(s.Name); k.Write(rec, at, s.BoxAt - at); at = s.BoxAt + 52; var p = edits[o].P; var lo = new float[3]; var hi = new float[3]; for (var c = 0; c < 3; c++) { lo[c] = float.MaxValue; hi[c] = float.MinValue; for (var i = c; i < p.Length; i += 4) { lo[c] = Math.Min(lo[c], p[i]); hi[c] = Math.Max(hi[c], p[i]); } }
-                bool Near(float[] v, int a) => Enumerable.Range(0, 3).All(c => { double w = BitConverter.ToSingle(rec, a + 4 * c); return Math.Abs(v[c] - w) <= 1e-7 + 1e-5 * Math.Abs(w); }); if (Near(lo, s.BoxAt) && Near(hi, s.BoxAt + 16)) { k.Write(rec, s.BoxAt, 52); continue; }
+                bool Near(float[] v, int a) => Enumerable.Range(0, 3).All(c => { double w = BitConverter.ToSingle(rec, a + 4 * c); return Math.Abs(v[c] - w) <= 1e-7 + 1e-5 * Math.Abs(w); }); if (p.Length == 0 || Near(lo, s.BoxAt) && Near(hi, s.BoxAt + 16)) { k.Write(rec, s.BoxAt, 52); continue; }
                 var mid = Enumerable.Range(0, 3).Select(c => (float)((float)(lo[c] + hi[c]) * .5f)).ToArray(); var rr = 0f; for (var c = 0; c < 3; c++) { var d = (float)(hi[c] - mid[c]); rr = (float)(rr + (float)(d * d)); } foreach (var v in new[] { lo, hi, mid }) { foreach (var x in v) k.Write(x); k.Write(1f); } k.Write((float)Math.Sqrt(rr));
             }
             k.Write(rec, at, rec.Length - at); r.Record = q.ToArray(); BitConverter.GetBytes((long)r.Record.Length - 8).CopyTo(r.Record, 0); return r;

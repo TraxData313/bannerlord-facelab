@@ -66,7 +66,8 @@ namespace FaceLabClone
     {
         private readonly string _file; private readonly Dictionary<string, Item> _items = new Dictionary<string, Item>();
         public readonly string Game;
-        public GamePack(string game) { Game = game; _file = Path.Combine(game, "Modules", "Native", "AssetPackages", "core_game.tpac"); foreach (var i in Tpac.Read(_file, false)) _items[Bytes.ToHex(i.Type) + i.Name] = i; }
+        internal static string FileOf(string game) => Path.Combine(game, "Modules", "Native", "AssetPackages", "core_game.tpac");
+        public GamePack(string game) { Game = game; _file = FileOf(game); foreach (var i in Tpac.Read(_file, false)) _items[Bytes.ToHex(i.Type) + i.Name] = i; }
         public Item Get(string name, byte[] type)
         {
             if (!_items.TryGetValue(Bytes.ToHex(type) + name, out var i)) throw new InvalidDataException("Your game has no part named " + name + ".");

@@ -5,6 +5,6 @@
     <Game Condition="'$(Game)'==''">C:\Program Files (x86)\Steam\steamapps\common\Mount &amp; Blade II Bannerlord</Game>
   </PropertyGroup>
   <ItemGroup><PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" /></ItemGroup>
-  <ItemGroup><Compile Include="..\..\src\Tpac.cs;..\..\src\Pixels.cs;..\..\src\HeadMesh.cs;..\..\src\ShareFile.cs;..\..\src\Sharing.cs;..\..\src\Faces.cs;..\..\src\Paths.cs;..\..\src\Manage.cs;..\..\src\Pictures.cs;..\..\src\Hair.cs" />
+  <ItemGroup><Compile Include="..\..\src\Tpac.cs;..\..\src\Pixels.cs;..\..\src\HeadMesh.cs;..\..\src\ShareFile.cs;..\..\src\Sharing.cs;..\..\src\Faces.cs;..\..\src\Paths.cs;..\..\src\Manage.cs;..\..\src\Pictures.cs;..\..\src\Hair.cs;..\..\src\Beards.cs" />
     <Reference Include="PresentationCore;WindowsBase;System.Xaml;System.Windows.Forms;System.IO.Compression;System.IO.Compression.FileSystem;$(Game)\bin\Win64_Shipping_Client\Newtonsoft.Json.dll" /></ItemGroup>
 </Project>
