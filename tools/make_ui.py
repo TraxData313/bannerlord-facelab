@@ -57,6 +57,7 @@ right=panel(558,'*',[f'<ListPanel DataSource="{{Pages}}" WidthSizePolicy="Stretc
         box('*',236,[box('*','*',color=DEEP,DoNotAcceptEvents='true'),col('*','c',[text('1 restart is needed',25,b='FaceLab.Title'),text('@RestartText',19,'*',112,va='Top',MarginTop=4),button('@RestartLabel','ExecuteRestart','*',54,22,b='FaceLab.Main',MarginTop=10)],MarginLeft=16,MarginRight=16,MarginTop=12,MarginBottom=16)],IsVisible='@WaitsForRestart',MarginTop=12),
         col('*','c',[button('Customize final appearance','ExecuteSee',506,54,24,b='FaceLab.Main',MarginTop=10),text('@TouchState',18,b='FaceLab.SmallText',MarginTop=6),
             text('To meet this character in the game: in a campaign, open anybody in the encyclopedia (N), also yourself, and press FaceLab on their page.',18,b='FaceLab.SmallText',MarginTop=6)],IsVisible='@CanSee'),
+        col('*','c',[button('@EyesButton','ExecuteEyes',506,46,20,on='@CanEyes',MarginTop=12),text('@EyesText',18,b='FaceLab.SmallText',MarginTop=6)],IsVisible='@HasEyes'),
         col('*','c',[button('@LashesButton','ExecuteLashes',506,46,20,on='@CanLashes',MarginTop=12),text('@LashesText',18,b='FaceLab.SmallText',MarginTop=6)],IsVisible='@HasLashes'),
         button('Share this model','ExecuteShare',506,46,20,on='@CanShare',MarginTop=12),
         text('@Notes',18,MarginTop=12)],IsVisible='@HasHead'),
