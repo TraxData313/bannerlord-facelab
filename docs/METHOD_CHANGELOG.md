@@ -15,7 +15,7 @@ Paths start in `module/FaceLabClone`.
 
 | what | why | where |
 |---|---|---|
-| Both irises sit further out, women about 1.2 mm, men up to 1 mm | people looked a little cross-eyed. The fitted lids open further out than the eyeball sits, and the irises were only made even with each other, never compared with a real face. Now they stand where they do in front photos and on the game's own heads | `generator/lib/refine.py` (`ACROSS`), switch `FACELAB_EYES` |
+| Both irises stand where they do in front photos and on the game's own heads, the same in both eyes | people looked cross-eyed. The eye step measured a face that was not at rest: key frames 60, 61 and 62 are looks to the right, left and up, and it mixed them in as weight, build and height. On a resting face the right iris then stood about 1 mm closer to the nose than the left one in women, and both stood too low, at 44 to 53% of the opening instead of 52 to 66% | `generator/lib/refine.py` (`weights`, `ACROSS`), switch `FACELAB_EYES` |
 
 Heads built before v5.3 can get this without a new build, with the button "Straighten the eyes" (`src/Touches.cs`, `generator/lib/gaze.py`). `eyes: true` in `version.json` says so.
 

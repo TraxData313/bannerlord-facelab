@@ -18,11 +18,11 @@ def head(sex):
     if sex not in _h: import fl; _h[sex]=fl.Head(sex)
     return _h[sex]
 def weights(h,ver):
-    """standard face sliders plus the weight, build and height of this model"""
+    """the standard face sliders of a resting face. Frames 60, 61 and 62 are looks to the right, left and up, not weight, build and height: up to v5.2 they were mixed in here, so the irises were set on a face that looked up and a little sideways, and at rest they stood too low and 1 of them too close to the nose"""
     w={}
     for k,(t,a,b) in h.keys.items():
         if a!=b and t<60: w[t]=a+(b-a)*min(range(16),key=lambda i:abs(a+(b-a)*i/15))/15
-    w.update({59:1.,60:float(ver.get('weight',.35)),61:float(ver.get('build',.35)),62:.5}); return w
+    w.update({59:1.,60:0.,61:0.,62:0.}); return w
 def shown(E,w):
     P=E['P'][:,:3].astype(float); return P+sum(w[int(round(f['time']))]*(f['P'][:,:3].astype(float)-P) for f in E['frames'] if int(round(f['time'])) in w and int(round(f['time'])))
 def tris(E): return E['V']['pi'].astype(int)[E['F'].astype(int)]
@@ -57,7 +57,7 @@ def spread(P,o,Q):
     from scipy.spatial import cKDTree; d,i=cKDTree(P).query(Q,k=3); w=1/(d+1e-6)**2; x=(o[i]*w[...,None]).sum(1)/w.sum(1)[:,None]; x[(d[:,0]>.012)|(np.linalg.norm(x,axis=1)<2e-5)]=0; return x
 # ---------- eyes
 STD,LOW,HIGH=.58,.52,.66        # iris centre in the opening (0 lower lid, 1 upper lid): without a front photo, and the limits
-ACROSS=dict(female=.455,male=.470)   # iris centre across the opening (0 inner, 1 outer corner). The game's own heads have .474 and .470; in the front photos of women it is a little less. The fitted lids open further out than the ball sits: without this both irises stood about 1.5 mm too close to the nose, and people looked cross-eyed
+ACROSS=dict(female=.455,male=.470)   # iris centre across the opening of the resting eye (0 inner, 1 outer corner). The game's own heads have .44 and .45, front photos ask for about .46 and .50
 SIDE=3.2                        # mm an iris may go sideways
 KNEE,SOFT=.21,.22               # beyond KNEE the eye picture runs slower, so its red outer half stays out of sight
 N,STEP=300,.00014
