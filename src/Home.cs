@@ -38,7 +38,7 @@ namespace FaceLabClone
         [DataSourceProperty] public string Accent { get => _accent; set { if (value != _accent) { _accent = value; OnPropertyChangedWithValue(value, "Accent"); } } } private string _accent;
         [DataSourceProperty] public string Under { get; } [DataSourceProperty] public string Date { get; } [DataSourceProperty] public string Photo { get; } [DataSourceProperty] public string Result { get; }
         /// <summary>A model in a list: a small photo and the finished head beside it, how it was made, and when.</summary>
-        internal static RowVM Of(Face f, string small, bool on, Action act) { var p = f.Photos(); var h = f.Head(); return new RowVM(f.Name, small, on, act, f.Female, f.MadeWith(h, p.Count), f.MadeText, f.Cover(p), h == null ? "" : Sharing.PictureOf(h) ?? ""); }
+        internal static RowVM Of(Face f, string small, bool on, Action act) { var p = f.Photos(); var h = f.Head(); return new RowVM(f.NameAge, small, on, act, f.Female, f.MadeWith(h, p.Count), f.MadeText, f.Cover(p), h == null ? "" : Sharing.PictureOf(h) ?? ""); }
         [DataSourceProperty] public string Text { get => _text; set { if (value != _text) { _text = value; OnPropertyChangedWithValue(value, "Text"); } } }
         [DataSourceProperty] public string Small { get => _small; set { if (value != _small) { _small = value; OnPropertyChangedWithValue(value, "Small"); } } }
         [DataSourceProperty] public bool IsOn { get => _on; set { if (value != _on) { _on = value; OnPropertyChangedWithValue(value, "IsOn"); } } }
@@ -233,13 +233,13 @@ namespace FaceLabClone
         [DataSourceProperty] public string NoFacesText => _female ? "No women yet. Press New model." : "No men yet. Press New model.";
         private void Sex(bool f) { if (_female == f) return; _female = f; _face = _all.FirstOrDefault(x => x.Female == f); _said = ""; _photo = 0; Load(); Open(Best()); }
         public void ExecuteWomen() => Sex(true); public void ExecuteMen() => Sex(false);
-        public void ExecuteNew() { var f = _female; InformationManager.ShowTextInquiry(new TextInquiryData(f ? "New woman" : "New man", "Who is it?", true, true, "Add", "Cancel", s => New(s, f), null, false, s => Tuple.Create(Face.NameProblem(s) == null, Face.NameProblem(s) ?? ""))); }
+        public void ExecuteNew() { var f = _female; InformationManager.ShowTextInquiry(new TextInquiryData(f ? "New woman" : "New man", "Who is it?", true, true, "Add", "Cancel", s => { New(s, f); AskAge("Skip"); }, null, false, s => Tuple.Create(Face.NameProblem(s) == null, Face.NameProblem(s) ?? ""))); }
         internal void New(string s, bool female) { if (Face.NameProblem(s) != null) return; try { _face = Face.Create(s, female); _female = female; _photo = 0; _said = "Now add 5 to 8 sharp photos."; Load(); Open(In); if (!Paths.GuideSeen) ExecuteGuide(); } catch (Exception e) { Say(e.Message); } }
         internal bool Select(string name) { var f = _all.FirstOrDefault(x => x.Name == name); if (f == null) return false; _female = f.Female; Go(f); return true; }
         private void Go(Face f) { _face = f; _photo = 0; _said = Builder.Failed.TryGetValue(f.Folder, out var e) && f.Head() == null ? e : ""; _follow = true; Load(); Open(Best()); }
 
         // ---- middle: the pictures
-        [DataSourceProperty] public bool HasFace => _face != null; [DataSourceProperty] public bool NoFace => _face == null; [DataSourceProperty] public string FaceName => _face?.Name ?? ""; [DataSourceProperty] public bool IsInputs => Inputs; [DataSourceProperty] public bool IsOutputs => !Inputs;
+        [DataSourceProperty] public bool HasFace => _face != null; [DataSourceProperty] public bool NoFace => _face == null; [DataSourceProperty] public string FaceName => _face?.Name ?? ""; [DataSourceProperty] public string FaceTitle => _face?.NameAge ?? ""; [DataSourceProperty] public string AgeButton => _face == null || _face.Age == 0 ? "Age" : "Age: " + _face.Age; [DataSourceProperty] public bool IsInputs => Inputs; [DataSourceProperty] public bool IsOutputs => !Inputs;
         private string Raw => !Inputs ? Now?.File ?? "" : _photos.Count == 0 ? "" : Thumbs.Of(_photos[_photo]);
         // the live character needs the game's characters and clothes, which the main menu doesn't have: they are loaded when it is asked for
         private bool AtLive => !_guide && Now != null && Now.Live; [DataSourceProperty] public bool CanLive => _page == Out && !_guide && !AtLive && Shots.Any(x => x.Live); [DataSourceProperty] public bool ShowLoad => AtLive && !FaceScreen.Loaded; [DataSourceProperty] public bool ShowCharacter => AtLive && Who3D != ""; private string _of, _described = "";
@@ -303,6 +303,10 @@ namespace FaceLabClone
         [DataSourceProperty] public string Notes => !Inputs || Head == null || !(Head.Info["notes"] is JArray n) || n.Count == 0 ? "" : "About these photos:\n" + string.Join("\n", n.Select(x => "- " + (string)x));
         public void ExecuteSee() { if (!CanSee) return; Models.Load(); var m = Models.Find(_face.Folder); if (m != null) FaceScreen.Show(m); }
         public void ExecuteRename() { var f = _face; if (f == null) return; InformationManager.ShowTextInquiry(new TextInquiryData("Rename", "New name for " + f.Name + ":", true, true, "Rename", "Cancel", s => Rename(f, s), null, false, s => Tuple.Create(Face.NameProblem(s) == null, Face.NameProblem(s) ?? ""), "", f.Name)); }
+        /// <summary>How old the person looks. Asked once for a new model, and can be changed or taken away at any time.</summary>
+        public void ExecuteAge() => AskAge("Cancel");
+        private void AskAge(string no) { var f = _face; if (f == null) return; InformationManager.ShowTextInquiry(new TextInquiryData("Age", $"About how old does {f.Name} look in the photos? You can leave this empty. The final appearance starts with this age. In a campaign, people who get this face keep their own age.", true, true, "Save", no, s => SetAge(f, s), null, false, s => Tuple.Create(Face.AgeProblem(s) == null, Face.AgeProblem(s) ?? ""), "", f.Age == 0 ? "" : f.Age.ToString())); }
+        internal void SetAge(Face f, string s) { if (Face.AgeProblem(s) != null) return; var had = f.Age; try { f.SetAge(s); if (f.Age == had) return; Models.Load(); _of = null; Load(); Say(f.Age == 0 ? "The age is taken away." : $"{f.Name} looks about {f.Age}."); } catch (Exception e) { Say("Not saved: " + e.Message); } }
         internal void Rename(Face f, string s)
         {
             if (Face.NameProblem(s) != null) return; try

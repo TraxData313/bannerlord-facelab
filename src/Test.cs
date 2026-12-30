@@ -119,6 +119,7 @@ namespace FaceLabClone
                 case "h.state": Log("screen mode " + SubModule.ScreenMode()); foreach (var p in typeof(HomeVM).GetProperties().Where(x => x.DeclaringType == typeof(HomeVM) && !typeof(IMBBindingList).IsAssignableFrom(x.PropertyType))) { var x = Convert.ToString(p.GetValue(h)).Replace("\n", " / "); if (x != "" && x != "False") Log("  " + p.Name + " = " + x); } Log("  people " + string.Join("; ", h.Faces.Select(x => x.Text + "," + x.Small + "," + x.IsOn)) + "  pages " + string.Join("; ", h.Pages.Select(x => x.Text + "," + x.Small + "," + x.IsOn))); return;
                 case "h.method": for (var i = 0; i < 20 && !h.MethodName.StartsWith(rest); i++) h.ExecuteMethodNext(); Log("method " + h.MethodName); return;
                 case "h.rename": { var o = h.FaceName; h.Rename(Face.All().First(x => x.Folder == HomeScreen.Person), rest); Log("rename " + o + " to " + h.FaceName + ", folder " + Path.GetFileName(HomeScreen.Person) + ": " + h.Said); return; }
+                case "h.age": h.SetAge(Face.All().First(x => x.Folder == HomeScreen.Person), rest); Log("age: " + h.FaceTitle + ": " + h.Said); return;
                 case "h.list": Log("list: " + string.Join("; ", Face.All().Select(x => $"{x.Name} [{Path.GetFileName(x.Folder)}] id {x.Id} race {x.Head()?.Race}"))); return;
                 case "h.helper": Log("helper: " + Builder.HelperState); return;
                 case "h.auto": HomeVM.AutoPictures = true; Log("pictures by themselves"); return;

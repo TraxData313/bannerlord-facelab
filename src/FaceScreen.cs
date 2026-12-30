@@ -22,7 +22,7 @@ namespace FaceLabClone
     internal static class FaceScreen
     {
         private const BindingFlags F = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic; private const float MinAge = Models.MinAge;
-        private static Model _want; private static bool _fresh, _session, _map, _changed; private static object _ready; private static string _opened; private static Action<BodyProperties> _give; private static Action _after;
+        private static Model _want; private static bool _fresh, _session, _map, _changed; private static float _age; private static object _ready; private static string _opened; private static Action<BodyProperties> _give; private static Action _after;
         internal static Model Shown { get; private set; } internal static PickerVM Picker { get; private set; } internal static GauntletLayer Layer { get; private set; } internal static bool InCampaign => _map; internal static string Whom { get; private set; }
         internal static bool Open => ScreenManager.TopScreen is IFaceGeneratorScreen;
         internal static object View => ScreenManager.TopScreen?.GetType().GetField("_facegenLayer", F)?.GetValue(ScreenManager.TopScreen);
@@ -75,7 +75,7 @@ namespace FaceLabClone
         internal static void ShowFor(string whom, BasicCharacterObject c, Model m, BodyProperties p, Action<BodyProperties> give, Action after)
         {
             if (Open) return; if (!Sleep()) { InformationManager.DisplayMessage(new InformationMessage("Please open the encyclopedia from the map for this.")); after?.Invoke(); return; }
-            try { var s = ViewCreator.CreateMBFaceGeneratorScreen(Models.Character(m, c, Models.Grown(p), Pressed)); Shown = m; Whom = whom; _give = give; _after = after; _map = true; _changed = false; ScreenManager.PushScreen(s); } catch (Exception) { Wake(); throw; }
+            try { var s = ViewCreator.CreateMBFaceGeneratorScreen(Models.Character(m, c, Models.Grown(p), Pressed)); Shown = m; Whom = whom; _give = give; _after = after; _map = true; _changed = _fresh = false; _age = Models.Grown(p).Age; ScreenManager.PushScreen(s); } catch (Exception) { Wake(); throw; }
         }
 
         // The bar at the bottom of the map listens for its own keys (clan, party, inventory...) on whatever screen is on top while one of those panels is open below. The face screen doesn't know these keys, and the game crashes.
@@ -95,9 +95,10 @@ namespace FaceLabClone
         private static void Write(BodyProperties p)
         {
             if (!Changed) { HomeScreen.Say = "Nothing was changed."; if (_map) _give?.Invoke(p); return; }
-            try { Models.SaveLook(Shown.Folder, p); Shown = Models.Find(Shown.Id) ?? Shown; HomeScreen.Say = "Saved in " + Shown.Label + "."; _opened = p.ToString(); _changed = false; } catch (Exception e) { HomeScreen.Say = "Not saved: " + e.Message; InformationManager.DisplayMessage(new InformationMessage(HomeScreen.Say)); }
+            try { Models.SaveLook(Shown.Folder, ToSave(p)); Shown = Models.Find(Shown.Id) ?? Shown; HomeScreen.Say = "Saved in " + Shown.Label + "."; _opened = p.ToString(); _changed = _fresh = false; _age = p.Age; } catch (Exception e) { HomeScreen.Say = "Not saved: " + e.Message; InformationManager.DisplayMessage(new InformationMessage(HomeScreen.Say)); }
             if (_map) _give?.Invoke(p);
         }
+        internal static BodyProperties ToSave(BodyProperties p) => Models.ToSave(Shown, p, _age, _fresh);
         internal static void SaveNow() { var v = View; if (v != null) Write(Current(v)); }
 
         /// <summary>A new model has no picture from the game yet. Its first visit here takes it on the way out, for the lists.</summary>
@@ -138,7 +139,7 @@ namespace FaceLabClone
             if (_end) { _end = _session = false; Game.Current.GameStateManager.PopState(); return; }
             var m = _want; _want = null; BasicCharacterObject c = null;
             if (m != null && Models.Values(m, out var p, _fresh)) { c = Models.Character(m, Template(m), Models.Grown(p), Pressed); } else if (m != null) Failed(m, "its version.json can't be read");
-            if (c != null) { Shown = m; Whom = null; _changed = _fresh && m.Look != null; HomeScreen.Person = m.Id; try { Foreign.Calm(); ScreenManager.PushScreen(ViewCreator.CreateMBFaceGeneratorScreen(c)); if (!Open) Setup.Log(m.Race + ": instead of the face screen of the game there is " + ScreenManager.TopScreen?.GetType().FullName); } catch (Exception e) { Failed(m, e.ToString()); while (ScreenManager.TopScreen != null && !(ScreenManager.TopScreen is CustomBattleScreen)) ScreenManager.PopScreen(); } }
+            if (c != null) { Shown = m; Whom = null; _age = c.Age; _changed = _fresh && m.Look != null; HomeScreen.Person = m.Id; try { Foreign.Calm(); ScreenManager.PushScreen(ViewCreator.CreateMBFaceGeneratorScreen(c)); if (!Open) Setup.Log(m.Race + ": instead of the face screen of the game there is " + ScreenManager.TopScreen?.GetType().FullName); } catch (Exception e) { Failed(m, e.ToString()); while (ScreenManager.TopScreen != null && !(ScreenManager.TopScreen is CustomBattleScreen)) ScreenManager.PopScreen(); } }
             else { if (_auto) { _auto = false; HomeScreen.Person = _back; HomeScreen.Say = (_took.Count == 1 ? _took[0] + " is" : $"{_took.Count} models are") + " finished, with pictures from the game."; } ScreenManager.PushScreen(new HomeScreen()); LoadingWindow.DisableGlobalLoadingWindow(); /* Custom Battle would only do it once it is on top for a while */ }
         }
 
@@ -195,7 +196,7 @@ namespace FaceLabClone
         internal void Copy(string s)
         {
             var v = FaceScreen.View; if (v == null || Face.NameProblem(s) != null) return;
-            try { var f = Models.Copy(Now, s, FaceScreen.Current(v)); Models.Load(); FaceScreen.Show(Models.Find(f.Folder)); } catch (Exception e) { Said = "Not copied: " + e.Message; }
+            try { var f = Models.Copy(Now, s, FaceScreen.ToSave(FaceScreen.Current(v))); Models.Load(); FaceScreen.Show(Models.Find(f.Folder)); } catch (Exception e) { Said = "Not copied: " + e.Message; }
         }
     }
 }

@@ -39,6 +39,13 @@ namespace FaceLabClone
         internal static string FreeFolder(string name, bool female, string mine = null) { var d = Path.Combine(Paths.Faces, female ? "female" : "male"); var r = Path.Combine(d, name); for (var n = 2; Directory.Exists(r) && !string.Equals(r, mine, StringComparison.OrdinalIgnoreCase); n++) r = Path.Combine(d, $"{name} ({n})"); return r; }
         /// <summary>What came with a model from a file. id: only when nobody here has it.</summary>
         internal void Came(string name, string id) { Named(name); Write(("id", id)); }
+        /// <summary>How old the person looks in the photos, as the player says. 0 = not said.</summary>
+        public int Age => int.TryParse((string)Card["age"], out var n) && n >= Youngest && n <= Oldest ? n : 0; internal const int Youngest = 18, Oldest = 100;
+        /// <summary>Empty takes the age away.</summary>
+        internal void SetAge(string s) { if (AgeProblem(s) == null) Write(("age", (s ?? "").Trim())); }
+        internal static string AgeProblem(string s) { s = (s ?? "").Trim(); return s == "" || s.Length < 4 && s.All(c => c >= '0' && c <= '9') && int.Parse(s) >= Youngest && int.Parse(s) <= Oldest ? null : $"A number from {Youngest} to {Oldest}, or empty."; }
+        /// <summary>The name with the age beside it.</summary>
+        public string NameAge => Age == 0 ? Name : $"{Name}, {Age}";
         public string Inputs => Path.Combine(Folder, "inputs"); public string Versions => Path.Combine(Folder, "versions");
         /// <summary>When the model was added, to the minute. Renaming and building keep it, so a model stays at its place in the lists.</summary>
         public DateTime Made { get { try { var t = Directory.GetCreationTime(Folder); return new DateTime(t.Year, t.Month, t.Day, t.Hour, t.Minute, 0); } catch (Exception) { return DateTime.MinValue; } } }

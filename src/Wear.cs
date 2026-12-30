@@ -94,9 +94,11 @@ namespace FaceLabClone
         internal static string Problem(Hero h) => h == null ? "Nobody is chosen." : h.Age < Models.MinAge ? h.Name + " is younger than 20. The game uses other heads for young people, so FaceLab can't change them yet." : null;
         internal string Give(Hero h, Model m, BodyProperties? look = null)
         {
-            var e = Problem(h); if (e != null) return e; if (m.Female != h.IsFemale) return "This model doesn't fit."; var i = Index(m.Race); if (i < 0) return "The game has to be restarted to know this model."; if (!Models.Values(m, out var p)) return "This model can't be read."; if (look != null) p = look.Value; p = Models.Grown(p);
+            var e = Problem(h); if (e != null) return e; if (m.Female != h.IsFemale) return "This model doesn't fit."; var i = Index(m.Race); if (i < 0) return "The game has to be restarted to know this model."; if (!Models.Values(m, out var p)) return "This model can't be read."; if (look != null) p = look.Value;
             if (!_worn.TryGetValue(h.StringId, out var w) || !w.On) _worn[h.StringId] = w = new Worn { Own = h.BodyProperties.ToString(), OwnRace = RaceName(h.CharacterObject.Race) };
-            if (w.On && w.Younger != 0) h.SetBirthDay(w.Birth); w.Race = m.Race; w.Model = m.Label; try { w.Id = m.Face.NeedId(); } catch (Exception) { w.Id = null; } w.Look = p.ToString(); w.Younger = h.Age - p.Age; Set(h, p, i); Age(h, w); w.On = true; Here(h); return null;
+            if (w.On && w.Younger != 0) h.SetBirthDay(w.Birth);
+            // everybody keeps their own age, unless the player chose one for the model
+            if (look == null && !Models.OwnAge(m)) p = Models.Aged(p, h.Age); p = Models.Grown(p); w.Race = m.Race; w.Model = m.Label; try { w.Id = m.Face.NeedId(); } catch (Exception) { w.Id = null; } w.Look = p.ToString(); w.Younger = Math.Abs(h.Age - p.Age) < .05f ? 0 : h.Age - p.Age; Set(h, p, i); Age(h, w); w.On = true; Here(h); return null;
         }
         internal string GiveBack(Hero h) { if (h == null || !_worn.TryGetValue(h.StringId, out var w)) return "This is already the own look."; Own(h, w); _worn.Remove(h.StringId); return null; }
     }

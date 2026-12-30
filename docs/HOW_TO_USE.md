@@ -33,11 +33,12 @@ The line at the bottom always says what comes next.
 FaceLab comes with example models. Look at their **Inputs**, **Making of** and **Outputs** to see how a model is made. You can do that before any download. To wear one in a campaign, restart the game once. An example that you delete doesn't come back.
 
 1. The first time, press **Download**.
-2. Press **New model**, give it a name, add photos of 1 person and press **Clone her** or **Clone him**. It takes about 1 minute, more photos take longer. The bar says what is happening, and **Making of** shows the pictures as they are made. **Outputs** has the finished character.
+2. Press **New model**, give it a name and, if you like, the age the person looks, add photos of 1 person and press **Clone her** or **Clone him**. It takes about 1 minute, more photos take longer. The bar says what is happening, and **Making of** shows the pictures as they are made. **Outputs** has the finished character.
    Not happy? Press **New model** again with other photos and build another one beside it.
 3. **Customize final appearance** opens the character screen of the game for hair, beard, body, height, age, voice and face. The clothes button switches to simple clothes that show the neck and the shape of the body. **Save** keeps all of it in the model, and **Back to** your model closes the screen.
    You can press it on many models: they wait in a queue, and every row on the left shows its place. The game reads new models only while it starts, so they need 1 restart, and 1 is enough for the whole queue: press **Restart the game now**, and FaceLab opens again on it.
 4. **In a campaign**, open anybody in the encyclopedia and press **FaceLab** to give them the model. **Customize final appearance** is there too. **Back to the own look** undoes it.
+   People keep their own age when they get a face. Only if you moved the age slider in the final appearance yourself, they count as that age.
 
 ### Which photos work best
 
