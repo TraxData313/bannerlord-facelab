@@ -4,7 +4,7 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
-- New models no longer look a little cross-eyed: the irises sit further out, about 1.2 mm in women and up to 1 mm in men, like in front photos. Models you have already built keep their eyes until you press the new button "Straighten the eyes" on their page. It takes a few seconds, and "Old eyes back" undoes it. (2026-12-30)
+- New models no longer look a little cross-eyed: the irises sit further out, about 1.2 mm in women and up to 1 mm in men, like in front photos. Models you have already built keep their eyes. (2026-12-30)
 - Hair and beards sit on the head: no more bald patches in short hair, and short beards no longer sink into the cheeks or stand off the face. The faces themselves don't change. All your finished models get it by themselves, without a new build: after the update, start the game, close it and start it again. (2026-12-29)
 
 ## [v0.3.0] - 2026-12-28
