@@ -82,6 +82,8 @@ namespace FaceLabClone
             if (_off) return; foreach (var x in _worn.ToList()) { var w = x.Value; if (!w.On) continue; var h = Find(x.Key); var i = Index(w.Race); if (h == null || i < 0 || h.CharacterObject.Race == i || !WasReset(h, w) || !BodyProperties.FromString(w.Look, out var p)) continue; Setup.Log("campaign faces: another mod took the face off " + h.Name + ", they get it back"); Set(h, p, i); Here(h); }
         }
         // the model's age: the birthday moves by a fixed number of years, so the person still grows older with the game. The save keeps the own birthday
+        /// <summary>Does this person count as old as the model, instead of their own age?</summary>
+        internal bool TookAge(Hero h) => _worn.TryGetValue(h.StringId, out var w) && w.On && w.Younger != 0;
         private static void Age(Hero h, Worn w) { w.Birth = h.BirthDay; if (w.Younger != 0) h.SetBirthDay(CampaignTime.Years((float)(h.BirthDay.ToYears + w.Younger))); }
         private static void Own(Hero h, Worn w) { if (w.On && w.Younger != 0) h.SetBirthDay(w.Birth); w.On = false; var r = Index(w.OwnRace); if (BodyProperties.FromString(w.Own, out var p)) Set(h, p, r < 0 ? 0 : r); Here(h); }
 
@@ -92,13 +94,13 @@ namespace FaceLabClone
         internal bool Missing(Hero h) { var r = Wearing(h); return r != null && Index(r) < 0; }
         /// <summary>Null = fine, else why this person can't wear a face.</summary>
         internal static string Problem(Hero h) => h == null ? "Nobody is chosen." : h.Age < Models.MinAge ? h.Name + " is younger than 20. The game uses other heads for young people, so FaceLab can't change them yet." : null;
-        internal string Give(Hero h, Model m, BodyProperties? look = null)
+        internal string Give(Hero h, Model m, BodyProperties? look = null, bool age = false)
         {
             var e = Problem(h); if (e != null) return e; if (m.Female != h.IsFemale) return "This model doesn't fit."; var i = Index(m.Race); if (i < 0) return "The game has to be restarted to know this model."; if (!Models.Values(m, out var p)) return "This model can't be read."; if (look != null) p = look.Value;
             if (!_worn.TryGetValue(h.StringId, out var w) || !w.On) _worn[h.StringId] = w = new Worn { Own = h.BodyProperties.ToString(), OwnRace = RaceName(h.CharacterObject.Race) };
             if (w.On && w.Younger != 0) h.SetBirthDay(w.Birth);
-            // everybody keeps their own age, unless the player chose one for the model
-            if (look == null && !Models.OwnAge(m)) p = Models.Aged(p, h.Age); p = Models.Grown(p); w.Race = m.Race; w.Model = m.Label; try { w.Id = m.Face.NeedId(); } catch (Exception) { w.Id = null; } w.Look = p.ToString(); w.Younger = Math.Abs(h.Age - p.Age) < .05f ? 0 : h.Age - p.Age; Set(h, p, i); Age(h, w); w.On = true; Here(h); return null;
+            // everybody keeps their own age, unless the player wants the one of the model
+            if (look == null && !age) p = Models.Aged(p, h.Age); p = Models.Grown(p); w.Race = m.Race; w.Model = m.Label; try { w.Id = m.Face.NeedId(); } catch (Exception) { w.Id = null; } w.Look = p.ToString(); w.Younger = Math.Abs(h.Age - p.Age) < .05f ? 0 : h.Age - p.Age; Set(h, p, i); Age(h, w); w.On = true; Here(h); return null;
         }
         internal string GiveBack(Hero h) { if (h == null || !_worn.TryGetValue(h.StringId, out var w)) return "This is already the own look."; Own(h, w); _worn.Remove(h.StringId); return null; }
     }

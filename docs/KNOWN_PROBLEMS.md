@@ -15,7 +15,7 @@ And in the app:
 - New models, imported ones too, show after 1 restart of the game. We tried to show them at once: the game takes the new skin, but keeps the shape it read at the start.
 - You can rename a model at any time. FaceLab and your campaigns know a model by an id, not by its name.
 - A build stops when the game closes, and starts again from step 1.
-- If you set an age in the final appearance of a model, a person in a campaign counts as that age while they wear it, also for things like having children or dying of old age. Without that, everybody keeps their own age. The face itself doesn't get younger or older: an old king's face on a man of 20 still looks old.
+- People in a campaign keep their own age when they get a face. If you choose the age of the model instead, or move the age slider while you customize them, they count as that age while they wear it, also for things like having children or dying of old age. The face itself doesn't get younger or older: an old king's face on a man of 20 still looks old.
 - Only tested on 1 computer, with the Steam version of the game and the interface in English.
 - Windows **Smart App Control** may block the downloaded Python, because it isn't signed. Not tested.
 - The eyebrow styles of the game are switched off for these heads, because they have their own brows.

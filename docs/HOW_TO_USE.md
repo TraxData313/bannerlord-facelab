@@ -38,7 +38,7 @@ FaceLab comes with example models. Look at their **Inputs**, **Making of** and *
 3. **Customize final appearance** opens the character screen of the game for hair, beard, body, height, age, voice and face. The clothes button switches to simple clothes that show the neck and the shape of the body. **Save** keeps all of it in the model, and **Back to** your model closes the screen.
    You can press it on many models: they wait in a queue, and every row on the left shows its place. The game reads new models only while it starts, so they need 1 restart, and 1 is enough for the whole queue: press **Restart the game now**, and FaceLab opens again on it.
 4. **In a campaign**, open anybody in the encyclopedia and press **FaceLab** to give them the model. **Customize final appearance** is there too. **Back to the own look** undoes it.
-   People keep their own age when they get a face. Only if you moved the age slider in the final appearance yourself, they count as that age.
+   People keep their own age when they get a face. If the model has an age, the button above **Give this model** makes them that old instead.
 
 ### Which photos work best
 

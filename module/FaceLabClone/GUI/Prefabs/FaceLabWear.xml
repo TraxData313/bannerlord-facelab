@@ -7,7 +7,7 @@
             <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@ButtonText" Brush="FaceLab.ButtonText" Brush.FontSize="20" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
           </Children>
         </ButtonWidget>
-        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="980" SuggestedHeight="700" DoNotAcceptEvents="true" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="@IsOpen">
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="980" SuggestedHeight="752" DoNotAcceptEvents="true" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="@IsOpen">
           <Children>
             <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#120E0BFF"/>
             <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="3" Sprite="BlankWhiteSquare_9" Color="@Accent" VerticalAlignment="Top"/>
@@ -70,7 +70,12 @@
               </Children>
             </Widget>
             <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="930" Text="@Hint" Brush="FaceLab.SmallText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="24" MarginTop="538"/>
-            <TextWidget Brush.FontColor="@Light" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="930" Text="@Said" Brush="FaceLab.Said" Brush.FontSize="19" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="24" MarginTop="584"/>
+            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="930" SuggestedHeight="42" DoNotPassEventsToChildren="true" Brush="FaceLab.Button" Command.Click="ExecuteAge" UpdateChildrenStates="true" MarginLeft="24" MarginTop="584" IsVisible="@HasAge">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Text="@AgeText" Brush="FaceLab.ButtonText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" DoNotAcceptEvents="true"/>
+              </Children>
+            </ButtonWidget>
+            <TextWidget Brush.FontColor="@Light" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="930" Text="@Said" Brush="FaceLab.Said" Brush.FontSize="19" Brush.TextHorizontalAlignment="Left" DoNotAcceptEvents="true" MarginLeft="24" MarginTop="636"/>
             <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="52" DoNotAcceptEvents="true" StackLayout.LayoutMethod="HorizontalLeftToRight" MarginLeft="24" MarginBottom="22" VerticalAlignment="Bottom">
               <Children>
                 <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="300" SuggestedHeight="52" DoNotPassEventsToChildren="true" Brush="FaceLab.Main" Brush.GlobalColor="@Accent" Command.Click="ExecuteGive" UpdateChildrenStates="true" IsEnabled="@CanGive">
