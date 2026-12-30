@@ -111,16 +111,18 @@ class Paint:
         o=np.zeros((len(s.Y),2))
         for k,m,(dx,dn) in zip(s.k,s.mid,mv): o[k]=(s.Y[k][:,[0,2]]-m-[dx,-dn])*s.sign*s.size
         r=np.linalg.norm(o,axis=1); t=np.linalg.norm(o[s.F],axis=2).min(1)<IRIS+.015; iris=np.zeros(len(o),bool); iris[s.F[t].ravel()]=True; return .5+o*(np.where((r>KNEE)&~iris,KNEE+(r-KNEE)*SOFT,np.minimum(r,.34))/np.maximum(r,1e-9))[:,None]
-def eyes(Ee,Eb,sex,ver,files):
+def eyes(Ee,Eb,sex,ver,files,keep=False):
     """new picture places of the eyeball, and what was done in words. Each iris goes to the same place in its own lid opening: the height from the photos, and across as in front photos and on the game's own heads (ACROSS).
-    Every ball is seated in its own lids, so 1 iris can sit high and the other low, and the eyes seem to look different ways. That is why each eye has its own way to go"""
-    h=head(sex); w=weights(h,ver); X,B=shown(Ee,w),shown(Eb,w); uv0=[p['E'] for p in h.parts.values() if p['tags']==['face_eye_mesh']][0]['V']['uv0'].astype(float); V=View(X,Ee,B,Eb); was=V.place(Ee['V']['uv0'].astype(float)); goal,n=photo_height(files); mv=np.zeros((2,2)); paint=Paint(X,Ee,uv0,V); at=V.place(paint.at(mv))
-    side=ACROSS[sex]; at0=at
+    Every ball is seated in its own lids, so 1 iris can sit high and the other low, and the eyes seem to look different ways. That is why each eye has its own way to go
+    keep: for finished heads (gaze.py). The height stays as it is, unless it is far off, and None comes back when the irises stand right already"""
+    h=head(sex); w=weights(h,ver); X,B=shown(Ee,w),shown(Eb,w); uv0=[p['E'] for p in h.parts.values() if p['tags']==['face_eye_mesh']][0]['V']['uv0'].astype(float); V=View(X,Ee,B,Eb); was=V.place(Ee['V']['uv0'].astype(float)); up=float(np.mean([p[1] for p in was])); ok=keep and LOW-.02<up<HIGH+.02 and abs(was[0][1]-was[1][1])<.05; goal,n=(up,0) if ok else photo_height(files); mv=np.zeros((2,2)); paint=Paint(X,Ee,uv0,V); at=V.place(paint.at(mv))
+    side=ACROSS[sex]
+    if ok and max(abs(p[0]-side) for p in was)<.012: return None,'across '+' and '.join(f'{p[0]:.0%}' for p in was)
     for _ in range(12):
         for j,(sg,p) in enumerate(zip((1,-1),at)): mv[j]+=.9*np.array([sg*(side-p[0])*p[2],(p[1]-goal)*p[3]])
         mv[:,0]=np.clip(mv[:,0],-SIDE,SIDE); mv[:,1]=np.clip(mv[:,1],-2,8); uv=paint.at(mv); at=V.place(uv)
     red=max(r[v].max() for r,v in V.see(uv)); f=lambda o:' and '.join(f'{p[1]:.0%}' for p in o)
-    return uv,f'iris, right and left eye: {mv[0,1]:.1f} and {mv[1,1]:.1f} mm lower, from {f(was)} to {f(at)} of the opening, goal {goal:.0%} from {n} front photo(s), across from {np.mean([p[0] for p in at0]):.0%} to {np.mean([p[0] for p in at]):.0%}, {mv[0,0]:+.1f} and {mv[1,0]:+.1f} mm sideways, picture edge {red:.2f}'
+    return uv,f'iris, right and left eye: {mv[0,1]:.1f} and {mv[1,1]:.1f} mm lower, from {f(was)} to {f(at)} of the opening, goal {goal:.0%} from {n} front photo(s), across from {np.mean([p[0] for p in was]):.0%} to {np.mean([p[0] for p in at]):.0%}, {mv[0,0]:+.1f} and {mv[1,0]:+.1f} mm sideways, picture edge {red:.2f}'
 # ---------- the file
 def blob(e): return bytes(tpac.lz4_decompress(e['stored'],e['raw'])) if e['st']<e['raw'] else e['stored']
 def mesh(I): return [r for r in I if HX(r['type'])==MESH and r['name'].endswith(('_head_f','_head_m'))][0]
