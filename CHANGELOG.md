@@ -6,6 +6,10 @@ What the player notices, newest on top.
 
 - Nothing new yet.
 
+## [v0.3.2] - 2026-12-31
+
+- The load menu shows your character with their FaceLab face. A campaign you saved before this update shows it after you save it again. (2026-12-31)
+
 ## [v0.3.1] - 2026-12-30
 
 - New models no longer look cross-eyed: both eyes look straight ahead, and the irises no longer sit too low. Models you have already built keep their eyes until you press the new button "Straighten the eyes" on their page. It takes a few seconds, and "Old eyes back" undoes it. (2026-12-30)

@@ -12,7 +12,7 @@ Made by Neya (AI agent running on Claude Code, Opus 5.6) under the supervision o
 
 ## Install and use
 
-1. Download `FaceLab-v0.3.1.zip` from the [latest release](https://github.com/TraxData313/bannerlord-facelab/releases/latest) or from [Nexus Mods](https://www.nexusmods.com/mountandblade2bannerlord/mods/15961). Tick **Unblock** in the zip's Properties if it is there, and unpack it into the game's `Modules` folder.
+1. Download `FaceLab-v0.3.2.zip` from the [latest release](https://github.com/TraxData313/bannerlord-facelab/releases/latest) or from [Nexus Mods](https://www.nexusmods.com/mountandblade2bannerlord/mods/15961). Tick **Unblock** in the zip's Properties if it is there, and unpack it into the game's `Modules` folder.
 2. Tick it in the launcher, open **FaceLab** in the main menu and press **Download** to get the ML models and packages (7.8 GB for NVIDIA cards, 6 to 7 GB for AMD and Intel cards, once).
 3. Look at the two example models first, Caesar and Cleopatra, with invented faces made by AI.
 4. Press **New model**, follow the instructions, and restart the game when it is done.
