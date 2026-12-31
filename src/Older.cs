@@ -19,6 +19,9 @@ namespace FaceLabClone
         /// <summary>Is this the head of the model, at any age?</summary>
         internal static bool Same(string race, string worn) => worn == race || Ages.Any(a => worn == Id(race, a));
 
+        /// <summary>The head of the model itself, without the age.</summary>
+        internal static string Model(string race) { foreach (var a in Ages) if (race.EndsWith("_a" + a)) return race.Substring(0, race.Length - ("_a" + a).Length); return race; }
+
         internal static void Remove(Head h) { var d = Of(h); if (Directory.Exists(d) && Paths.Inside(d, h.Folder)) Directory.Delete(d, true); }
     }
 }

@@ -61,7 +61,7 @@ namespace FaceLabClone
             var menu = Game.Current == null && GameStateManager.Current?.ActiveState is InitialState;
             if (_auto && menu && (_wait += dt) > 1.5f) { _auto = false; _wait = 0; HomeScreen.Open(); }
             if (!(ScreenManager.TopScreen is HomeScreen)) { Examples.Tick(); Builder.Tick(); if (!FaceScreen.FromMenu) Builder.StopHelper(); }
-            FaceScreen.Tick(); if (FaceScreen.Open) FaceScreen.Picker?.Tick(); _test?.Tick(dt);
+            LoadMenu.Tick(); FaceScreen.Tick(); if (FaceScreen.Open) FaceScreen.Picker?.Tick(); _test?.Tick(dt);
         }
     }
 }

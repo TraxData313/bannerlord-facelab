@@ -21,6 +21,7 @@ namespace FaceLabClone
         {
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, _ => PutOn()); CampaignEvents.OnBeforeSaveEvent.AddNonSerializedListener(this, TakeOff); CampaignEvents.OnSaveOverEvent.AddNonSerializedListener(this, (ok, name) => PutOn());
             CampaignEvents.OnGameLoadFinishedEvent.AddNonSerializedListener(this, Check); CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, Check);
+            CampaignEvents.CollectMetadataEntriesEvent.AddNonSerializedListener(this, Picture);
             CampaignEvents.HeroCreated.AddNonSerializedListener(this, (h, born) => { if (Ours(h.CharacterObject.Race) && !_worn.ContainsKey(h.StringId)) h.CharacterObject.Race = 0; });      // a child or a double never inherits somebody's photo head
         }
         private const int MostText = 30000; private static string TextName(int i) => i == 0 ? "FaceLab_faces" : "FaceLab_faces_" + (i + 1);
@@ -83,6 +84,11 @@ namespace FaceLabClone
                 }
                 w.Look = h.BodyProperties.ToString(); Own(h, w);
             }
+        }
+        /// <summary>The player's face for the picture in the load menu. The game asks for it while everybody has their own look.</summary>
+        private void Picture(List<KeyValuePair<string, string>> save)
+        {
+            try { var h = Hero.MainHero; if (h != null && _worn.TryGetValue(h.StringId, out var w) && BodyProperties.FromString(w.Look, out var p)) LoadMenu.Write(save, Older.Race(w.Race, p.Age), w.Look); } catch (Exception e) { Setup.Log("face for the load menu: " + e.Message); }
         }
         /// <summary>Some mods give everybody the look they remember. The head is then the own one again, with the own look or still with the look of the model. Any other look was somebody's choice and stays.</summary>
         private static bool WasReset(Hero h, Worn w)

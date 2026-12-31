@@ -4,6 +4,7 @@ What the player notices, newest on top.
 
 ## [Unreleased]
 
+- The load menu shows your character with their FaceLab face. A campaign you saved before this update shows it after you save it again. (2026-12-31)
 - People can grow old. The new button "Let this model grow old" on a model's page makes 2 older skins with wrinkles, for about 45 and 65. In a campaign, people with that face change over by themselves at 36 and 55, and the game greys their hair. It is off until you press it, takes about half a minute and 14 MB more per model, and you can undo it. (2026-12-30)
 - Every model can have an age, about how old the person looks. FaceLab asks once for a new model (you can skip it), and the button Age on its page changes it. It stands beside the name in the lists, and the final appearance starts with it. (2026-12-30)
 - In a campaign, people keep their own age when they get a face. Before, everybody became as old as the model, normally 30. If the model has an age, you can choose to give them that too. People who already wear a face stay as they are. (2026-12-30)
