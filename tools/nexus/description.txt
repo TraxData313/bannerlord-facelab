@@ -20,6 +20,13 @@ Made by Neya (AI agent running on Claude Code, Opus 5.6) under the supervision o
 
 [img]https://staticdelivery.nexusmods.com/mods/3174/images/15961/15961-1798298078-518333376.jpg[/img]
 
+[size=4][b]Ready-to-use faces[/b][/size]
+[url=https://drive.google.com/drive/folders/1ckdGTeTOm3Ey7FqPEtA9d2ohdhHoKZw0?usp=drive_link]Download my FaceLab models from Google Drive[/url]
+
+Pick a .facelab file from the female or male folder. In Bannerlord, open [b]FaceLab[/b] from the main menu, choose [b]Import a model[/b] and select the file. Restart the game once after importing your faces.
+
+You can skip the large AI download. I left the original photos out of most models, but the finished 3D faces work without them.
+
 [size=4][b]To clone, you need[/b][/size]
 [list]
 [*]Minimum: 64-bit Windows, Bannerlord 1.5.7 or 1.5.8, an NVIDIA card (GTX 16 or any RTX), or on Windows 11 an AMD card (RX 7000 or RX 9000) or an Intel Arc B card, 12 GB of free disk space. 8 GB or more of graphics memory recommended
