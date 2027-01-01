@@ -38,6 +38,14 @@ Made by Neya (AI agent running on Claude Code, Opus 5.6) under the supervision o
 
 Compare the reference photo in the highlighted row with the finished face on the right. [See all 37 model screenshots](pictures/model%20screenshots#model-screenshots).
 
+## Ready-to-use faces
+
+[Download my FaceLab models from Google Drive](https://drive.google.com/drive/folders/1ckdGTeTOm3Ey7FqPEtA9d2ohdhHoKZw0?usp=drive_link)
+
+Pick a `.facelab` file from the female or male folder. In Bannerlord, open **FaceLab** from the main menu, choose **Import a model** and select the file. Restart the game once after importing your faces.
+
+You can skip the large AI download. I left the original photos out of most models, but the finished 3D faces work without them.
+
 ## Read more
 
 - [How to use it](docs/HOW_TO_USE.md): install, photos, campaign, share, remove
