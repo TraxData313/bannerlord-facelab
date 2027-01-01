@@ -1,4 +1,5 @@
 import os,sys,struct,uuid,hashlib
+if os.environ.get('FACELAB_WATCH'): import faulthandler; faulthandler.dump_traceback_later(int(os.environ['FACELAB_WATCH']))      # prepare.py: still running then? The log gets the line where it stands
 # every path comes from the FaceLab window: downloads folder, game folder, work folder of this build
 GAME=os.environ['FACELAB_GAME']; DOWN=os.environ['FACELAB_DOWNLOADS']; PREP=os.path.join(DOWN,'from_your_game'); NETS=os.path.join(DOWN,'networks'); ICT=os.path.join(DOWN,'face_shapes','ict.npz')
 W=os.environ.get('FACELAB_WORK') or PREP; NATIVE_DATA=os.path.join(GAME,'Modules','Native','ModuleData'); NATIVE_PACK=os.path.join(GAME,'Modules','Native','AssetPackages'); INDEX=os.path.join(PREP,'index.json')
